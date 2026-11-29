@@ -1,6 +1,42 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 - 2026-11-29
+
+Requires `phoenix_kit >= 3.5.0 and < 4.0.0` (was `>= 2.65.0`): hosts on core
+2.65–3.4 must upgrade core first.
+
+### Added
+
+- **Estonian and Russian legal pages.** All seven bundled templates ship in
+  English, Estonian (`{name}.et.eex`) and Russian (`{name}.ru.eex`).
+  `TemplateGenerator.resolve/2` picks the file: the host's translation (full
+  code, then base language: `et-EE` → `et`), then the host's own English
+  template, then the bundled translation, then the bundled English. A host
+  that rewrote its English policy and wrote no translation keeps its own
+  text. A page that falls back to English gets an English title too.
+- **`Legal.render_page/2`** renders a page to Markdown without storing it
+  (`:slug`, `:title`, `:content`, `:language`, `:locale`,
+  `:template_version`), for hosts that serve legal pages themselves.
+- **`Legal.PageStore`**: every Publishing call goes through an adapter.
+  `config :phoenix_kit_legal, :page_store, MyApp.LegalPages` sets a host
+  store. Without Publishing loaded, the module still enables, and the
+  consent widget, the consent log and `render_page/2` work. Generating a
+  page then returns `{:error, :publishing_unavailable}`. A misconfigured
+  `:page_store` is ignored and logged once. `phoenix_kit_publishing` stays a
+  required dependency, so hosts that list only this package keep their
+  `/legal` pages.
+- **Each consent records which policy text it was given under.** The log
+  entry's `metadata` gains `locale` (the banner's `<html lang>`, else the
+  first `Accept-Language` tag), `policy_locale` (`"en"` after a fallback),
+  `template_versions` (page slug → `sha256:` fingerprint of the template) and
+  `template_sources` (`"generated"` from the last generation, or `"resolved"`
+  at decision time). Withdrawals carry the document language too. JSONB, no
+  schema change.
+- `legal_page_templates` setting and `Legal.generated_page_templates/0`:
+  each generated page's template locale, version and time, per language.
+- The module's data-collection declaration lists the language and template
+  versions it now logs.
+- The settings page says when Publishing is not installed.
 
 ### Changed
 
@@ -17,6 +53,14 @@
 - A host page that calls the widget from its own markup keeps working through
   `window.PhoenixKitConsent.openPreferences()` and friends; markup under a
   strict policy can use `data-pkl-consent="openPreferences"` instead.
+- Core floor raised to 3.5.0, the ecosystem-wide minimum. The fallbacks for
+  cores without `PhoenixKitWeb.Actor` or the 4-arity settings writers are
+  gone.
+- Generating a translation no longer writes into the primary-language page
+  when Publishing cannot find or create the language
+  (`{:error, :translation_unavailable}` or the store's error instead).
+- A Cookie Policy is never generated from a partial module list: a module
+  whose `enabled?/0` raises makes generation fail instead of being left out.
 
 ### Fixed
 
@@ -25,6 +69,60 @@
   the tag it replaces. The browser hides the nonce from the attribute list, so
   the copy had none and a nonce policy blocked the script the visitor had just
   allowed.
+- Right after a page was regenerated, a consent recorded at the same moment
+  could leave the settings cache holding the previous template record, and
+  consents for up to five minutes named the old template version.
+- An upper-case or underscore-separated language code (`ET`, `et_EE`) now
+  resolves the same templates and generated pages as `et-EE`.
+- Updated `db_connection` for EEF-CVE-2026-133555.
+
+## 0.7.0 - 2026-10-27
+
+### Changed
+
+- **Core pin widened to `>= 2.65.0 and < 4.0.0`:** works with core 3.x (core 3.0 stops creating the module tables; this module's own chain builds its tables). The floor is the first core with the `file_references/0` and `expected_schema/0` callbacks, which now carry `@impl PhoenixKit.Module`.
+
+### Fixed
+- **`css_sources/0` no longer emits the same directory twice.** On a normal Hex
+  install the callback returned both `:phoenix_kit_legal` and a compile-time
+  absolute source root, and the host's generated
+  `assets/css/_phoenix_kit_sources.css` came out with two directives pointing at
+  one directory:
+
+  ```css
+  @source "../../deps/phoenix_kit_legal";
+  @source "/www/app/deps/phoenix_kit_legal";
+  ```
+
+  The absolute entry was added deliberately in 0.1.9 so `path:` deps resolve, on
+  the stated assumption that the pair collapses for Hex installs. It doesn't:
+  `Mix.Tasks.Compile.PhoenixKitCssSources` runs `Enum.uniq/1` over the raw
+  callback results — an atom and a string, never equal — and formats them into
+  path strings only afterwards. No other PhoenixKit module returned an absolute
+  root, so Legal was the only duplicated entry.
+
+  Effects were cosmetic in the common case (Tailwind scanned the directory
+  twice, and the file is regenerated every compile so it self-corrects per
+  machine), but the absolute path is baked in when *this dep* is compiled, which
+  made a generated file host-specific: git churn if it is committed, and a
+  `@source` that matches nothing if `_build` is carried across a path change,
+  such as a multi-stage Docker build that compiles under one prefix and runs
+  under another.
+
+  The absolute root is now returned only when it is not already what the
+  `:phoenix_kit_legal` entry resolves to. Path deps, umbrellas, and vendored
+  checkouts keep the fallback; standard installs get one directive.
+
+- **The comment justifying the old behaviour said the compiler de-duplicated the
+  pair via `Enum.uniq/1`.** It reads on the wrong side of the formatting step.
+  Replaced with the actual ordering, so the claim is checkable against
+  `compile.phoenix_kit_css_sources.ex`.
+
+### Added
+- **The module supplies the manifest of its 1 tables** (`expected_schema/0`, `PhoenixKit.Modules.Legal.ExpectedSchema`), so `mix phoenix_kit.repair` and `mix phoenix_kit.doctor` check and repair them again, now from the module's own chain instead of core's manifest. Generated from `PhoenixKit.Modules.Legal.Migrations` by core's `dev_docs/squash/generate_module_manifest.exs`, never edited by hand. Core uses it from the first release after 2.64.1; before that nothing reads it. Repair is additive (it creates what is missing and reports the rest) and checks the tables only while the database is at the chain's current version. No migration.
+- `test/phoenix_kit_legal/css_sources_test.exs` — pins the deps/, path-dep, and
+  umbrella layouts, and asserts `css_sources/0` never lists a directory the atom
+  entry already covers.
 
 ## 0.6.0 - 2026-10-13
 
@@ -372,54 +470,6 @@ Requires `phoenix_kit ~> 2.0`, unchanged from 0.2.0.
 
 - This module's migration coordinator conflicted with core's ownership of
   `phoenix_kit_consent_logs`. Resolved in 0.3.0 — see that entry.
-
-## 0.7.0 - 2026-10-27
-
-### Changed
-
-- **Core pin widened to `>= 2.65.0 and < 4.0.0`:** works with core 3.x (core 3.0 stops creating the module tables; this module's own chain builds its tables). The floor is the first core with the `file_references/0` and `expected_schema/0` callbacks, which now carry `@impl PhoenixKit.Module`.
-
-### Fixed
-- **`css_sources/0` no longer emits the same directory twice.** On a normal Hex
-  install the callback returned both `:phoenix_kit_legal` and a compile-time
-  absolute source root, and the host's generated
-  `assets/css/_phoenix_kit_sources.css` came out with two directives pointing at
-  one directory:
-
-  ```css
-  @source "../../deps/phoenix_kit_legal";
-  @source "/www/app/deps/phoenix_kit_legal";
-  ```
-
-  The absolute entry was added deliberately in 0.1.9 so `path:` deps resolve, on
-  the stated assumption that the pair collapses for Hex installs. It doesn't:
-  `Mix.Tasks.Compile.PhoenixKitCssSources` runs `Enum.uniq/1` over the raw
-  callback results — an atom and a string, never equal — and formats them into
-  path strings only afterwards. No other PhoenixKit module returned an absolute
-  root, so Legal was the only duplicated entry.
-
-  Effects were cosmetic in the common case (Tailwind scanned the directory
-  twice, and the file is regenerated every compile so it self-corrects per
-  machine), but the absolute path is baked in when *this dep* is compiled, which
-  made a generated file host-specific: git churn if it is committed, and a
-  `@source` that matches nothing if `_build` is carried across a path change,
-  such as a multi-stage Docker build that compiles under one prefix and runs
-  under another.
-
-  The absolute root is now returned only when it is not already what the
-  `:phoenix_kit_legal` entry resolves to. Path deps, umbrellas, and vendored
-  checkouts keep the fallback; standard installs get one directive.
-
-- **The comment justifying the old behaviour said the compiler de-duplicated the
-  pair via `Enum.uniq/1`.** It reads on the wrong side of the formatting step.
-  Replaced with the actual ordering, so the claim is checkable against
-  `compile.phoenix_kit_css_sources.ex`.
-
-### Added
-- **The module supplies the manifest of its 1 tables** (`expected_schema/0`, `PhoenixKit.Modules.Legal.ExpectedSchema`), so `mix phoenix_kit.repair` and `mix phoenix_kit.doctor` check and repair them again, now from the module's own chain instead of core's manifest. Generated from `PhoenixKit.Modules.Legal.Migrations` by core's `dev_docs/squash/generate_module_manifest.exs`, never edited by hand. Core uses it from the first release after 2.64.1; before that nothing reads it. Repair is additive (it creates what is missing and reports the rest) and checks the tables only while the database is at the chain's current version. No migration.
-- `test/phoenix_kit_legal/css_sources_test.exs` — pins the deps/, path-dep, and
-  umbrella layouts, and asserts `css_sources/0` never lists a directory the atom
-  entry already covers.
 
 ## 0.1.10 (2026-08-03)
 
