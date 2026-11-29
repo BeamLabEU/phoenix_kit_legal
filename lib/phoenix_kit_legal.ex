@@ -15,9 +15,9 @@ defmodule PhoenixKitLegal do
   ## Dependencies
 
   - `phoenix_kit` `>= 3.5.0 and < 4.0.0` — core owns the `/api/consent-config`
-    endpoint this package used to serve (see AGENTS.md, "Consent Config
-    Endpoint Contract")
-  - `phoenix_kit_publishing` (for page generation and public page rendering)
+    endpoint this package used to serve (see AGENTS.md, "Feature notes")
+  - `phoenix_kit_publishing` (required; page storage and public page
+    rendering, reached only through `PhoenixKit.Modules.Legal.PageStore`)
   """
 
   @version Mix.Project.config()[:version]

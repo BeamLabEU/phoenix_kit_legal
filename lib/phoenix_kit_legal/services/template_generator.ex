@@ -179,15 +179,21 @@ defmodule PhoenixKit.Modules.Legal.TemplateGenerator do
   accepted" can name it.
   """
   @spec template_version(String.t(), String.t() | nil) :: String.t() | nil
-  def template_version(template_name, language) do
-    {path, _locale} = resolve(template_name, language)
+  def template_version(template_name, language),
+    do: template_name |> resolved_template(language) |> elem(1)
+
+  @doc """
+  `{locale, template_version}` of the file a page in `language` is rendered
+  from — `resolved_locale/2` and `template_version/2` from one resolution,
+  so both describe the same file.
+  """
+  @spec resolved_template(String.t(), String.t() | nil) :: {String.t(), String.t() | nil}
+  def resolved_template(template_name, language) do
+    {path, locale} = resolve(template_name, language)
 
     case File.read(path) do
-      {:ok, bytes} ->
-        fingerprint(bytes)
-
-      {:error, _} ->
-        nil
+      {:ok, bytes} -> {locale, fingerprint(bytes)}
+      {:error, _} -> {locale, nil}
     end
   end
 
@@ -196,22 +202,36 @@ defmodule PhoenixKit.Modules.Legal.TemplateGenerator do
     "sha256:" <> binary_part(hex, 0, 12)
   end
 
-  # "et-EE" → ["et-EE", "et"]; "ru" → ["ru"]; junk or nil → [].
-  defp locale_candidates(language) when is_binary(language) do
-    language = String.trim(language)
+  @doc false
+  # A language code (`et`, `et-EE`, `zh_Hant`), at most 16 characters,
+  # trimmed, or nil. The one definition: the consent record keeps only such a
+  # code (`Legal.clean_locale/1`), and only such a code names a template file
+  # (no `/` or `.` reaches a path).
+  @spec clean_locale(term()) :: String.t() | nil
+  def clean_locale(locale) when is_binary(locale) do
+    locale = String.trim(locale)
 
-    if language =~ ~r/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/ do
-      [first | subtags] = String.split(language, ["-", "_"])
-      base = String.downcase(first)
-      exact = base <> String.slice(language, byte_size(first)..-1//1)
-      canonical = Enum.join([base | Enum.map(subtags, &canonical_subtag/1)], "-")
-      Enum.uniq([exact, canonical, String.replace(canonical, "-", "_"), base])
-    else
-      []
-    end
+    if byte_size(locale) <= 16 and locale =~ ~r/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/,
+      do: locale,
+      else: nil
   end
 
-  defp locale_candidates(_), do: []
+  def clean_locale(_), do: nil
+
+  # "et-EE" → ["et-EE", "et"]; "ru" → ["ru"]; junk or nil → [].
+  defp locale_candidates(language) do
+    case clean_locale(language) do
+      nil ->
+        []
+
+      language ->
+        [first | subtags] = String.split(language, ["-", "_"])
+        base = String.downcase(first)
+        exact = base <> String.slice(language, byte_size(first)..-1//1)
+        canonical = Enum.join([base | Enum.map(subtags, &canonical_subtag/1)], "-")
+        Enum.uniq([exact, canonical, String.replace(canonical, "-", "_"), base])
+    end
+  end
 
   defp canonical_subtag(subtag) when byte_size(subtag) == 2, do: String.upcase(subtag)
   defp canonical_subtag(subtag) when byte_size(subtag) == 4, do: String.capitalize(subtag)

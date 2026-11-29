@@ -34,6 +34,18 @@ defmodule PhoenixKit.Modules.Legal.RenderPageTest do
     def update_post(_, _, _, _), do: raise("A failed translation lookup reached the writer")
   end
 
+  # Core's write, then what a consent write in another process can do before
+  # that write commits: refill the settings cache from the row as it was.
+  defmodule StaleRefillWriter do
+    def get_json_setting(key, default), do: PhoenixKit.Settings.get_json_setting(key, default)
+
+    def update_json_setting_with_module(key, value, module, opts) do
+      result = PhoenixKit.Settings.update_json_setting_with_module(key, value, module, opts)
+      PhoenixKit.Cache.put(:settings, key, %{})
+      result
+    end
+  end
+
   @moduletag :integration
 
   setup do
@@ -103,6 +115,36 @@ defmodule PhoenixKit.Modules.Legal.RenderPageTest do
 
       assert Legal.generated_page_templates()["privacy-policy"]["en"]["template_version"] ==
                rendered.template_version
+    end)
+  end
+
+  test "a consent recorded after a generation names the generated template" do
+    Application.put_env(:phoenix_kit_legal, :page_store, TranslationStore)
+    Application.put_env(:phoenix_kit_legal, :settings_writer, StaleRefillWriter)
+
+    on_exit(fn ->
+      Application.delete_env(:phoenix_kit_legal, :page_store)
+      Application.delete_env(:phoenix_kit_legal, :settings_writer)
+    end)
+
+    with_settings(fn ->
+      Repo.query!("""
+      CREATE TEMP TABLE phoenix_kit_activities (
+        uuid uuid PRIMARY KEY, action varchar(255), module varchar(255), mode varchar(255),
+        actor_uuid uuid, resource_type varchar(255), resource_uuid uuid, target_uuid uuid,
+        metadata jsonb, permanent boolean, inserted_at timestamp
+      ) ON COMMIT DROP
+      """)
+
+      assert {:ok, rendered} = Legal.render_page("privacy-policy")
+      assert {:ok, _post} = Legal.generate_page("privacy-policy", language: "en")
+
+      assert %{
+               "template_sources" => %{"privacy-policy" => "generated"},
+               "template_versions" => %{"privacy-policy" => version}
+             } = Legal.policy_record("en")
+
+      assert version == rendered.template_version
     end)
   end
 

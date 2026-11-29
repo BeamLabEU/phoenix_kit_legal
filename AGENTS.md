@@ -148,9 +148,10 @@ breaks consumers, never this repo).
   `Legal.put_setting/4`, and every writer takes `opts \\ []` and passes them
   on: `:actor_uuid` and `:source` are what core's settings history records.
   The settings LiveView builds them in `actor_opts/1` (core's
-  `PhoenixKitWeb.Actor` when it is there, plus `source: "settings"`) — a new
-  write on that page must carry it. `put_setting/4` feature-detects the
-  4-arity core writers (core ≥ 2.16) and resolves the writer module from
+  `PhoenixKitWeb.Actor.opts/1`, plus `source: "settings"`) — a new
+  write on that page must carry it. `put_setting/4` calls the 4-arity core
+  writers (every core the pin admits has them; there is no fallback) and
+  resolves the writer module from
   `config :phoenix_kit_legal, :settings_writer`, which only this package's
   tests set (`Test.SettingsRecorder`). Page publishing
   passes `actor_uuid:` — `publish_version/4` audits by that key and ignores the

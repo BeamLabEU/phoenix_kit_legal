@@ -133,6 +133,19 @@ defmodule PhoenixKit.Modules.Legal.LocalizedTemplatesTest do
     assert TemplateGenerator.template_version("privacy_policy.eex", "de") == en
   end
 
+  test "resolved_template/2 names the locale and version of one resolved file" do
+    for language <- ["en", "et", "et-EE", "ru", "de", nil, "../../etc"] do
+      assert TemplateGenerator.resolved_template("privacy_policy.eex", language) ==
+               {TemplateGenerator.resolved_locale("privacy_policy.eex", language),
+                TemplateGenerator.template_version("privacy_policy.eex", language)}
+    end
+
+    assert {"et", "sha256:" <> _} =
+             TemplateGenerator.resolved_template("privacy_policy.eex", "et-EE")
+
+    assert {"en", _} = TemplateGenerator.resolved_template("privacy_policy.eex", "../../etc")
+  end
+
   test "every translated template renders" do
     for name <- @templates, locale <- ~w(et ru) do
       assert {:ok, content} = TemplateGenerator.render("#{name}.eex", @context, locale)

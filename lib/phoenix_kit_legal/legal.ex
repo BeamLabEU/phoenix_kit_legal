@@ -201,24 +201,24 @@ defmodule PhoenixKit.Modules.Legal do
   def enable_system do
     cond do
       not PageStore.available?() ->
-        case Settings.update_boolean_setting_with_module(@enabled_key, true, @module_name) do
-          {:ok, _} -> {:ok, :enabled}
-          error -> error
-        end
+        put_enabled()
 
       publishing_enabled?() ->
-        case Settings.update_boolean_setting_with_module(@enabled_key, true, @module_name) do
-          {:ok, _} ->
-            # Ensure legal blog exists
-            ensure_legal_blog()
-            {:ok, :enabled}
-
-          error ->
-            error
+        with {:ok, :enabled} <- put_enabled() do
+          # Ensure legal blog exists
+          ensure_legal_blog()
+          {:ok, :enabled}
         end
 
       true ->
         {:error, :publishing_required}
+    end
+  end
+
+  defp put_enabled do
+    case Settings.update_boolean_setting_with_module(@enabled_key, true, @module_name) do
+      {:ok, _} -> {:ok, :enabled}
+      error -> error
     end
   end
 
@@ -1218,6 +1218,12 @@ defmodule PhoenixKit.Modules.Legal do
       )
     end)
 
+    # Core's write invalidates the settings cache inside the transaction, so
+    # a consent write in another process can refill it from the row as it was
+    # before this commit, and `policy_record/1` would keep naming the previous
+    # template until the entry expires. Invalidating again once it is
+    # committed closes that window.
+    PhoenixKit.Cache.invalidate_now(:settings, [@page_templates_key])
     :ok
   rescue
     _ -> :ok
@@ -1336,11 +1342,10 @@ defmodule PhoenixKit.Modules.Legal do
         %{version: version, locale: locale, source: "generated"}
 
       nil ->
-        %{
-          version: TemplateGenerator.template_version(config.template, language),
-          locale: TemplateGenerator.resolved_locale(config.template, language),
-          source: "resolved"
-        }
+        # One resolution for both: the version and the locale describe the
+        # same file.
+        {locale, version} = TemplateGenerator.resolved_template(config.template, language)
+        %{version: version, locale: locale, source: "resolved"}
     end
   end
 
@@ -1363,16 +1368,9 @@ defmodule PhoenixKit.Modules.Legal do
 
   @doc false
   # A language code (`et`, `et-EE`, `zh_Hant`), at most 16 characters, or nil.
+  # Template resolution accepts the same codes (`TemplateGenerator.clean_locale/1`).
   @spec clean_locale(term()) :: String.t() | nil
-  def clean_locale(locale) when is_binary(locale) do
-    locale = String.trim(locale)
-
-    if byte_size(locale) <= 16 and locale =~ ~r/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/,
-      do: locale,
-      else: nil
-  end
-
-  def clean_locale(_), do: nil
+  defdelegate clean_locale(locale), to: TemplateGenerator
 
   @doc """
   Publish a legal page by slug.
