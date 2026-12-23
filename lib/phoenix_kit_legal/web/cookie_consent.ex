@@ -139,7 +139,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
     <div
       id="pk-consent-root"
       phx-hook="CookieConsent"
-      data-frameworks={Jason.encode!(@frameworks)}
+      data-frameworks={JSON.encode!(@frameworks)}
       data-consent-mode={@consent_mode}
       data-policy-version={@policy_version}
       data-google-consent-mode={to_string(@google_consent_mode)}

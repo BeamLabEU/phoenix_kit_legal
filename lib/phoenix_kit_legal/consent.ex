@@ -268,7 +268,7 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   def decode(value, secret_key_base)
       when is_binary(value) and value != "" and is_binary(secret_key_base) do
     with {:ok, json} <- MessageVerifier.verify(value, signing_key(secret_key_base)),
-         {:ok, payload} <- Jason.decode(json),
+         {:ok, payload} <- JSON.decode(json),
          {:ok, consent} <- from_payload(payload),
          true <- fresh?(consent) do
       {:ok, consent}
@@ -295,7 +295,7 @@ defmodule PhoenixKit.Modules.Legal.Consent do
       "u" => consent.with_user
     }
 
-    MessageVerifier.sign(Jason.encode!(payload), signing_key(secret_key_base))
+    MessageVerifier.sign(JSON.encode!(payload), signing_key(secret_key_base))
   end
 
   defp signing_key(secret_key_base),

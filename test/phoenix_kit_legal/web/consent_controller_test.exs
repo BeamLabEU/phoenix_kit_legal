@@ -46,7 +46,7 @@ defmodule PhoenixKit.Modules.Legal.Web.ConsentControllerTest do
 
   @decision %{"consent" => %{"analytics" => true}}
 
-  defp body(conn), do: Jason.decode!(conn.resp_body)
+  defp body(conn), do: JSON.decode!(conn.resp_body)
 
   describe "POST" do
     test "records the decision and answers with it" do
