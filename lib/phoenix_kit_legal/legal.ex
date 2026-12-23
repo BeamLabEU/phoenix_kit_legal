@@ -1306,7 +1306,7 @@ defmodule PhoenixKit.Modules.Legal do
   defp cached_json(key, default) do
     case Settings.get_json_setting_cached(key, default) do
       value when is_binary(value) ->
-        case Jason.decode(value) do
+        case JSON.decode(value) do
           {:ok, decoded} -> decoded
           _ -> default
         end

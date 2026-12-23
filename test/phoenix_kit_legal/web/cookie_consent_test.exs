@@ -123,7 +123,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsentTest do
       assert is_map(purposes)
 
       # Core's consent-config controller sends the whole map as JSON.
-      assert config |> Jason.encode!() |> Jason.decode!() == %{
+      assert config |> JSON.encode!() |> JSON.decode!() == %{
                "consent_endpoint" => "/phoenix_kit/api/consent",
                "cookie_name" => "pk_consent",
                "cookie_days" => 90,

@@ -59,8 +59,8 @@ defmodule PhoenixKitLegal.MixProject do
       # PhoenixKit provides the Module behaviour, Settings API, and core infrastructure.
       # Core owns the consent-config route and its controller
       # (`PhoenixKitWeb.Controllers.ConsentConfig`); see AGENTS.md, "Feature notes".
-      # Floor 3.5.0, ceiling open through every core 3.x.
-      {:phoenix_kit, ">= 3.5.0 and < 4.0.0"},
+      # Floor 3.13.0, ceiling open through every core 3.x.
+      {:phoenix_kit, ">= 3.13.0 and < 4.0.0"},
       # Build MDEx's Rust NIF from source on OTP versions it ships no
       # compatible precompiled NIF for — same escape hatch core's mix.exs
       # carries: MDEx's force_build requires rustler itself, not just

@@ -11,7 +11,7 @@ Consent Mode v2, and logs consent decisions to an audit trail. It implements the
 `PhoenixKit.Module` behaviour and is auto-discovered by the host application.
 Legal generates content; Publishing renders it.
 
-- **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
   (**required** in `mix.exs` — legal pages are Publishing posts and Publishing
   serves them publicly. Every call goes through the `Legal.PageStore`
   adapter, see Conventions, so the code runs without Publishing loaded; the
@@ -72,7 +72,7 @@ dep to `{:phoenix_kit, path: "../phoenix_kit", override: true}` in `mix.exs`,
 run `mix deps.get`, and revert **both** `mix.exs` and `mix.lock` before
 committing (switching between path and Hex resolution rewrites the lock).
 `test/core_pin_conformance_test.exs` fails on a committed `path:` override, and
-on a three-segment requirement such as `~> 3.5.0` (which admits no 3.6+ core and
+on a three-segment requirement such as `~> 3.13.0` (which admits no 3.14+ core and
 breaks consumers, never this repo).
 
 ## Conventions
@@ -565,7 +565,7 @@ reads as protection and can never go red.
 | Feature | Constraint | Guide |
 |---|---|---|
 | Consent-log ownership | Core creates and audits `phoenix_kit_consent_logs`; this package owns its future shape through the chain. V1 must stay shape-identical to core's baseline, and a V2+ shape change needs core's excluded-object list updated first. | `dev_docs/guides/consent-logs-ownership.md` |
-| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.5.0 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
+| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.13.0 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
 
 Root-cause records for the two public-page outages this module has had live in
 `dev_docs/reports/2026-07-25-legal-public-pages-404.md` (route reservation with
@@ -594,7 +594,20 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files live in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md`, one file per reviewing agent, never edited by another agent; `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **Review files** (same rule as `phoenix_kit` core). Where a review goes depends on what was reviewed:
+
+  | What was reviewed | Where the review goes |
+  |---|---|
+  | One pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+  | A release (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+  | Anything else (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+
+- ⚠️ **`dev_docs/pull_requests/` holds pull requests only.** Every folder in it starts with a real PR number. A review of anything that is not one PR goes to `release_reviews/` or `reviews/`. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **Only `pull_requests/` has a `{year}/` level.** `release_reviews/` is by version (`1.2.0`, no `v`), `reviews/` by the day of the review and a topic (`2026-11-05-direct-commits`).
+- **A release review is filed under the version it is for**, not under a date. The folder is made when the first review is written, and is used by every agent reviewing that release.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `GEMINI_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CODEX_REVIEW_2026-11-21.md`). `FOLLOW_UP.md` beside the reviews records how each finding was resolved.
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits.
+- **Severities:** `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
 
 ## TODOs
 

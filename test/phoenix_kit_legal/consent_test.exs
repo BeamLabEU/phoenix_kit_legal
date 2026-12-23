@@ -37,7 +37,7 @@ defmodule PhoenixKit.Modules.Legal.ConsentTest do
   # cookie that module would not: one from an older version of the payload.
   defp sign(payload) do
     key = KeyGenerator.generate(@secret, "phoenix_kit_legal consent cookie", cache: Plug.Keys)
-    MessageVerifier.sign(Jason.encode!(payload), key)
+    MessageVerifier.sign(JSON.encode!(payload), key)
   end
 
   defp consent(attrs \\ %{}) do
@@ -79,7 +79,7 @@ defmodule PhoenixKit.Modules.Legal.ConsentTest do
         "t" => System.system_time(:second)
       }
 
-      forged = Base.url_encode64(Jason.encode!(payload), padding: false)
+      forged = Base.url_encode64(JSON.encode!(payload), padding: false)
 
       assert Consent.decode(Enum.join([head, forged, signature], "."), @secret) == :none
       # The same payload, signed, is a decision: it was the signature.
@@ -135,7 +135,7 @@ defmodule PhoenixKit.Modules.Legal.ConsentTest do
       [_head, payload, _signature] = consent() |> Consent.encode(@secret) |> String.split(".")
 
       assert %{"c" => %{"analytics" => true}} =
-               payload |> Base.url_decode64!(padding: false) |> Jason.decode!()
+               payload |> Base.url_decode64!(padding: false) |> JSON.decode!()
     end
   end
 
