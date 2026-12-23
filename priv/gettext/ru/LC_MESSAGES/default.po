@@ -12,10 +12,10 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: lib/phoenix_kit_legal/legal.ex:1610
+#: lib/phoenix_kit_legal/legal.ex:1608
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:296
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:443
-#: lib/phoenix_kit_legal/web/settings.ex:40
+#: lib/phoenix_kit_legal/web/settings.ex:42
 #, elixir-autogen
 msgid "Legal"
 msgstr "Юридические документы"
@@ -27,7 +27,7 @@ msgstr "Юридические документы"
 msgid "Accept All"
 msgstr "Принять все"
 
-#: lib/phoenix_kit_legal/legal.ex:1618
+#: lib/phoenix_kit_legal/legal.ex:1616
 #, elixir-autogen, elixir-format
 msgid "Acceptable Use Policy"
 msgstr "Политика допустимого использования"
@@ -37,14 +37,14 @@ msgstr "Политика допустимого использования"
 msgid "Actions"
 msgstr "Действия"
 
-#: lib/phoenix_kit_legal/web/settings.ex:132
+#: lib/phoenix_kit_legal/web/settings.ex:134
 #, elixir-autogen, elixir-format
 msgid "Address imported from Organization"
 msgstr "Адрес импортирован из настроек организации"
 
 #: lib/phoenix_kit_legal/legal.ex:698
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:51
-#: lib/phoenix_kit_legal/web/settings.ex:424
+#: lib/phoenix_kit_legal/web/settings.ex:426
 #, elixir-autogen, elixir-format
 msgid "Analytics"
 msgstr "Аналитика"
@@ -64,7 +64,7 @@ msgstr "Внизу слева"
 msgid "Bottom Right"
 msgstr "Внизу справа"
 
-#: lib/phoenix_kit_legal/legal.ex:1617
+#: lib/phoenix_kit_legal/legal.ex:1615
 #, elixir-autogen, elixir-format
 msgid "CCPA Notice at Collection"
 msgstr "Уведомление CCPA при сборе данных"
@@ -105,7 +105,7 @@ msgstr "Настройте баннер согласия на использов
 msgid "Consent Mode"
 msgstr "Режим согласия"
 
-#: lib/phoenix_kit_legal/web/settings.ex:326
+#: lib/phoenix_kit_legal/web/settings.ex:328
 #, elixir-autogen, elixir-format
 msgid "Consent widget settings saved"
 msgstr "Настройки виджета согласия сохранены"
@@ -116,7 +116,7 @@ msgid "Cookie Consent Widget"
 msgstr "Виджет согласия на cookie"
 
 #: lib/phoenix_kit_legal/legal.ex:690
-#: lib/phoenix_kit_legal/legal.ex:1613
+#: lib/phoenix_kit_legal/legal.ex:1611
 #: lib/phoenix_kit_legal/web/settings.html.heex:889
 #, elixir-autogen, elixir-format
 msgid "Cookie Policy"
@@ -128,12 +128,12 @@ msgstr "Политика использования cookie"
 msgid "Cookie consent"
 msgstr "Согласие на cookie"
 
-#: lib/phoenix_kit_legal/web/settings.ex:276
+#: lib/phoenix_kit_legal/web/settings.ex:278
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget disabled"
 msgstr "Виджет согласия на cookie отключён"
 
-#: lib/phoenix_kit_legal/web/settings.ex:291
+#: lib/phoenix_kit_legal/web/settings.ex:293
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget enabled"
 msgstr "Виджет согласия на cookie включён"
@@ -174,7 +174,7 @@ msgstr "Имя DPO"
 msgid "DPO Phone"
 msgstr "Телефон DPO"
 
-#: lib/phoenix_kit_legal/web/settings.ex:153
+#: lib/phoenix_kit_legal/web/settings.ex:155
 #, elixir-autogen, elixir-format
 msgid "DPO contact saved"
 msgstr "Контакты DPO сохранены"
@@ -184,12 +184,12 @@ msgstr "Контакты DPO сохранены"
 msgid "Data Protection Officer (DPO)"
 msgstr "Сотрудник по защите данных (DPO)"
 
-#: lib/phoenix_kit_legal/legal.ex:1616
+#: lib/phoenix_kit_legal/legal.ex:1614
 #, elixir-autogen, elixir-format
 msgid "Data Retention Policy"
 msgstr "Политика хранения данных"
 
-#: lib/phoenix_kit_legal/legal.ex:1615
+#: lib/phoenix_kit_legal/legal.ex:1613
 #, elixir-autogen, elixir-format
 msgid "Do Not Sell My Personal Information"
 msgstr "Не продавайте мои персональные данные"
@@ -214,7 +214,7 @@ msgstr "Изменить организацию"
 msgid "Edit Site URL"
 msgstr "Изменить URL сайта"
 
-#: lib/phoenix_kit_legal/web/settings.ex:115
+#: lib/phoenix_kit_legal/web/settings.ex:117
 #, elixir-autogen, elixir-format
 msgid "Email imported from General Settings"
 msgstr "Email импортирован из общих настроек"
@@ -231,49 +231,49 @@ msgstr "Включить модуль публикации"
 
 #: lib/phoenix_kit_legal/legal.ex:694
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:44
-#: lib/phoenix_kit_legal/web/settings.ex:423
+#: lib/phoenix_kit_legal/web/settings.ex:425
 #, elixir-autogen, elixir-format
 msgid "Essential"
 msgstr "Необходимые"
 
-#: lib/phoenix_kit_legal/web/settings.ex:184
+#: lib/phoenix_kit_legal/web/settings.ex:186
 #, elixir-autogen, elixir-format
 msgid "Failed to generate page: %{reason}"
 msgstr "Не удалось сгенерировать страницу: %{reason}"
 
-#: lib/phoenix_kit_legal/web/settings.ex:135
+#: lib/phoenix_kit_legal/web/settings.ex:137
 #, elixir-autogen, elixir-format
 msgid "Failed to import address"
 msgstr "Не удалось импортировать адрес"
 
-#: lib/phoenix_kit_legal/web/settings.ex:118
+#: lib/phoenix_kit_legal/web/settings.ex:120
 #, elixir-autogen, elixir-format
 msgid "Failed to import email"
 msgstr "Не удалось импортировать email"
 
-#: lib/phoenix_kit_legal/web/settings.ex:204
+#: lib/phoenix_kit_legal/web/settings.ex:206
 #, elixir-autogen, elixir-format
 msgid "Failed to publish page: %{reason}"
 msgstr "Не удалось опубликовать страницу: %{reason}"
 
-#: lib/phoenix_kit_legal/web/settings.ex:156
+#: lib/phoenix_kit_legal/web/settings.ex:158
 #, elixir-autogen, elixir-format
 msgid "Failed to save DPO contact"
 msgstr "Не удалось сохранить контакты DPO"
 
-#: lib/phoenix_kit_legal/web/settings.ex:101
+#: lib/phoenix_kit_legal/web/settings.ex:103
 #, elixir-autogen, elixir-format
 msgid "Failed to save frameworks"
 msgstr "Не удалось сохранить регламенты"
 
-#: lib/phoenix_kit_legal/web/settings.ex:339
+#: lib/phoenix_kit_legal/web/settings.ex:341
 #, elixir-autogen, elixir-format
 msgid "Failed to save settings"
 msgstr "Не удалось сохранить настройки"
 
-#: lib/phoenix_kit_legal/web/settings.ex:279
-#: lib/phoenix_kit_legal/web/settings.ex:294
-#: lib/phoenix_kit_legal/web/settings.ex:367
+#: lib/phoenix_kit_legal/web/settings.ex:281
+#: lib/phoenix_kit_legal/web/settings.ex:296
+#: lib/phoenix_kit_legal/web/settings.ex:369
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
 msgstr "Не удалось обновить настройку"
@@ -308,7 +308,7 @@ msgstr "Сгенерировать все обязательные страни�
 msgid "Generate legal pages based on selected frameworks."
 msgstr "Сгенерировать юридические страницы на основе выбранных регламентов."
 
-#: lib/phoenix_kit_legal/web/settings.ex:230
+#: lib/phoenix_kit_legal/web/settings.ex:232
 #, elixir-autogen, elixir-format
 msgid "Generated %{count} pages"
 msgstr "Сгенерировано страниц: %{count}"
@@ -399,7 +399,7 @@ msgstr "Юридические настройки"
 msgid "Legal pages not published"
 msgstr "Юридические страницы не опубликованы"
 
-#: lib/phoenix_kit_legal/web/settings.ex:250
+#: lib/phoenix_kit_legal/web/settings.ex:252
 #, elixir-autogen, elixir-format
 msgid "Legal pages reset successfully. You can now regenerate them."
 msgstr "Юридические страницы сброшены. Теперь их можно пересоздать."
@@ -412,12 +412,12 @@ msgstr "Управляйте настройками cookie"
 
 #: lib/phoenix_kit_legal/legal.ex:703
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:58
-#: lib/phoenix_kit_legal/web/settings.ex:425
+#: lib/phoenix_kit_legal/web/settings.ex:427
 #, elixir-autogen, elixir-format
 msgid "Marketing"
 msgstr "Маркетинг"
 
-#: lib/phoenix_kit_legal/web/settings.ex:254
+#: lib/phoenix_kit_legal/web/settings.ex:256
 #, elixir-autogen, elixir-format
 msgid "No issues detected — reset not needed"
 msgstr "Проблем не обнаружено — сброс не требуется"
@@ -442,12 +442,12 @@ msgstr "Выбран регламент с opt-in (GDPR, UK GDPR, LGPD или PI
 msgid "Page"
 msgstr "Страница"
 
-#: lib/phoenix_kit_legal/web/settings.ex:176
+#: lib/phoenix_kit_legal/web/settings.ex:178
 #, elixir-autogen, elixir-format
 msgid "Page generated successfully"
 msgstr "Страница успешно сгенерирована"
 
-#: lib/phoenix_kit_legal/web/settings.ex:197
+#: lib/phoenix_kit_legal/web/settings.ex:199
 #, elixir-autogen, elixir-format
 msgid "Page published successfully"
 msgstr "Страница успешно опубликована"
@@ -459,7 +459,7 @@ msgstr "Версия политики"
 
 #: lib/phoenix_kit_legal/legal.ex:708
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:64
-#: lib/phoenix_kit_legal/web/settings.ex:426
+#: lib/phoenix_kit_legal/web/settings.ex:428
 #, elixir-autogen, elixir-format
 msgid "Preferences"
 msgstr "Предпочтения"
@@ -470,7 +470,7 @@ msgid "Preview"
 msgstr "Предпросмотр"
 
 #: lib/phoenix_kit_legal/legal.ex:689
-#: lib/phoenix_kit_legal/legal.ex:1612
+#: lib/phoenix_kit_legal/legal.ex:1610
 #, elixir-autogen, elixir-format
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
@@ -547,7 +547,7 @@ msgstr "Необходимы для работы сайта. Их нельзя �
 msgid "Reset Legal Pages"
 msgstr "Сбросить юридические страницы"
 
-#: lib/phoenix_kit_legal/web/settings.ex:258
+#: lib/phoenix_kit_legal/web/settings.ex:260
 #, elixir-autogen, elixir-format
 msgid "Reset failed: %{reason}"
 msgstr "Сброс не удался: %{reason}"
@@ -608,7 +608,7 @@ msgstr "Статус"
 msgid "Strict"
 msgstr "Строгий"
 
-#: lib/phoenix_kit_legal/legal.ex:1614
+#: lib/phoenix_kit_legal/legal.ex:1612
 #, elixir-autogen, elixir-format
 msgid "Terms of Service"
 msgstr "Условия использования"
@@ -677,7 +677,7 @@ msgstr "Содержимое вашего сайта"
 msgid "your-website.com"
 msgstr "your-website.com"
 
-#: lib/phoenix_kit_legal/web/settings.ex:41
+#: lib/phoenix_kit_legal/web/settings.ex:43
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "Настройки"
@@ -868,7 +868,7 @@ msgstr "Ваш выбор настроек конфиденциальности"
 msgid "Ask again after (days)"
 msgstr "Спрашивать снова через (дней)"
 
-#: lib/phoenix_kit_legal/web/settings.ex:333
+#: lib/phoenix_kit_legal/web/settings.ex:335
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number of days from 1 to %{max}. Nothing was saved."
 msgstr "Введите целое число дней от 1 до %{max}. Ничего не сохранено."
@@ -936,3 +936,42 @@ msgstr "Модуль Publishing не установлен, поэтому юри
 #, elixir-autogen, elixir-format
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Ваш язык, язык политики и версии шаблонов политик"
+
+#: lib/phoenix_kit_legal/web/settings.ex:571
+#, elixir-autogen, elixir-format
+msgid "Something went wrong; the server log has the details."
+msgstr "Что-то пошло не так; подробности в журнале сервера."
+
+#: lib/phoenix_kit_legal/web/settings.ex:535
+#, elixir-autogen, elixir-format
+msgid "The Publishing module is not installed, so legal pages cannot be stored."
+msgstr "Модуль Publishing не установлен, поэтому юридические страницы нельзя сохранить."
+
+#: lib/phoenix_kit_legal/web/settings.ex:542
+#, elixir-autogen, elixir-format
+msgid "The page could not be stored in that language. Check that the language is enabled in Publishing."
+msgstr "Не удалось сохранить страницу на этом языке. Проверьте, что язык включён в Publishing."
+
+#: lib/phoenix_kit_legal/web/settings.ex:547
+#, elixir-autogen, elixir-format
+msgid "The page no longer exists. Generate it again."
+msgstr "Страницы больше нет. Сгенерируйте её заново."
+
+#: lib/phoenix_kit_legal/web/settings.ex:549
+#, elixir-autogen, elixir-format
+msgid "Unknown page type."
+msgstr "Неизвестный тип страницы."
+
+#: lib/phoenix_kit_legal/web/settings.ex:554
+#, elixir-autogen, elixir-format
+msgid "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
+msgstr "Не удалось собрать, какие данные собирают модули сайта, поэтому страница не записана. Попробуйте ещё раз; подробности в журнале сервера."
+
+msgid "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
+msgstr "Не удалось отрисовать шаблон страницы. Если сайт его переопределяет, проверьте этот файл; подробности в журнале сервера."
+
+msgid "The page template could not be found."
+msgstr "Шаблон страницы не найден."
+
+msgid "The page is in the trash. Restore it in Publishing, or generate it again."
+msgstr "Страница в корзине. Восстановите её в Publishing или создайте заново."

@@ -15,6 +15,8 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   use PhoenixKitWeb, :live_view
   use Gettext, backend: PhoenixKit.Modules.Legal.Gettext
 
+  require Logger
+
   alias PhoenixKit.Modules.Legal
   alias PhoenixKit.Modules.Legal.Consent
   alias PhoenixKit.Modules.Legal.DataCollection
@@ -181,7 +183,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          |> assign(:generating, false)
          |> put_flash(
            :error,
-           gettext("Failed to generate page: %{reason}", reason: inspect(reason))
+           gettext("Failed to generate page: %{reason}", reason: error_text(reason))
          )}
     end
   end
@@ -201,7 +203,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          put_flash(
            socket,
            :error,
-           gettext("Failed to publish page: %{reason}", reason: inspect(reason))
+           gettext("Failed to publish page: %{reason}", reason: error_text(reason))
          )}
     end
   end
@@ -255,7 +257,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
       {:error, reason} ->
         {:noreply,
-         put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: inspect(reason)))}
+         put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: error_text(reason)))}
     end
   end
 
@@ -524,4 +526,109 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
     Enum.join(parts, ", ")
   end
+
+  # What an admin reads for a failed generate, publish or reset. A reason
+  # with no sentence of its own is logged, not shown as an Elixir term.
+  # Public for its test.
+  @doc false
+  def error_text(:publishing_unavailable),
+    do: gettext("The Publishing module is not installed, so legal pages cannot be stored.")
+
+  def error_text(:translation_unavailable),
+    do:
+      gettext(
+        "The page could not be stored in that language. Check that the language is enabled in Publishing."
+      )
+
+  def error_text(reason) when reason in [:page_not_found, :not_found],
+    do: gettext("The page no longer exists. Generate it again.")
+
+  def error_text(:post_trashed),
+    do: gettext("The page is in the trash. Restore it in Publishing, or generate it again.")
+
+  def error_text(:unknown_page_type), do: gettext("Unknown page type.")
+
+  def error_text({kind, reason}) when kind in [:syntax_error, :render_error] do
+    # The renderer's own message, which the operator needs to fix their
+    # template. The page's values in it are the company's published details.
+    Logger.warning("Legal: page template failed (#{kind}): #{template_error_text(reason)}")
+
+    gettext(
+      "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
+    )
+  end
+
+  def error_text(:template_not_found),
+    do: gettext("The page template could not be found.")
+
+  def error_text({:data_collection, reason}) do
+    Logger.warning("Legal: data collection failed: #{log_text(reason)}")
+
+    gettext(
+      "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
+    )
+  end
+
+  def error_text(%Ecto.Changeset{errors: errors} = changeset) when is_list(errors) do
+    case changeset |> Ecto.Changeset.traverse_errors(&fill_message/1) |> changeset_lines() do
+      [] -> error_text({:changeset, :no_readable_errors})
+      lines -> Enum.join(lines, "; ")
+    end
+  rescue
+    # A changeset built by hand may lack what traverse_errors/2 reads.
+    _ -> error_text({:changeset, :unreadable})
+  end
+
+  def error_text(reason) do
+    Logger.warning("Legal: page action failed: #{log_text(reason)}")
+    gettext("Something went wrong; the server log has the details.")
+  end
+
+  # "field: message" for each error; an embed's errors come back as maps (one
+  # per entry, for embeds_many), read as "field.inner: message".
+  defp changeset_lines(errors, path \\ []) do
+    Enum.flat_map(errors, fn
+      {field, messages} when is_list(messages) ->
+        Enum.flat_map(messages, &message_lines(&1, path ++ [field]))
+
+      {field, %{} = nested} ->
+        changeset_lines(nested, path ++ [field])
+    end)
+  end
+
+  defp message_lines(message, path) when is_binary(message),
+    do: ["#{Enum.join(path, ".")}: #{message}"]
+
+  defp message_lines(%{} = nested, path), do: changeset_lines(nested, path)
+  defp message_lines(_other, _path), do: []
+
+  # An exception, a changeset or a string can carry the page's text, which
+  # names the company's contacts: only a struct's kind is logged, and text
+  # only as its length. The shape of the reason is what the log needs.
+  defp log_text(reason), do: reason |> redact() |> inspect(limit: 10)
+
+  defp redact(%{__struct__: module}), do: module
+  defp redact(text) when is_binary(text), do: "<#{byte_size(text)} bytes>"
+
+  defp redact(tuple) when is_tuple(tuple),
+    do: tuple |> Tuple.to_list() |> redact() |> List.to_tuple()
+
+  defp redact(list) when is_list(list), do: Enum.map(list, &redact/1)
+  defp redact(%{} = map), do: Map.new(map, fn {key, value} -> {key, redact(value)} end)
+  defp redact(other), do: other
+
+  defp template_error_text(message) when is_binary(message), do: String.slice(message, 0, 500)
+  defp template_error_text(other), do: log_text(other)
+
+  defp fill_message({message, opts}) do
+    Enum.reduce(opts, message, fn {key, value}, acc ->
+      String.replace(acc, "%{#{key}}", fn _ -> option_text(value) end)
+    end)
+  end
+
+  # A validation option is not always text: a cast error carries its type.
+  defp option_text(value) when is_binary(value) or is_atom(value) or is_number(value),
+    do: to_string(value)
+
+  defp option_text(value), do: inspect(value)
 end
