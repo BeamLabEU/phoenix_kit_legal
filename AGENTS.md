@@ -11,7 +11,7 @@ Consent Mode v2, and logs consent decisions to an audit trail. It implements the
 `PhoenixKit.Module` behaviour and is auto-discovered by the host application.
 Legal generates content; Publishing renders it.
 
-- **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
   (**required** in `mix.exs` — legal pages are Publishing posts and Publishing
   serves them publicly. Every call goes through the `Legal.PageStore`
   adapter, see Conventions, so the code runs without Publishing loaded; the
@@ -72,7 +72,7 @@ dep to `{:phoenix_kit, path: "../phoenix_kit", override: true}` in `mix.exs`,
 run `mix deps.get`, and revert **both** `mix.exs` and `mix.lock` before
 committing (switching between path and Hex resolution rewrites the lock).
 `test/core_pin_conformance_test.exs` fails on a committed `path:` override, and
-on a three-segment requirement such as `~> 3.5.0` (which admits no 3.6+ core and
+on a three-segment requirement such as `~> 3.13.0` (which admits no 3.14+ core and
 breaks consumers, never this repo).
 
 ## Conventions
@@ -565,7 +565,7 @@ reads as protection and can never go red.
 | Feature | Constraint | Guide |
 |---|---|---|
 | Consent-log ownership | Core creates and audits `phoenix_kit_consent_logs`; this package owns its future shape through the chain. V1 must stay shape-identical to core's baseline, and a V2+ shape change needs core's excluded-object list updated first. | `dev_docs/guides/consent-logs-ownership.md` |
-| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.5.0 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
+| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.13.0 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
 
 Root-cause records for the two public-page outages this module has had live in
 `dev_docs/reports/2026-07-25-legal-public-pages-404.md` (route reservation with
