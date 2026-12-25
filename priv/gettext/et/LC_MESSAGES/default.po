@@ -935,7 +935,7 @@ msgstr "Publishing moodul ei ole paigaldatud, seega õiguslikke lehti ei salvest
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Teie keel, eeskirjade keel ja eeskirjade mallide versioonid"
 
-#: lib/phoenix_kit_legal/web/settings.ex:571
+#: lib/phoenix_kit_legal/web/settings.ex:596
 #, elixir-autogen, elixir-format
 msgid "Something went wrong; the server log has the details."
 msgstr "Midagi läks valesti; üksikasjad on serveri logis."
@@ -945,31 +945,47 @@ msgstr "Midagi läks valesti; üksikasjad on serveri logis."
 msgid "The Publishing module is not installed, so legal pages cannot be stored."
 msgstr "Publishing-moodul pole paigaldatud, seega ei saa õiguslikke lehti salvestada."
 
-#: lib/phoenix_kit_legal/web/settings.ex:542
+#: lib/phoenix_kit_legal/web/settings.ex:539
 #, elixir-autogen, elixir-format
 msgid "The page could not be stored in that language. Check that the language is enabled in Publishing."
 msgstr "Lehte ei õnnestunud selles keeles salvestada. Kontrollige, et keel oleks Publishingus lubatud."
 
-#: lib/phoenix_kit_legal/web/settings.ex:547
+#: lib/phoenix_kit_legal/web/settings.ex:544
 #, elixir-autogen, elixir-format
 msgid "The page no longer exists. Generate it again."
 msgstr "Lehte enam ei ole. Looge see uuesti."
 
-#: lib/phoenix_kit_legal/web/settings.ex:549
+#: lib/phoenix_kit_legal/web/settings.ex:561
 #, elixir-autogen, elixir-format
 msgid "Unknown page type."
 msgstr "Tundmatu lehe tüüp."
 
-#: lib/phoenix_kit_legal/web/settings.ex:554
+#: lib/phoenix_kit_legal/web/settings.ex:579
 #, elixir-autogen, elixir-format
 msgid "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
 msgstr "Ei õnnestunud koguda, mida saidi moodulid koguvad, seega lehte ei kirjutatud. Proovige uuesti; üksikasjad on serveri logis."
 
+#: lib/phoenix_kit_legal/web/settings.ex:568
+#, elixir-autogen
 msgid "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
 msgstr "Lehe malli ei õnnestunud kuvada. Kui sait selle üle kirjutab, kontrollige seda faili; üksikasjad on serveri logis."
 
+#: lib/phoenix_kit_legal/web/settings.ex:574
+#, elixir-autogen
 msgid "The page template could not be found."
 msgstr "Lehe malli ei leitud."
 
+#: lib/phoenix_kit_legal/web/settings.ex:559
+#, elixir-autogen
 msgid "The page is in the trash. Restore it in Publishing, or generate it again."
 msgstr "Leht on prügikastis. Taasta see Publishingus või genereeri uuesti."
+
+#: lib/phoenix_kit_legal/web/settings.ex:550
+#, elixir-autogen, elixir-format
+msgid "Publishing could not find the page, its language version or its group."
+msgstr "Publishing ei leidnud lehte, selle keeleversiooni ega gruppi."
+
+#: lib/phoenix_kit_legal/web/settings.ex:554
+#, elixir-autogen, elixir-format
+msgid "The page has no title in its primary language. Add one in Publishing, then publish again."
+msgstr "Lehel pole põhikeeles pealkirja. Lisa see Publishingus ja avalda siis uuesti."
