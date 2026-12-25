@@ -540,8 +540,20 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         "The page could not be stored in that language. Check that the language is enabled in Publishing."
       )
 
-  def error_text(reason) when reason in [:page_not_found, :not_found],
+  def error_text(:page_not_found),
     do: gettext("The page no longer exists. Generate it again.")
+
+  # Publishing answers `:not_found` for a missing page, language version or
+  # group alike, and on a generate or a reset as well: "generate it again"
+  # would be wrong there.
+  def error_text(:not_found),
+    do: gettext("Publishing could not find the page, its language version or its group.")
+
+  def error_text(:title_required),
+    do:
+      gettext(
+        "The page has no title in its primary language. Add one in Publishing, then publish again."
+      )
 
   def error_text(:post_trashed),
     do: gettext("The page is in the trash. Restore it in Publishing, or generate it again.")
@@ -602,18 +614,37 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   defp message_lines(%{} = nested, path), do: changeset_lines(nested, path)
   defp message_lines(_other, _path), do: []
 
-  # An exception, a changeset or a string can carry the page's text, which
-  # names the company's contacts: only a struct's kind is logged, and text
-  # only as its length. The shape of the reason is what the log needs.
+  # The flash sends the admin to the log, so the log has to say what failed:
+  # an exception keeps the start of its message (the constraint, the missing
+  # key) and a changeset its failing fields. Any other struct is logged as its
+  # kind and free text as its length, since either can carry the page's text.
   defp log_text(reason), do: reason |> redact() |> inspect(limit: 10)
+
+  @exception_message_limit 200
+
+  defp redact(%{__struct__: module, __exception__: true} = exception),
+    do: {module, exception |> Exception.message() |> String.slice(0, @exception_message_limit)}
+
+  defp redact(%Ecto.Changeset{errors: errors}) when is_list(errors),
+    do: {Ecto.Changeset, for({field, _error} <- errors, do: field)}
 
   defp redact(%{__struct__: module}), do: module
   defp redact(text) when is_binary(text), do: "<#{byte_size(text)} bytes>"
 
   defp redact(tuple) when is_tuple(tuple),
-    do: tuple |> Tuple.to_list() |> redact() |> List.to_tuple()
+    do: tuple |> Tuple.to_list() |> Enum.map(&redact/1) |> List.to_tuple()
 
-  defp redact(list) when is_list(list), do: Enum.map(list, &redact/1)
+  defp redact([]), do: []
+
+  defp redact(list) when is_list(list) do
+    cond do
+      List.improper?(list) -> :improper_list
+      # A charlist is text too, and `inspect/2` would print it as such.
+      List.ascii_printable?(list) -> "<#{length(list)} chars>"
+      true -> Enum.map(list, &redact/1)
+    end
+  end
+
   defp redact(%{} = map), do: Map.new(map, fn {key, value} -> {key, redact(value)} end)
   defp redact(other), do: other
 
