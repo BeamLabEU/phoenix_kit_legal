@@ -271,31 +271,6 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
     end
   end
 
-  defp generate_all_flash_kind([]), do: :info
-  defp generate_all_flash_kind(_failed), do: :error
-
-  defp generate_all_flash(succeeded, []) do
-    count = length(succeeded)
-    ngettext("Generated %{count} page", "Generated %{count} pages", count, count: count)
-  end
-
-  defp generate_all_flash(succeeded, failed) do
-    count = length(succeeded)
-
-    failures =
-      Enum.map_join(failed, "; ", fn {page_slug, {:error, reason}} ->
-        "#{page_slug}: #{error_text(reason)}"
-      end)
-
-    ngettext(
-      "Generated %{count} page; failed: %{failures}",
-      "Generated %{count} pages; failed: %{failures}",
-      count,
-      count: count,
-      failures: failures
-    )
-  end
-
   # ===================================
   # CONSENT WIDGET EVENTS (Phase 2)
   # ===================================
@@ -401,6 +376,31 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
       true ->
         {:noreply, socket}
     end
+  end
+
+  defp generate_all_flash_kind([]), do: :info
+  defp generate_all_flash_kind(_failed), do: :error
+
+  defp generate_all_flash(succeeded, []) do
+    count = length(succeeded)
+    ngettext("Generated %{count} page", "Generated %{count} pages", count, count: count)
+  end
+
+  defp generate_all_flash(succeeded, failed) do
+    count = length(succeeded)
+
+    failures =
+      Enum.map_join(failed, "; ", fn {page_slug, {:error, reason}} ->
+        "#{page_slug}: #{error_text(reason)}"
+      end)
+
+    ngettext(
+      "Generated %{count} page; failed: %{failures}",
+      "Generated %{count} pages; failed: %{failures}",
+      count,
+      count: count,
+      failures: failures
+    )
   end
 
   defp toggle_collection(socket, {:ok, hidden}),
