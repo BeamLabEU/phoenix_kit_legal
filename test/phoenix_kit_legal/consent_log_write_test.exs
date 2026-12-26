@@ -18,6 +18,7 @@ defmodule PhoenixKit.Modules.Legal.ConsentLogWriteTest do
   alias PhoenixKit.Modules.Legal.Consent
   alias PhoenixKit.Modules.Legal.ConsentLog
   alias PhoenixKit.Modules.Legal.Test.Repo
+  alias PhoenixKit.Modules.Legal.Web.ConsentController
 
   @moduletag :integration
 
@@ -76,6 +77,8 @@ defmodule PhoenixKit.Modules.Legal.ConsentLogWriteTest do
   end
 
   defp rows, do: ConsentLog |> Repo.all() |> Enum.sort_by(& &1.consent_type)
+  defp rows_for(user_uuid), do: Enum.filter(rows(), &(&1.user_uuid == user_uuid))
+  defp cookie_for(consent), do: [{"cookie", "pk_consent=#{Consent.encode(consent, @secret)}"}]
 
   test "a decision is one row per category, keyed by the consent ID" do
     in_shadow_table(fn ->
@@ -247,6 +250,110 @@ defmodule PhoenixKit.Modules.Legal.ConsentLogWriteTest do
 
       assert length(rows()) == 6
     end)
+  end
+
+  describe "a shared browser (account B signs in where A decided)" do
+    test "GET says B is not named; a sync logs B once, as a sync" do
+      a = UUIDv7.generate()
+      b = UUIDv7.generate()
+
+      in_shadow_table(fn ->
+        {:ok, _conn, decided} =
+          Consent.record(request(), %{"analytics" => true}, version: "1.0", user_uuid: a)
+
+        assert decided.with_user
+        assert Consent.attributed?(decided, a)
+        refute Consent.attributed?(decided, b)
+
+        assert %{attributed: false} = ConsentController.show_body(request(), decided, b)
+        assert %{attributed: true} = ConsentController.show_body(request(), decided, a)
+        refute Map.has_key?(ConsentController.show_body(request(), decided, nil), :attributed)
+
+        # The banner script hands the stored decision over.
+        {:ok, _conn, _} =
+          Consent.record(request(cookie_for(decided)), %{"analytics" => true},
+            version: "1.0",
+            user_uuid: b,
+            source: "sync"
+          )
+
+        named = rows_for(b)
+        assert length(named) == 3
+        assert Enum.all?(named, &(&1.session_id == decided.id))
+        assert Enum.all?(named, &(&1.metadata["source"] == "sync"))
+        assert Enum.find(named, &(&1.consent_type == "analytics")).consent_given
+        assert Consent.attributed?(decided, b)
+
+        # Once: the next session's sync finds B named and writes nothing.
+        {:ok, _conn, _} =
+          Consent.record(request(cookie_for(decided)), %{"analytics" => true},
+            version: "1.0",
+            user_uuid: b,
+            source: "sync"
+          )
+
+        assert length(rows_for(b)) == 3
+        assert length(rows()) == 6
+      end)
+    end
+
+    test "the latest entries count: an older match does not hide a later change" do
+      b = UUIDv7.generate()
+
+      in_shadow_table(fn ->
+        # B granted analytics, then withdrew under policy 1.0 ...
+        {:ok, _conn, granted} =
+          Consent.record(request(), %{"analytics" => true}, version: "1.0", user_uuid: b)
+
+        {:ok, _conn, refused} =
+          Consent.record(request(cookie_for(granted)), %{}, version: "1.0", user_uuid: b)
+
+        # ... then someone else granted it again on this browser, signed out.
+        {:ok, _conn, regranted} =
+          Consent.record(request(cookie_for(refused)), %{"analytics" => true}, version: "1.0")
+
+        assert regranted.id == granted.id
+        count = length(rows())
+
+        # B's own refusal stands against a sync: nothing is logged in B's name.
+        assert Consent.attributed?(regranted, b)
+
+        {:ok, _conn, _} =
+          Consent.record(request(cookie_for(regranted)), %{"analytics" => true},
+            version: "1.0",
+            user_uuid: b,
+            source: "sync"
+          )
+
+        assert length(rows()) == count
+
+        # B choosing it again on the banner is B's decision, and is logged.
+        {:ok, _conn, _} =
+          Consent.record(request(cookie_for(regranted)), %{"analytics" => true},
+            version: "1.0",
+            user_uuid: b,
+            source: "banner"
+          )
+
+        assert length(rows()) == count + 3
+
+        assert 2 ==
+                 Enum.count(
+                   rows_for(b),
+                   &(&1.consent_type == "analytics" and &1.consent_given and
+                       &1.metadata["source"] == "banner")
+                 )
+      end)
+    end
+
+    test "with the log off, GET reports nothing to hand over" do
+      PhoenixKit.Cache.put(:settings, "legal_consent_log_enabled", "false")
+
+      in_shadow_table(fn ->
+        {:ok, _conn, decided} = Consent.record(request(), %{"analytics" => true}, version: "1.0")
+        assert Consent.attributed?(decided, UUIDv7.generate())
+      end)
+    end
   end
 
   test "a rejected entry is logged by field and message, never with what it holds" do
