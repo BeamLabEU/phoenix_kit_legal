@@ -44,6 +44,7 @@ defmodule PhoenixKit.Modules.Legal do
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Modules.Legal.Consent
   alias PhoenixKit.Modules.Legal.ConsentLog
+  alias PhoenixKit.Modules.Legal.CookieConsent
   alias PhoenixKit.Modules.Legal.DataCollection
   alias PhoenixKit.Modules.Legal.LegalFramework
   alias PhoenixKit.Modules.Legal.PageStore
@@ -731,6 +732,7 @@ defmodule PhoenixKit.Modules.Legal do
         privacy_policy_label: gettext("Privacy Policy"),
         cookie_policy_label: gettext("Cookie Policy"),
         icon_aria_label: gettext("Cookie preferences"),
+        gpc_notice: CookieConsent.gpc_notice(),
         categories: %{
           necessary: %{
             name: gettext("Essential"),

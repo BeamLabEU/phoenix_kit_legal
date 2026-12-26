@@ -45,6 +45,8 @@
   // sessionStorage; SYNCED_AT_KEY is its localStorage stand-in.
   const SYNCED_KEY = "pk_consent_synced";
   const SYNCED_AT_KEY = "pk_consent_synced_at";
+  // sessionStorage: which account the last comparison was made for.
+  const ACCOUNT_KEY = "pk_consent_account";
   const CATEGORIES = ["necessary", "analytics", "marketing", "preferences"];
 
   // Get PhoenixKit URL prefix from global variable set by PhoenixKit
@@ -57,6 +59,7 @@
     return prefix + "/api/consent-config";
   }
   const OPT_IN_FRAMEWORKS = ["gdpr", "uk_gdpr", "lgpd", "pipeda"];
+  const GPC_NOTICE = "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off.";
   const DEFAULT_COOKIE_NAME = "pk_consent";
   const DEFAULT_COOKIE_DAYS = 180;
 
@@ -91,6 +94,9 @@
   };
 
   var decisionRevision = 0;
+  // Global Privacy Control as the server saw it (`Sec-GPC`), for a browser
+  // that sends the header without exposing `navigator.globalPrivacyControl`.
+  var serverGpc = false;
   var writeQueue = Promise.resolve();
   var listenersInstalled = false;
 
@@ -151,6 +157,70 @@
       }
     }
     return false;
+  }
+
+  // =====================================================
+  // GLOBAL PRIVACY CONTROL
+  // =====================================================
+  //
+  // A browser sending Global Privacy Control opts out of sale and sharing,
+  // which is the marketing category. Marketing is then refused — with no
+  // decision, and over a grant made without the signal — and the banner and
+  // the preferences say so. A grant the visitor makes while the signal is on,
+  // having seen that line, is marked (`gpc: true`) and stands.
+
+  function gpcOn() {
+    try {
+      var nav = window.navigator;
+      if (nav && nav.globalPrivacyControl === true) return true;
+    } catch (e) {
+      // No navigator to ask.
+    }
+    return serverGpc;
+  }
+
+  // Whether the signal is what keeps marketing off for this decision.
+  function gpcOverrides(consent) {
+    return gpcOn() && !(consent && consent.marketing && consent.gpc);
+  }
+
+  // The decision as it is acted on: the stored one, with marketing refused
+  // when Global Privacy Control overrides it. The stored copy is left as the
+  // visitor made it, so it still matches the server's record.
+  function effective(consent) {
+    if (!consent || !consent.marketing || !gpcOverrides(consent)) return consent;
+    var copy = {};
+    for (var key in consent) {
+      if (Object.prototype.hasOwnProperty.call(consent, key)) copy[key] = consent[key];
+    }
+    copy.marketing = false;
+    return copy;
+  }
+
+  // With no decision at all: Google's advertising signals are denied now,
+  // before the visitor answers the banner (in opt-out mode nothing else would
+  // deny them). Held-back marketing scripts stay held back, as they do until
+  // a grant anyway.
+  function refuseForGpc() {
+    if (!PhoenixKitConsent.config.googleConsentMode) return;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag("consent", "update", {
+      "ad_storage": "denied",
+      "ad_user_data": "denied",
+      "ad_personalization": "denied"
+    });
+    log("Global Privacy Control: marketing refused");
+  }
+
+  function updateGpcNotice() {
+    var show = gpcOverrides(PhoenixKitConsent.consent);
+    ["pk-consent-gpc-banner", "pk-consent-gpc-modal"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = !show;
+      el.style.display = show ? "block" : "none";
+    });
   }
 
   // =====================================================
@@ -258,6 +328,35 @@
     }
   }
 
+  // A different account on this tab since the last comparison (one signed
+  // out, another signed in): compare again, so the new account's record is
+  // checked. `account` is the page's one-way marker, "" when nobody is
+  // signed in; a page that does not say leaves the comparison as it is.
+  function noteAccount(account) {
+    if (typeof account !== "string") return;
+    var store = null;
+    try {
+      store = window.sessionStorage || null;
+    } catch (e) {
+      store = null;
+    }
+    if (!store) {
+      try {
+        store = localStorage;
+      } catch (e) {
+        return;
+      }
+    }
+    try {
+      if (store.getItem(ACCOUNT_KEY) !== account) {
+        setReconciled(false);
+        store.setItem(ACCOUNT_KEY, account);
+      }
+    } catch (e) {
+      log("Could not remember the account", e);
+    }
+  }
+
   function sameCategories(server, consent) {
     if (!server || typeof server !== "object") return false;
     for (var i = 0; i < CATEGORIES.length; i++) {
@@ -298,6 +397,7 @@
       analytics: !!categories.analytics,
       marketing: !!categories.marketing,
       preferences: !!categories.preferences,
+      gpc: server.gpc_grant === true && !!categories.marketing,
       timestamp: new Date(server.decided_at * 1000).toISOString()
     };
   }
@@ -361,6 +461,12 @@
       if (answer.status !== 200) throw new Error("Consent endpoint returned " + answer.status);
       var server = answer.body || {};
 
+      if (server.gpc === true && !serverGpc) {
+        serverGpc = true;
+        applyConsent(consent);
+        updateGpcNotice();
+      }
+
       if (!server.decided || server.version !== PhoenixKitConsent.config.policyVersion) {
         return handOver();
       }
@@ -369,6 +475,10 @@
           delete consent.pending;
           saveConsent(consent);
         }
+        // The server holds this decision, but its log does not name the
+        // signed-in account: another account made it on this browser. Hand
+        // it over, recorded as a sync, never as a click on the banner.
+        if (server.attributed === false) return handOver();
         return;
       }
       // An undelivered local choice is newer than the cookie, regardless of
@@ -582,6 +692,7 @@
       if (isOptInMode() && PhoenixKitConsent.config.consentMode === "strict") {
         blockScripts();
       }
+      if (gpcOn()) refuseForGpc();
     }
   }
 
@@ -596,6 +707,13 @@
 
     PhoenixKitConsent.consent = consent;
     consent.locale = (document.documentElement && document.documentElement.lang) || null;
+    // Marketing granted while the browser sends Global Privacy Control, on a
+    // banner that says so: this grant stands against the signal.
+    if (consent.marketing && gpcOn()) {
+      consent.gpc = true;
+    } else {
+      delete consent.gpc;
+    }
     consent.pending = true;
     saveConsent(consent);
     // A new decision replaces a revocation still waiting to be delivered.
@@ -754,6 +872,9 @@
   }
 
   function applyConsent(consent) {
+    // A held-back marketing script is not released while Global Privacy
+    // Control overrides the grant.
+    consent = effective(consent);
     CATEGORIES.forEach(function(category) {
       if (consent[category]) {
         unblockScripts(category);
@@ -761,6 +882,7 @@
     });
 
     updateGoogleConsent(consent);
+    updateGpcNotice();
 
     window.dispatchEvent(new CustomEvent("phx:consent-updated", {
       detail: { consent: consent }
@@ -846,6 +968,7 @@
                   escapeText(t("banner_message", "We use cookies to enhance your browsing experience and analyze our traffic.")) + ' ' +
                   '<a href="' + escapeAttr(config.cookie_policy_url || '/legal/cookie-policy') + '" style="color:var(--pk-primary);text-decoration:underline" target="_blank">' + escapeText(t("cookie_policy_label", "Cookie Policy")) + '</a>' +
                 '</p>' +
+                '<p id="pk-consent-gpc-banner" style="display:none;font-size:0.75rem;color:var(--pk-text-muted);margin:0.25rem 0 0 0">' + escapeText(t("gpc_notice", GPC_NOTICE)) + '</p>' +
               '</div>' +
             '</div>' +
             '<div style="display:flex;gap:0.5rem;flex-wrap:wrap">' +
@@ -881,6 +1004,7 @@
                 '</svg>' +
               '</button>' +
             '</div>' +
+            '<p id="pk-consent-gpc-modal" style="display:none;font-size:0.75rem;color:var(--pk-text-muted);margin:0;padding:1rem 1.5rem 0 1.5rem">' + escapeText(t("gpc_notice", GPC_NOTICE)) + '</p>' +
             // Categories
             '<div style="padding:1rem 1.5rem;overflow-y:auto;max-height:50vh">' +
               createCategoryHTML("necessary", "🔒", tc("necessary", "name", "Essential"), tc("necessary", "description", "Required for core functionality. Cannot be disabled."), true) +
@@ -1037,7 +1161,7 @@
   }
 
   function updateCheckboxes() {
-    var consent = PhoenixKitConsent.consent || {};
+    var consent = effective(PhoenixKitConsent.consent) || {};
     CATEGORIES.forEach(function(category) {
       var checkbox = document.getElementById("pk-consent-" + category);
       if (checkbox && !checkbox.disabled) {
@@ -1065,6 +1189,7 @@
       showIcon();
     }
     updateCheckboxes();
+    updateGpcNotice();
   }
 
   // =====================================================
@@ -1127,12 +1252,15 @@
     log("Preferences modal closed");
   };
 
+  // The decision as it is acted on: marketing reads as refused while Global
+  // Privacy Control overrides the stored grant.
   PhoenixKitConsent.getConsent = function() {
-    return PhoenixKitConsent.consent;
+    return effective(PhoenixKitConsent.consent);
   };
 
   PhoenixKitConsent.hasConsent = function(category) {
-    return PhoenixKitConsent.consent && !!PhoenixKitConsent.consent[category];
+    var consent = effective(PhoenixKitConsent.consent);
+    return !!consent && !!consent[category];
   };
 
   PhoenixKitConsent.revokeConsent = function() {
@@ -1250,7 +1378,8 @@
       consent_endpoint: rootElement.dataset.consentEndpoint || null,
       cookie_name: rootElement.dataset.cookieName || DEFAULT_COOKIE_NAME,
       cookie_days: parseInt(rootElement.dataset.cookieDays, 10) || DEFAULT_COOKIE_DAYS,
-      reload_on_withdrawal: rootElement.dataset.reloadOnWithdrawal !== "false"
+      reload_on_withdrawal: rootElement.dataset.reloadOnWithdrawal !== "false",
+      account: rootElement.dataset.account
     };
 
     PhoenixKitConsent.config = {
@@ -1282,6 +1411,8 @@
     }
 
     setupCrossTabSync();
+
+    noteAccount(config.account);
 
     restoreConsent();
 

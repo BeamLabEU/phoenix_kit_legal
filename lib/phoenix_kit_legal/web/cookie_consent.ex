@@ -120,6 +120,39 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
 
   defp should_hide_for_user?(_), do: false
 
+  @doc """
+  The line the banner and the preferences show while the browser sends
+  Global Privacy Control and marketing is off because of it.
+  """
+  @spec gpc_notice() :: String.t()
+  def gpc_notice do
+    gettext(
+      "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
+    )
+  end
+
+  # Which account the page is for, as a short one-way marker, so the banner
+  # script can compare its decision with the server again when another
+  # account signs in on the same tab. Empty when the page is for nobody; left
+  # out when the caller did not pass the scope (core's layouts do not), and
+  # then the comparison waits for the next browser session.
+  @doc false
+  @spec account_marker(term()) :: String.t() | nil
+  def account_marker(%Scope{} = scope) do
+    case Scope.user_uuid(scope) do
+      uuid when is_binary(uuid) ->
+        :sha256
+        |> :crypto.hash("phoenix_kit_legal consent account:" <> uuid)
+        |> Base.encode16(case: :lower)
+        |> binary_part(0, 12)
+
+      _ ->
+        ""
+    end
+  end
+
+  def account_marker(_scope), do: nil
+
   defp render_cookie_consent(assigns) do
     # Icon only shown in strict mode with opt-in frameworks
     show_icon =
@@ -149,6 +182,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
       data-cookie-name={Consent.cookie_name()}
       data-cookie-days={@cookie_days}
       data-reload-on-withdrawal={to_string(@reload_on_withdrawal)}
+      data-account={account_marker(@phoenix_kit_current_scope)}
       class={["pk-consent-widget", @class]}
     >
       <%!-- Custom Styles using daisyUI CSS variables --%>
@@ -296,6 +330,13 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
                     {gettext("Legal")}
                   </a>
                 </p>
+                <p
+                  id="pk-consent-gpc-banner"
+                  class="text-base-content/80 text-xs sm:text-sm mt-1 leading-relaxed max-w-xl"
+                  hidden
+                >
+                  {gpc_notice()}
+                </p>
               </div>
             </div>
 
@@ -379,6 +420,14 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
                 </svg>
               </button>
             </div>
+
+            <p
+              id="pk-consent-gpc-modal"
+              class="px-6 pt-4 text-xs text-base-content/80 leading-relaxed"
+              hidden
+            >
+              {gpc_notice()}
+            </p>
 
             <%!-- Categories --%>
             <div class="px-6 py-4 overflow-y-auto max-h-[50vh] space-y-3">
