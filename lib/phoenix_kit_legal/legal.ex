@@ -1901,41 +1901,54 @@ defmodule PhoenixKit.Modules.Legal do
   defp update_translation(_post, _page, _scope),
     do: {:error, :translation_unavailable}
 
-  # Handles creating a new legal post from scratch.
-  # If the requested language is not the primary language, adds the language slot after creation.
+  # Handles creating a new legal post from scratch. The post's first slot is
+  # the store's primary language, so that slot always gets the primary
+  # language's page (the English template when there is none for it). When
+  # another language was asked for, its slot is added after that: a failed
+  # second write leaves a complete primary draft, and the next generation
+  # finds the post and only adds the language.
   defp create_new_legal_post(page, scope) do
-    with {:ok, post} <-
+    primary_language = publishing_module().get_primary_language()
+
+    with {:ok, primary_page} <- primary_page(page, primary_language),
+         {:ok, post} <-
            publishing_module().create_post(@legal_blog_slug, %{
-             title: page.title,
+             title: primary_page.title,
              slug: page.slug,
              scope: scope
-           }) do
-      set_language_and_update_post(post, page, scope)
+           }),
+         {:ok, primary_post} <-
+           publishing_module().update_post(
+             @legal_blog_slug,
+             post,
+             %{"content" => primary_page.content, "status" => "draft"},
+             scope: scope
+           ) do
+      if page.language == primary_language do
+        {:ok, primary_post}
+      else
+        remember_template(primary_page, scope)
+        add_translation(post, page, scope)
+      end
     end
   end
 
-  defp set_language_and_update_post(post, page, scope) do
-    primary_language = publishing_module().get_primary_language()
+  defp primary_page(%{language: language} = page, language), do: {:ok, page}
 
-    if page.language != primary_language do
-      # Use with instead of = to avoid MatchError when Publishing's read_back_post
-      # returns {:error, :not_found} (bug: tries to look up UUID as a slug)
-      with {:ok, lang_post} <-
-             publishing_module().add_language_to_post(
-               @legal_blog_slug,
-               post[:uuid],
-               page.language,
-               post[:version] || 1
-             ) do
-        update_translation(lang_post, page, scope)
-      end
-    else
-      publishing_module().update_post(
-        @legal_blog_slug,
-        post,
-        %{"content" => page.content, "status" => "draft"},
-        scope: scope
-      )
+  defp primary_page(page, primary_language),
+    do: render_page(page.slug, language: primary_language)
+
+  defp add_translation(post, page, scope) do
+    # Use with instead of = to avoid MatchError when Publishing's read_back_post
+    # returns {:error, :not_found} (bug: tries to look up UUID as a slug)
+    with {:ok, lang_post} <-
+           publishing_module().add_language_to_post(
+             @legal_blog_slug,
+             post[:uuid],
+             page.language,
+             post[:version] || 1
+           ) do
+      update_translation(lang_post, page, scope)
     end
   end
 
