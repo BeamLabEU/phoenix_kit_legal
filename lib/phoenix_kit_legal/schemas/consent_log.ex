@@ -297,6 +297,34 @@ defmodule PhoenixKit.Modules.Legal.ConsentLog do
   end
 
   @doc """
+  The latest entry per consent type under one consent ID for one user, as
+  `consent_type => %{given: boolean, version: String.t() | nil}`.
+
+  `{:ok, %{}}` when there is none, `:error` when the log cannot be read. One
+  query on the `(session_id, consent_type)` index.
+  """
+  @spec latest_for(String.t(), String.t()) ::
+          {:ok, %{String.t() => %{given: boolean(), version: String.t() | nil}}} | :error
+  def latest_for(session_id, user_uuid) when is_binary(session_id) and is_binary(user_uuid) do
+    rows =
+      from(c in __MODULE__,
+        where: c.session_id == ^session_id and c.user_uuid == ^user_uuid,
+        select: %{type: c.consent_type, given: c.consent_given, version: c.consent_version},
+        order_by: [desc: c.inserted_at, desc: c.uuid]
+      )
+      |> repo().all()
+
+    {:ok,
+     rows
+     |> Enum.uniq_by(& &1.type)
+     |> Map.new(fn row -> {row.type, %{given: row.given, version: row.version}} end)}
+  rescue
+    _ -> :error
+  catch
+    :exit, _ -> :error
+  end
+
+  @doc """
   Log consent for multiple types at once.
 
   ## Parameters
