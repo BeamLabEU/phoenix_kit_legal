@@ -283,7 +283,7 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_selected_frameworks() :: list(String.t())
   def get_selected_frameworks do
-    case Settings.get_json_setting("legal_frameworks", %{"items" => []}) do
+    case Settings.get_json_setting_cached("legal_frameworks", %{"items" => []}) do
       %{"items" => items} when is_list(items) -> items
       _ -> []
     end
@@ -329,10 +329,14 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_company_info() :: map()
   def get_company_info do
-    case Settings.get_json_setting("company_info", nil) do
+    case Settings.get_json_setting_cached("company_info", nil) do
       nil ->
-        # Fallback to legacy legal_company_info key
-        Settings.get_json_setting("legal_company_info", @default_company_info)
+        # Fallback to legacy legal_company_info key. Core seeds it as `{}`,
+        # so merge the defaults or every field reads as nil.
+        case Settings.get_json_setting_cached("legal_company_info", nil) do
+          info when is_map(info) -> Map.merge(@default_company_info, info)
+          _ -> @default_company_info
+        end
 
       info when is_map(info) ->
         Map.merge(@default_company_info, info)
@@ -382,6 +386,7 @@ defmodule PhoenixKit.Modules.Legal do
   # ===================================
 
   @opt_in_frameworks ~w(gdpr uk_gdpr lgpd pipeda)
+  @icon_positions ~w(bottom-left bottom-right top-left top-right)
 
   @setting_writers %{
     string: :update_setting_with_module,
@@ -391,10 +396,13 @@ defmodule PhoenixKit.Modules.Legal do
 
   @doc """
   Check if consent widget is enabled (Phase 2 feature).
+
+  False while the Legal module itself is disabled: layouts gate the banner on
+  this, and the consent endpoint answers 404 when the module is off.
   """
   @spec consent_widget_enabled?() :: boolean()
   def consent_widget_enabled? do
-    Settings.get_boolean_setting("legal_consent_widget_enabled", false)
+    enabled?() and Settings.get_boolean_setting("legal_consent_widget_enabled", false)
   end
 
   @doc """
@@ -445,7 +453,12 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_cookie_banner_position() :: String.t()
   def get_cookie_banner_position do
-    Settings.get_setting("legal_cookie_banner_position", "bottom-right")
+    # Core seeds the key as "bottom", which update_icon_position/2 refuses;
+    # any value outside the four corners reads as the default.
+    case Settings.get_setting_cached("legal_cookie_banner_position", "bottom-right") do
+      position when position in @icon_positions -> position
+      _ -> "bottom-right"
+    end
   end
 
   @doc """
@@ -461,7 +474,7 @@ defmodule PhoenixKit.Modules.Legal do
   def update_icon_position(position, opts \\ [])
 
   def update_icon_position(position, opts)
-      when position in ~w(bottom-left bottom-right top-left top-right) do
+      when position in @icon_positions do
     put_setting(:string, "legal_cookie_banner_position", position, opts)
   end
 
@@ -554,7 +567,7 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_consent_mode() :: String.t()
   def get_consent_mode do
-    stored = Settings.get_setting("legal_consent_mode", nil)
+    stored = Settings.get_setting_cached("legal_consent_mode", nil)
 
     case stored do
       mode when mode in @consent_modes -> mode
@@ -645,7 +658,10 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_consent_widget_config() :: map()
   def get_consent_widget_config do
-    legal_links = get_published_legal_links()
+    # Rendered on every page that shows the widget: list the legal group once
+    # and derive both the links and the policy version from it.
+    pages = list_generated_pages()
+    legal_links = get_published_legal_links(pages)
 
     cookie_policy_url =
       case Enum.find(legal_links, &String.ends_with?(&1.url, "/cookie-policy")) do
@@ -664,7 +680,7 @@ defmodule PhoenixKit.Modules.Legal do
       consent_mode: get_consent_mode(),
       show_icon: should_show_consent_icon?(),
       icon_position: get_icon_position(),
-      policy_version: get_auto_policy_version(),
+      policy_version: get_auto_policy_version(pages),
       google_consent_mode: google_consent_mode_enabled?(),
       frameworks: get_selected_frameworks(),
       cookie_policy_url: cookie_policy_url,
@@ -766,9 +782,9 @@ defmodule PhoenixKit.Modules.Legal do
   Each map has `:title` and `:url` keys. Used by the cookie consent widget
   to render dynamic links to all published legal pages.
   """
-  @spec get_published_legal_links() :: list(%{title: String.t(), url: String.t()})
-  def get_published_legal_links do
-    list_generated_pages()
+  @spec get_published_legal_links([map()]) :: list(%{title: String.t(), url: String.t()})
+  def get_published_legal_links(pages \\ list_generated_pages()) do
+    pages
     |> Enum.filter(&(&1.status == "published"))
     |> Enum.map(&%{title: &1.title, url: Routes.path("/legal/#{&1.slug}", locale: :none)})
   end
@@ -777,11 +793,17 @@ defmodule PhoenixKit.Modules.Legal do
   Check if there are unpublished legal pages that are required.
 
   Returns a list of unpublished page slugs (e.g., ["cookie-policy", "privacy-policy"]).
+
+  The required pages are those of the selected frameworks (a CCPA-only site
+  needs no Cookie Policy), or the Privacy Policy when none is selected.
   """
-  @spec get_unpublished_required_pages() :: list(String.t())
-  def get_unpublished_required_pages do
-    required_pages = ["cookie-policy", "privacy-policy"]
-    generated = list_generated_pages()
+  @spec get_unpublished_required_pages([map()]) :: list(String.t())
+  def get_unpublished_required_pages(generated \\ list_generated_pages()) do
+    required_pages =
+      case get_required_pages_for_frameworks(get_selected_frameworks()) do
+        [] -> ["privacy-policy"]
+        pages -> pages
+      end
 
     Enum.filter(required_pages, fn slug ->
       case Enum.find(generated, &(&1.slug == slug)) do
@@ -806,46 +828,45 @@ defmodule PhoenixKit.Modules.Legal do
   Uses the latest updated_at from cookie-policy or privacy-policy pages.
   Falls back to manual version if no pages exist.
   """
-  @spec get_auto_policy_version() :: String.t()
-  def get_auto_policy_version do
-    pages = list_generated_pages()
-
+  @spec get_auto_policy_version([map()]) :: String.t()
+  def get_auto_policy_version(pages \\ list_generated_pages()) do
+    # Compared as DateTimes: a bare `Enum.max/1` orders DateTime structs by
+    # their map keys (day before month before year), not chronologically.
     latest =
       pages
       |> Enum.filter(&(&1.slug in ["cookie-policy", "privacy-policy"]))
-      |> Enum.map(& &1.updated_at)
+      |> Enum.map(&to_utc_datetime(&1.updated_at))
       |> Enum.reject(&is_nil/1)
-      |> Enum.max(fn -> nil end)
+      |> Enum.max(DateTime, fn -> nil end)
 
     case latest do
+      # A value that does not parse is dropped rather than returned: this
+      # output becomes `consent_version`, core's `varchar(20)`, so it stays a
+      # date or the width-guarded manual setting.
       nil -> get_policy_version()
-      datetime -> format_version_date(datetime)
+      datetime -> Calendar.strftime(datetime, "%Y-%m-%d")
     end
   end
 
-  defp format_version_date(datetime) when is_binary(datetime) do
-    # Already a string, try to parse and format
-    case DateTime.from_iso8601(datetime) do
-      {:ok, dt, _} -> Calendar.strftime(dt, "%Y-%m-%d")
-      # Returning the unparsed string here made this function's output
-      # unbounded, and its output becomes `consent_version` — core's
-      # `varchar(20)`. An offset-less ISO8601 timestamp with microseconds does
-      # not parse and is 26 characters, which would have rejected every consent
-      # write. Fall back to the manual setting, which is width-guarded by
-      # `update_policy_version/1`.
-      _ -> get_policy_version()
+  defp to_utc_datetime(%DateTime{} = datetime), do: datetime
+
+  defp to_utc_datetime(%NaiveDateTime{} = datetime),
+    do: DateTime.from_naive!(datetime, "Etc/UTC")
+
+  defp to_utc_datetime(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, datetime, _offset} ->
+        datetime
+
+      _ ->
+        case NaiveDateTime.from_iso8601(value) do
+          {:ok, naive} -> DateTime.from_naive!(naive, "Etc/UTC")
+          _ -> nil
+        end
     end
   end
 
-  defp format_version_date(%DateTime{} = datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
-  end
-
-  defp format_version_date(%NaiveDateTime{} = datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
-  end
-
-  defp format_version_date(_), do: get_policy_version()
+  defp to_utc_datetime(_), do: nil
 
   # ============================================================================
   # Module Behaviour Callbacks
@@ -1419,6 +1440,9 @@ defmodule PhoenixKit.Modules.Legal do
 
       {:error, :not_found} ->
         {:error, :page_not_found}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
