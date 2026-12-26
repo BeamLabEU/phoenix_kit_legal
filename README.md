@@ -125,6 +125,9 @@ can decide server-side whether to render for authenticated users. The assign
 is already available in root layouts wired via `PhoenixKitWeb.Integration`.
 Omitting it is safe — the widget renders for everyone (same as an anonymous
 visitor), but the "Hide for authenticated users" setting will have no effect.
+PhoenixKit's own layouts (root, dashboard and the admin layout wrapper) do not
+pass the scope yet, so on those pages the banner shows to signed-in users even
+with the setting on.
 
 PhoenixKit auto-discovers the module at startup — no additional configuration needed.
 
@@ -263,6 +266,9 @@ module's CSS sources — run `mix phoenix_kit.assets.rebuild`.
 | Data Retention | `data_retention_policy.eex` | Data retention periods and policies |
 | CCPA Notice | `ccpa_notice.eex` | California-specific privacy notice |
 | Acceptable Use | `acceptable_use.eex` | Acceptable use policy |
+
+Acceptable Use is an optional page of every framework, so it has a row in
+the generation table whichever frameworks are selected.
 
 ## Cookie Consent Widget
 

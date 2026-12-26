@@ -65,7 +65,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["EU", "EEA"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy", "cookie-policy"],
-      optional_pages: ["terms-of-service", "data-retention-policy"]
+      optional_pages: ["terms-of-service", "data-retention-policy", "acceptable-use"]
     },
     "uk_gdpr" => %{
       id: "uk_gdpr",
@@ -74,7 +74,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["UK"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy", "cookie-policy"],
-      optional_pages: ["terms-of-service"]
+      optional_pages: ["terms-of-service", "acceptable-use"]
     },
     "ccpa" => %{
       id: "ccpa",
@@ -83,7 +83,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["US-CA"],
       consent_model: :opt_out,
       required_pages: ["privacy-policy", "do-not-sell"],
-      optional_pages: ["terms-of-service", "ccpa-notice"]
+      optional_pages: ["terms-of-service", "ccpa-notice", "acceptable-use"]
     },
     "us_states" => %{
       id: "us_states",
@@ -92,7 +92,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["US"],
       consent_model: :opt_out,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "do-not-sell"]
+      optional_pages: ["terms-of-service", "do-not-sell", "acceptable-use"]
     },
     "lgpd" => %{
       id: "lgpd",
@@ -101,7 +101,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["BR"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     },
     "pipeda" => %{
       id: "pipeda",
@@ -110,7 +110,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["CA"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     },
     "generic" => %{
       id: "generic",
@@ -119,7 +119,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["*"],
       consent_model: :notice,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     }
   }
 
