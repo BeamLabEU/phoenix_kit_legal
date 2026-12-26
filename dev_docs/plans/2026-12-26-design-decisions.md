@@ -18,7 +18,7 @@ Tests: 2dc9825 (7 of the new tests fail with the lib/template changes reverted).
 
 ## Final round (2026-12-26): items escalated to Max, decided with the panel
 
-Max delegated these to the panel ("they seem very situational ... run them through the AIs"). Panel: codex, grok, agy, vibe (kimi gave no answer this round). Neither item adds a delete.
+Max delegated these to the panel ("they seem very situational ... run them through the AIs"). Panel: codex, grok, agy, vibe and kimi (all five agreed on both items). Neither item adds a delete.
 
 | # | Question | Decision | Why (seats' main arguments) | Built |
 |---|---|---|---|---|
