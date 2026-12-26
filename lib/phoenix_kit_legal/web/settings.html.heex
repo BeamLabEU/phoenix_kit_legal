@@ -316,6 +316,14 @@
           </div>
         </div>
 
+        <%!-- Legal Pages Diagnosis: trashed pages are a note, not a problem --%>
+        <%= for note <- Map.get(@legal_diagnosis, :notes, []) do %>
+          <div class="alert alert-info mb-4" id="legal-diagnosis-note">
+            <span class="hero-information-circle h-5 w-5 shrink-0"></span>
+            <span>{note}</span>
+          </div>
+        <% end %>
+
         <%!-- Legal Pages Diagnosis Warning --%>
         <%= if @legal_diagnosis.status == :needs_reset do %>
           <div class="alert alert-warning mb-4">
@@ -719,6 +727,9 @@
                       <:description>
                         {gettext(
                           "Don't show consent banner to logged-in users (they agreed via Terms)"
+                        )}
+                        {gettext(
+                          "Applies where the banner is rendered with the signed-in user's scope; PhoenixKit's own admin and dashboard layouts do not pass it yet, so the banner still shows there."
                         )}
                       </:description>
                     </.checkbox>

@@ -239,8 +239,11 @@ breaks consumers, never this repo).
   after a fallback), `"template_versions"` and per-page `"template_sources"` (generated or resolved) to the log entry's `metadata`
   (`Legal.policy_record/1`) — JSONB, no schema change.
 - **Soft delete:** none here. Publishing owns trashing of legal pages;
-  `diagnose_legal_pages/0` and `reset_legal_pages/0` deal with trashed posts
-  whose slugs collide with regeneration.
+  generation restores a trashed post with the page's slug, so
+  `diagnose_legal_pages/0` reports trashed posts as a note only and never
+  answers `:needs_reset` for them; `reset_legal_pages/0` (which deletes the
+  whole group, published pages included) is kept for a collision the store
+  cannot restore, and none is detected today.
 
 ### Landmines
 

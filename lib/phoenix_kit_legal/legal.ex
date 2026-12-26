@@ -1529,9 +1529,18 @@ defmodule PhoenixKit.Modules.Legal do
 
   Returns a map with:
   - :status — :ok | :needs_reset
-  - :issues — list of detected problems
+  - :issues — list of detected problems (translated); only these lead to
+    `:needs_reset`
+  - :notes — informational lines (translated) that need no action
   - :trashed_count — number of trashed legal posts
-  - :orphaned_slugs — slugs that exist as trashed but conflict with generation
+  - :orphaned_slugs — trashed posts whose slug is a page type
+
+  A trashed legal post is not a problem: generating that page restores the
+  trashed post (`restore_post/2`) and writes the new text into it. So
+  trashed posts are reported as a note and never make the status
+  `:needs_reset`, whose Reset deletes the whole group, published pages
+  included. `:needs_reset` is kept for a collision the store cannot restore;
+  none is detected today.
   """
   @spec diagnose_legal_pages() :: map()
   def diagnose_legal_pages do
@@ -1542,25 +1551,26 @@ defmodule PhoenixKit.Modules.Legal do
         _ -> []
       end
 
-    _active = list_generated_pages()
     trashed_slugs = MapSet.new(Enum.map(trashed, & &1[:slug]))
     orphaned = MapSet.intersection(trashed_slugs, MapSet.new(Map.keys(@page_types)))
 
-    issues = []
-
-    issues =
+    notes =
       if trashed != [],
-        do: issues ++ ["#{length(trashed)} trashed legal pages found"],
-        else: issues
+        do: [
+          ngettext(
+            "%{count} legal page is in the trash; generating it again restores it.",
+            "%{count} legal pages are in the trash; generating them again restores them.",
+            length(trashed)
+          )
+        ],
+        else: []
 
-    issues =
-      if MapSet.size(orphaned) > 0,
-        do: issues ++ ["Orphaned slugs: #{Enum.join(orphaned, ", ")}"],
-        else: issues
+    issues = []
 
     %{
       status: if(issues == [], do: :ok, else: :needs_reset),
       issues: issues,
+      notes: notes,
       trashed_count: length(trashed),
       orphaned_slugs: MapSet.to_list(orphaned)
     }

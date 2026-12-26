@@ -184,6 +184,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          |> assign(:generating, false)
          |> assign(:generated_pages, Legal.list_generated_pages())
          |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
+         |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
          |> assign_collection()
          |> put_flash(:info, gettext("Page generated successfully"))}
 
@@ -236,6 +237,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
       |> assign(:generating, false)
       |> assign(:generated_pages, Legal.list_generated_pages())
       |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
+      |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
       |> assign_collection()
 
     {:noreply,
@@ -256,6 +258,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         {:noreply,
          socket
          |> assign(:generated_pages, [])
+         |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
          |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
          |> put_flash(
            :info,
