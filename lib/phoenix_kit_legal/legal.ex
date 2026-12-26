@@ -1085,6 +1085,15 @@ defmodule PhoenixKit.Modules.Legal do
             duration: gettext("Until you close the browser"),
             purpose: gettext("Remembers that your choices were already compared with our server")
           },
+          %{
+            name: "pk_consent_account",
+            kind: "sessionStorage",
+            duration: gettext("Until you close the browser"),
+            purpose:
+              gettext(
+                "Notices when another account signs in on this browser, so the choices in force are recorded for that account"
+              )
+          },
           # Written only by a browser that has no sessionStorage.
           %{
             name: "pk_consent_synced_at",

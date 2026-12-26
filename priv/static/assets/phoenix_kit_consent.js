@@ -334,19 +334,14 @@
   // signed in; a page that does not say leaves the comparison as it is.
   function noteAccount(account) {
     if (typeof account !== "string") return;
+    // sessionStorage only: the marker never outlives the browser session.
     var store = null;
     try {
       store = window.sessionStorage || null;
     } catch (e) {
       store = null;
     }
-    if (!store) {
-      try {
-        store = localStorage;
-      } catch (e) {
-        return;
-      }
-    }
+    if (!store) return;
     try {
       if (store.getItem(ACCOUNT_KEY) !== account) {
         setReconciled(false);
