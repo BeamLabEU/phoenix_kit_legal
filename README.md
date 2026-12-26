@@ -56,7 +56,7 @@ This task is **idempotent** — safe to run multiple times. It performs three st
 | `assets/css/app.css` | Adds `@source "../../deps/phoenix_kit_legal"` for Tailwind class scanning |
 | `assets/js/app.js` | Adds `import "../../deps/phoenix_kit_legal/priv/static/assets/phoenix_kit_consent.js"` |
 
-Then it prints the remaining manual steps (migration, JS hook, router scope, component).
+Then it prints the remaining manual steps (migration, JS hook, component).
 
 #### Manual steps after install
 
@@ -93,22 +93,32 @@ let liveSocket = new LiveSocket("/live", Socket, {
 })
 ```
 
-**3. Add the router scope in `router.ex`:**
+The settings page needs no router entry: `phoenix_kit_routes()` wires it, and it
+appears under the PhoenixKit admin prefix once the module is enabled. Do not
+register its LiveView in your own router.
 
-```elixir
-scope "/admin/settings", PhoenixKitWeb.Live.Modules.Legal do
-  live "/legal", Settings, :index
-end
-```
-
-**4. Add the CookieConsent component to your root layout:**
+**3. Add the CookieConsent component to your root layout** (only for layouts not
+rendered through PhoenixKit's own layouts, which already include it):
 
 ```heex
-<PhoenixKit.Modules.Legal.CookieConsent.cookie_consent
-  frameworks={["gdpr"]}
-  phoenix_kit_current_scope={@phoenix_kit_current_scope}
-/>
+<%= if PhoenixKit.Modules.Legal.consent_widget_enabled?() do %>
+  <% config = PhoenixKit.Modules.Legal.get_consent_widget_config() %>
+  <PhoenixKit.Modules.Legal.CookieConsent.cookie_consent
+    frameworks={config.frameworks}
+    consent_mode={config.consent_mode}
+    icon_position={config.icon_position}
+    policy_version={config.policy_version}
+    google_consent_mode={config.google_consent_mode}
+    legal_links={config.legal_links}
+    legal_index_url={config.legal_index_url}
+    phoenix_kit_current_scope={@phoenix_kit_current_scope}
+  />
+<% end %>
 ```
+
+The guard keeps the banner off while the widget (or the Legal module) is
+disabled, and the values come from Settings, Legal, so the banner follows what
+the admin chose there and re-prompts visitors when a policy changes.
 
 Pass `phoenix_kit_current_scope={@phoenix_kit_current_scope}` so the component
 can decide server-side whether to render for authenticated users. The assign
@@ -294,8 +304,8 @@ priv/legal_templates/
 
 Template resolution order:
 1. Parent app language-specific: `priv/legal_templates/{name}.{lang}.eex`
-2. Bundled language-specific template
-3. Parent app base: `priv/legal_templates/{name}.eex`
+2. Parent app base (English): `priv/legal_templates/{name}.eex`
+3. Bundled language-specific template
 4. Bundled base template
 
 ### Template Variables
