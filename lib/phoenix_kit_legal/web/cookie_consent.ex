@@ -120,6 +120,39 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
 
   defp should_hide_for_user?(_), do: false
 
+  @doc """
+  The line the banner and the preferences show while the browser sends
+  Global Privacy Control and marketing is off because of it.
+  """
+  @spec gpc_notice() :: String.t()
+  def gpc_notice do
+    gettext(
+      "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
+    )
+  end
+
+  # Which account the page is for, as a short one-way marker, so the banner
+  # script can compare its decision with the server again when another
+  # account signs in on the same tab. Empty when the page is for nobody; left
+  # out when the caller did not pass the scope (core's layouts do not), and
+  # then the comparison waits for the next browser session.
+  @doc false
+  @spec account_marker(term()) :: String.t() | nil
+  def account_marker(%Scope{} = scope) do
+    case Scope.user_uuid(scope) do
+      uuid when is_binary(uuid) ->
+        :sha256
+        |> :crypto.hash("phoenix_kit_legal consent account:" <> uuid)
+        |> Base.encode16(case: :lower)
+        |> binary_part(0, 12)
+
+      _ ->
+        ""
+    end
+  end
+
+  def account_marker(_scope), do: nil
+
   defp render_cookie_consent(assigns) do
     # Icon only shown in strict mode with opt-in frameworks
     show_icon =
@@ -149,31 +182,32 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
       data-cookie-name={Consent.cookie_name()}
       data-cookie-days={@cookie_days}
       data-reload-on-withdrawal={to_string(@reload_on_withdrawal)}
+      data-account={account_marker(@phoenix_kit_current_scope)}
       class={["pk-consent-widget", @class]}
     >
       <%!-- Custom Styles using daisyUI CSS variables --%>
       <style nonce={CSP.nonce(:style)}>
         .pk-consent-widget {
-          --pk-bg: oklch(var(--b1));
-          --pk-bg-alt: oklch(var(--b2));
-          --pk-border: oklch(var(--b3));
-          --pk-text: oklch(var(--bc));
-          --pk-text-muted: oklch(var(--bc) / 0.6);
-          --pk-primary: oklch(var(--p));
-          --pk-primary-content: oklch(var(--pc));
-          --pk-primary-soft: oklch(var(--p) / 0.1);
-          --pk-primary-glow: oklch(var(--p) / 0.4);
-          --pk-shadow: 0 8px 32px oklch(var(--bc) / 0.12);
+          --pk-bg: var(--color-base-100);
+          --pk-bg-alt: var(--color-base-200);
+          --pk-border: var(--color-base-300);
+          --pk-text: var(--color-base-content);
+          --pk-text-muted: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+          --pk-primary: var(--color-primary);
+          --pk-primary-content: var(--color-primary-content);
+          --pk-primary-soft: color-mix(in oklab, var(--color-primary) 10%, transparent);
+          --pk-primary-glow: color-mix(in oklab, var(--color-primary) 40%, transparent);
+          --pk-shadow: 0 8px 32px color-mix(in oklab, var(--color-base-content) 12%, transparent);
         }
 
         @keyframes pk-breathe {
           0%, 100% {
             box-shadow: 0 0 0 0 var(--pk-primary-glow),
-                        0 4px 12px oklch(var(--bc) / 0.15);
+                        0 4px 12px color-mix(in oklab, var(--color-base-content) 15%, transparent);
           }
           50% {
             box-shadow: 0 0 0 8px transparent,
-                        0 4px 16px oklch(var(--bc) / 0.2);
+                        0 4px 16px color-mix(in oklab, var(--color-base-content) 20%, transparent);
           }
         }
 
@@ -203,7 +237,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
           transform: scale(1.1);
           animation: none;
           box-shadow: 0 0 0 4px var(--pk-primary-glow),
-                      0 8px 24px oklch(var(--bc) / 0.25);
+                      0 8px 24px color-mix(in oklab, var(--color-base-content) 25%, transparent);
         }
 
         .pk-floating-icon:active {
@@ -223,7 +257,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
         }
 
         .pk-glass {
-          background: oklch(var(--b1) / 0.98);
+          background: color-mix(in oklab, var(--color-base-100) 98%, transparent);
           backdrop-filter: blur(20px) saturate(180%);
           -webkit-backdrop-filter: blur(20px) saturate(180%);
           border: 1px solid var(--pk-border);
@@ -238,7 +272,7 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
 
         .pk-category-card:hover {
           transform: translateY(-2px);
-          box-shadow: 0 4px 12px oklch(var(--bc) / 0.1);
+          box-shadow: 0 4px 12px color-mix(in oklab, var(--color-base-content) 10%, transparent);
         }
       </style>
 
@@ -295,6 +329,13 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
                   >
                     {gettext("Legal")}
                   </a>
+                </p>
+                <p
+                  id="pk-consent-gpc-banner"
+                  class="text-base-content/80 text-xs sm:text-sm mt-1 leading-relaxed max-w-xl"
+                  hidden
+                >
+                  {gpc_notice()}
                 </p>
               </div>
             </div>
@@ -379,6 +420,14 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
                 </svg>
               </button>
             </div>
+
+            <p
+              id="pk-consent-gpc-modal"
+              class="px-6 pt-4 text-xs text-base-content/80 leading-relaxed"
+              hidden
+            >
+              {gpc_notice()}
+            </p>
 
             <%!-- Categories --%>
             <div class="px-6 py-4 overflow-y-auto max-h-[50vh] space-y-3">

@@ -44,6 +44,7 @@ defmodule PhoenixKit.Modules.Legal do
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Modules.Legal.Consent
   alias PhoenixKit.Modules.Legal.ConsentLog
+  alias PhoenixKit.Modules.Legal.CookieConsent
   alias PhoenixKit.Modules.Legal.DataCollection
   alias PhoenixKit.Modules.Legal.LegalFramework
   alias PhoenixKit.Modules.Legal.PageStore
@@ -65,7 +66,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["EU", "EEA"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy", "cookie-policy"],
-      optional_pages: ["terms-of-service", "data-retention-policy"]
+      optional_pages: ["terms-of-service", "data-retention-policy", "acceptable-use"]
     },
     "uk_gdpr" => %{
       id: "uk_gdpr",
@@ -74,7 +75,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["UK"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy", "cookie-policy"],
-      optional_pages: ["terms-of-service"]
+      optional_pages: ["terms-of-service", "acceptable-use"]
     },
     "ccpa" => %{
       id: "ccpa",
@@ -83,7 +84,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["US-CA"],
       consent_model: :opt_out,
       required_pages: ["privacy-policy", "do-not-sell"],
-      optional_pages: ["terms-of-service", "ccpa-notice"]
+      optional_pages: ["terms-of-service", "ccpa-notice", "acceptable-use"]
     },
     "us_states" => %{
       id: "us_states",
@@ -92,7 +93,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["US"],
       consent_model: :opt_out,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "do-not-sell"]
+      optional_pages: ["terms-of-service", "do-not-sell", "acceptable-use"]
     },
     "lgpd" => %{
       id: "lgpd",
@@ -101,7 +102,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["BR"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     },
     "pipeda" => %{
       id: "pipeda",
@@ -110,7 +111,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["CA"],
       consent_model: :opt_in,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     },
     "generic" => %{
       id: "generic",
@@ -119,7 +120,7 @@ defmodule PhoenixKit.Modules.Legal do
       regions: ["*"],
       consent_model: :notice,
       required_pages: ["privacy-policy"],
-      optional_pages: ["terms-of-service", "cookie-policy"]
+      optional_pages: ["terms-of-service", "cookie-policy", "acceptable-use"]
     }
   }
 
@@ -283,7 +284,7 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_selected_frameworks() :: list(String.t())
   def get_selected_frameworks do
-    case Settings.get_json_setting("legal_frameworks", %{"items" => []}) do
+    case Settings.get_json_setting_cached("legal_frameworks", %{"items" => []}) do
       %{"items" => items} when is_list(items) -> items
       _ -> []
     end
@@ -329,10 +330,14 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_company_info() :: map()
   def get_company_info do
-    case Settings.get_json_setting("company_info", nil) do
+    case Settings.get_json_setting_cached("company_info", nil) do
       nil ->
-        # Fallback to legacy legal_company_info key
-        Settings.get_json_setting("legal_company_info", @default_company_info)
+        # Fallback to legacy legal_company_info key. Core seeds it as `{}`,
+        # so merge the defaults or every field reads as nil.
+        case Settings.get_json_setting_cached("legal_company_info", nil) do
+          info when is_map(info) -> Map.merge(@default_company_info, info)
+          _ -> @default_company_info
+        end
 
       info when is_map(info) ->
         Map.merge(@default_company_info, info)
@@ -343,13 +348,39 @@ defmodule PhoenixKit.Modules.Legal do
   end
 
   @doc """
-  Update company information.
+  Update the legacy company information (`legal_company_info`).
+
+  **Deprecated:** company details live in core's Organization settings
+  (the `company_info` key), which `get_company_info/0` reads first. Once that
+  key exists, what this writes is never read: the call still answers
+  `{:ok, _}` and logs a warning. Edit the company in Organization settings
+  instead. This function goes in the next major release.
   """
+  @doc deprecated: "Edit the company in core's Organization settings (company_info)"
   @spec update_company_info(map(), keyword()) :: {:ok, term()} | {:error, term()}
   def update_company_info(params, opts \\ []) when is_map(params) do
     current = get_company_info()
     merged = Map.merge(current, stringify_keys(params))
-    put_setting(:json, "legal_company_info", merged, opts)
+
+    with {:ok, _} = ok <- put_setting(:json, "legal_company_info", merged, opts) do
+      warn_if_shadowed()
+      ok
+    end
+  end
+
+  # The company details themselves are never logged, only that the write
+  # will not be read.
+  defp warn_if_shadowed do
+    if is_map(Settings.get_json_setting_cached("company_info", nil)) do
+      require Logger
+
+      Logger.warning(
+        "[Legal] update_company_info/2 wrote legal_company_info, but core's company_info " <>
+          "setting exists and is what Legal reads; edit the company in Organization settings"
+      )
+    end
+
+    :ok
   end
 
   @doc """
@@ -382,6 +413,7 @@ defmodule PhoenixKit.Modules.Legal do
   # ===================================
 
   @opt_in_frameworks ~w(gdpr uk_gdpr lgpd pipeda)
+  @icon_positions ~w(bottom-left bottom-right top-left top-right)
 
   @setting_writers %{
     string: :update_setting_with_module,
@@ -391,10 +423,13 @@ defmodule PhoenixKit.Modules.Legal do
 
   @doc """
   Check if consent widget is enabled (Phase 2 feature).
+
+  False while the Legal module itself is disabled: layouts gate the banner on
+  this, and the consent endpoint answers 404 when the module is off.
   """
   @spec consent_widget_enabled?() :: boolean()
   def consent_widget_enabled? do
-    Settings.get_boolean_setting("legal_consent_widget_enabled", false)
+    enabled?() and Settings.get_boolean_setting("legal_consent_widget_enabled", false)
   end
 
   @doc """
@@ -445,7 +480,12 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_cookie_banner_position() :: String.t()
   def get_cookie_banner_position do
-    Settings.get_setting("legal_cookie_banner_position", "bottom-right")
+    # Core seeds the key as "bottom", which update_icon_position/2 refuses;
+    # any value outside the four corners reads as the default.
+    case Settings.get_setting_cached("legal_cookie_banner_position", "bottom-right") do
+      position when position in @icon_positions -> position
+      _ -> "bottom-right"
+    end
   end
 
   @doc """
@@ -461,7 +501,7 @@ defmodule PhoenixKit.Modules.Legal do
   def update_icon_position(position, opts \\ [])
 
   def update_icon_position(position, opts)
-      when position in ~w(bottom-left bottom-right top-left top-right) do
+      when position in @icon_positions do
     put_setting(:string, "legal_cookie_banner_position", position, opts)
   end
 
@@ -554,7 +594,7 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_consent_mode() :: String.t()
   def get_consent_mode do
-    stored = Settings.get_setting("legal_consent_mode", nil)
+    stored = Settings.get_setting_cached("legal_consent_mode", nil)
 
     case stored do
       mode when mode in @consent_modes -> mode
@@ -645,7 +685,10 @@ defmodule PhoenixKit.Modules.Legal do
   """
   @spec get_consent_widget_config() :: map()
   def get_consent_widget_config do
-    legal_links = get_published_legal_links()
+    # Rendered on every page that shows the widget: list the legal group once
+    # and derive both the links and the policy version from it.
+    pages = list_generated_pages()
+    legal_links = get_published_legal_links(pages)
 
     cookie_policy_url =
       case Enum.find(legal_links, &String.ends_with?(&1.url, "/cookie-policy")) do
@@ -664,7 +707,7 @@ defmodule PhoenixKit.Modules.Legal do
       consent_mode: get_consent_mode(),
       show_icon: should_show_consent_icon?(),
       icon_position: get_icon_position(),
-      policy_version: get_auto_policy_version(),
+      policy_version: get_auto_policy_version(pages),
       google_consent_mode: google_consent_mode_enabled?(),
       frameworks: get_selected_frameworks(),
       cookie_policy_url: cookie_policy_url,
@@ -689,6 +732,7 @@ defmodule PhoenixKit.Modules.Legal do
         privacy_policy_label: gettext("Privacy Policy"),
         cookie_policy_label: gettext("Cookie Policy"),
         icon_aria_label: gettext("Cookie preferences"),
+        gpc_notice: CookieConsent.gpc_notice(),
         categories: %{
           necessary: %{
             name: gettext("Essential"),
@@ -766,9 +810,9 @@ defmodule PhoenixKit.Modules.Legal do
   Each map has `:title` and `:url` keys. Used by the cookie consent widget
   to render dynamic links to all published legal pages.
   """
-  @spec get_published_legal_links() :: list(%{title: String.t(), url: String.t()})
-  def get_published_legal_links do
-    list_generated_pages()
+  @spec get_published_legal_links([map()]) :: list(%{title: String.t(), url: String.t()})
+  def get_published_legal_links(pages \\ list_generated_pages()) do
+    pages
     |> Enum.filter(&(&1.status == "published"))
     |> Enum.map(&%{title: &1.title, url: Routes.path("/legal/#{&1.slug}", locale: :none)})
   end
@@ -777,11 +821,17 @@ defmodule PhoenixKit.Modules.Legal do
   Check if there are unpublished legal pages that are required.
 
   Returns a list of unpublished page slugs (e.g., ["cookie-policy", "privacy-policy"]).
+
+  The required pages are those of the selected frameworks (a CCPA-only site
+  needs no Cookie Policy), or the Privacy Policy when none is selected.
   """
-  @spec get_unpublished_required_pages() :: list(String.t())
-  def get_unpublished_required_pages do
-    required_pages = ["cookie-policy", "privacy-policy"]
-    generated = list_generated_pages()
+  @spec get_unpublished_required_pages([map()]) :: list(String.t())
+  def get_unpublished_required_pages(generated \\ list_generated_pages()) do
+    required_pages =
+      case get_required_pages_for_frameworks(get_selected_frameworks()) do
+        [] -> ["privacy-policy"]
+        pages -> pages
+      end
 
     Enum.filter(required_pages, fn slug ->
       case Enum.find(generated, &(&1.slug == slug)) do
@@ -806,46 +856,45 @@ defmodule PhoenixKit.Modules.Legal do
   Uses the latest updated_at from cookie-policy or privacy-policy pages.
   Falls back to manual version if no pages exist.
   """
-  @spec get_auto_policy_version() :: String.t()
-  def get_auto_policy_version do
-    pages = list_generated_pages()
-
+  @spec get_auto_policy_version([map()]) :: String.t()
+  def get_auto_policy_version(pages \\ list_generated_pages()) do
+    # Compared as DateTimes: a bare `Enum.max/1` orders DateTime structs by
+    # their map keys (day before month before year), not chronologically.
     latest =
       pages
       |> Enum.filter(&(&1.slug in ["cookie-policy", "privacy-policy"]))
-      |> Enum.map(& &1.updated_at)
+      |> Enum.map(&to_utc_datetime(&1.updated_at))
       |> Enum.reject(&is_nil/1)
-      |> Enum.max(fn -> nil end)
+      |> Enum.max(DateTime, fn -> nil end)
 
     case latest do
+      # A value that does not parse is dropped rather than returned: this
+      # output becomes `consent_version`, core's `varchar(20)`, so it stays a
+      # date or the width-guarded manual setting.
       nil -> get_policy_version()
-      datetime -> format_version_date(datetime)
+      datetime -> Calendar.strftime(datetime, "%Y-%m-%d")
     end
   end
 
-  defp format_version_date(datetime) when is_binary(datetime) do
-    # Already a string, try to parse and format
-    case DateTime.from_iso8601(datetime) do
-      {:ok, dt, _} -> Calendar.strftime(dt, "%Y-%m-%d")
-      # Returning the unparsed string here made this function's output
-      # unbounded, and its output becomes `consent_version` — core's
-      # `varchar(20)`. An offset-less ISO8601 timestamp with microseconds does
-      # not parse and is 26 characters, which would have rejected every consent
-      # write. Fall back to the manual setting, which is width-guarded by
-      # `update_policy_version/1`.
-      _ -> get_policy_version()
+  defp to_utc_datetime(%DateTime{} = datetime), do: datetime
+
+  defp to_utc_datetime(%NaiveDateTime{} = datetime),
+    do: DateTime.from_naive!(datetime, "Etc/UTC")
+
+  defp to_utc_datetime(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, datetime, _offset} ->
+        datetime
+
+      _ ->
+        case NaiveDateTime.from_iso8601(value) do
+          {:ok, naive} -> DateTime.from_naive!(naive, "Etc/UTC")
+          _ -> nil
+        end
     end
   end
 
-  defp format_version_date(%DateTime{} = datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
-  end
-
-  defp format_version_date(%NaiveDateTime{} = datetime) do
-    Calendar.strftime(datetime, "%Y-%m-%d")
-  end
-
-  defp format_version_date(_), do: get_policy_version()
+  defp to_utc_datetime(_), do: nil
 
   # ============================================================================
   # Module Behaviour Callbacks
@@ -1035,6 +1084,15 @@ defmodule PhoenixKit.Modules.Legal do
             kind: "sessionStorage",
             duration: gettext("Until you close the browser"),
             purpose: gettext("Remembers that your choices were already compared with our server")
+          },
+          %{
+            name: "pk_consent_account",
+            kind: "sessionStorage",
+            duration: gettext("Until you close the browser"),
+            purpose:
+              gettext(
+                "Notices when another account signs in on this browser, so the choices in force are recorded for that account"
+              )
           },
           # Written only by a browser that has no sessionStorage.
           %{
@@ -1419,6 +1477,9 @@ defmodule PhoenixKit.Modules.Legal do
 
       {:error, :not_found} ->
         {:error, :page_not_found}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -1505,9 +1566,18 @@ defmodule PhoenixKit.Modules.Legal do
 
   Returns a map with:
   - :status — :ok | :needs_reset
-  - :issues — list of detected problems
+  - :issues — list of detected problems (translated); only these lead to
+    `:needs_reset`
+  - :notes — informational lines (translated) that need no action
   - :trashed_count — number of trashed legal posts
-  - :orphaned_slugs — slugs that exist as trashed but conflict with generation
+  - :orphaned_slugs — trashed posts whose slug is a page type
+
+  A trashed legal post is not a problem: generating that page restores the
+  trashed post (`restore_post/2`) and writes the new text into it. So
+  trashed posts are reported as a note and never make the status
+  `:needs_reset`, whose Reset deletes the whole group, published pages
+  included. `:needs_reset` is kept for a collision the store cannot restore;
+  none is detected today.
   """
   @spec diagnose_legal_pages() :: map()
   def diagnose_legal_pages do
@@ -1518,25 +1588,26 @@ defmodule PhoenixKit.Modules.Legal do
         _ -> []
       end
 
-    _active = list_generated_pages()
     trashed_slugs = MapSet.new(Enum.map(trashed, & &1[:slug]))
     orphaned = MapSet.intersection(trashed_slugs, MapSet.new(Map.keys(@page_types)))
 
-    issues = []
-
-    issues =
+    notes =
       if trashed != [],
-        do: issues ++ ["#{length(trashed)} trashed legal pages found"],
-        else: issues
+        do: [
+          ngettext(
+            "%{count} legal page is in the trash; generating it again restores it.",
+            "%{count} legal pages are in the trash; generating them again restores them.",
+            length(trashed)
+          )
+        ],
+        else: []
 
-    issues =
-      if MapSet.size(orphaned) > 0,
-        do: issues ++ ["Orphaned slugs: #{Enum.join(orphaned, ", ")}"],
-        else: issues
+    issues = []
 
     %{
       status: if(issues == [], do: :ok, else: :needs_reset),
       issues: issues,
+      notes: notes,
       trashed_count: length(trashed),
       orphaned_slugs: MapSet.to_list(orphaned)
     }
@@ -1807,6 +1878,12 @@ defmodule PhoenixKit.Modules.Legal do
 
       {:error, :not_found} ->
         create_or_restore_legal_post(page, scope)
+
+      # Any other read failure (the store is unavailable, the database
+      # refused) is passed on as it came, so the settings page can say what
+      # it was instead of showing an inspected CaseClauseError.
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
     e -> {:error, e}
@@ -1871,41 +1948,54 @@ defmodule PhoenixKit.Modules.Legal do
   defp update_translation(_post, _page, _scope),
     do: {:error, :translation_unavailable}
 
-  # Handles creating a new legal post from scratch.
-  # If the requested language is not the primary language, adds the language slot after creation.
+  # Handles creating a new legal post from scratch. The post's first slot is
+  # the store's primary language, so that slot always gets the primary
+  # language's page (the English template when there is none for it). When
+  # another language was asked for, its slot is added after that: a failed
+  # second write leaves a complete primary draft, and the next generation
+  # finds the post and only adds the language.
   defp create_new_legal_post(page, scope) do
-    with {:ok, post} <-
+    primary_language = publishing_module().get_primary_language()
+
+    with {:ok, primary_page} <- primary_page(page, primary_language),
+         {:ok, post} <-
            publishing_module().create_post(@legal_blog_slug, %{
-             title: page.title,
+             title: primary_page.title,
              slug: page.slug,
              scope: scope
-           }) do
-      set_language_and_update_post(post, page, scope)
+           }),
+         {:ok, primary_post} <-
+           publishing_module().update_post(
+             @legal_blog_slug,
+             post,
+             %{"content" => primary_page.content, "status" => "draft"},
+             scope: scope
+           ) do
+      if page.language == primary_language do
+        {:ok, primary_post}
+      else
+        remember_template(primary_page, scope)
+        add_translation(post, page, scope)
+      end
     end
   end
 
-  defp set_language_and_update_post(post, page, scope) do
-    primary_language = publishing_module().get_primary_language()
+  defp primary_page(%{language: language} = page, language), do: {:ok, page}
 
-    if page.language != primary_language do
-      # Use with instead of = to avoid MatchError when Publishing's read_back_post
-      # returns {:error, :not_found} (bug: tries to look up UUID as a slug)
-      with {:ok, lang_post} <-
-             publishing_module().add_language_to_post(
-               @legal_blog_slug,
-               post[:uuid],
-               page.language,
-               post[:version] || 1
-             ) do
-        update_translation(lang_post, page, scope)
-      end
-    else
-      publishing_module().update_post(
-        @legal_blog_slug,
-        post,
-        %{"content" => page.content, "status" => "draft"},
-        scope: scope
-      )
+  defp primary_page(page, primary_language),
+    do: render_page(page.slug, language: primary_language)
+
+  defp add_translation(post, page, scope) do
+    # Use with instead of = to avoid MatchError when Publishing's read_back_post
+    # returns {:error, :not_found} (bug: tries to look up UUID as a slug)
+    with {:ok, lang_post} <-
+           publishing_module().add_language_to_post(
+             @legal_blog_slug,
+             post[:uuid],
+             page.language,
+             post[:version] || 1
+           ) do
+      update_translation(lang_post, page, scope)
     end
   end
 

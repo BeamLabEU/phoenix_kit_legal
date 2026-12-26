@@ -125,7 +125,7 @@ Teil on oma isikuandmetega seoses järgmised õigused:
 - **Õigus esitada vastuväiteid:** esitada vastuväiteid õigustatud huvidel põhinevale töötlemisele
 - **Automatiseeritud otsuste tegemisega seotud õigused:** õigus, et teie kohta ei tehtaks otsust, mis põhineb üksnes automatiseeritud töötlemisel
 
-Nende õiguste kasutamiseks võtke ühendust meie andmekaitseametnikuga aadressil <%= @dpo_email %>.
+<%= if @dpo_email != "" do %>Nende õiguste kasutamiseks võtke ühendust meie andmekaitseametnikuga aadressil <%= @dpo_email %>.<% else %>Nende õiguste kasutamiseks võtke meiega ühendust allpool jaotises „Võtke meiega ühendust“ toodud andmete kaudu.<% end %>
 <% end %>
 <% end %>
 

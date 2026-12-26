@@ -333,12 +333,22 @@ defmodule Mix.Tasks.PhoenixKitLegal.Install do
        This wires the CookieConsent LiveView hook so the widget initializes on
        mount instead of falling back to DOMContentLoaded.
 
-    3. Add the CookieConsent component to your root layout:
+    3. Add the CookieConsent component to your root layout (only for layouts
+       not rendered through PhoenixKit's own layouts, which include it):
 
-         <PhoenixKit.Modules.Legal.CookieConsent.cookie_consent
-           frameworks={["gdpr"]}
-           phoenix_kit_current_scope={@phoenix_kit_current_scope}
-         />
+         <%= if PhoenixKit.Modules.Legal.consent_widget_enabled?() do %>
+           <% config = PhoenixKit.Modules.Legal.get_consent_widget_config() %>
+           <PhoenixKit.Modules.Legal.CookieConsent.cookie_consent
+             frameworks={config.frameworks}
+             consent_mode={config.consent_mode}
+             icon_position={config.icon_position}
+             policy_version={config.policy_version}
+             google_consent_mode={config.google_consent_mode}
+             legal_links={config.legal_links}
+             legal_index_url={config.legal_index_url}
+             phoenix_kit_current_scope={@phoenix_kit_current_scope}
+           />
+         <% end %>
 
        The `phoenix_kit_current_scope` attribute is recommended (not required).
        Omitting it is safe — the widget will render for all visitors — but
