@@ -153,7 +153,7 @@ Some cookies are placed by third-party services that appear on our pages. We do 
 
 ## 6. Do Not Track Signals
 
-Some browsers have a "Do Not Track" feature that signals to websites that you do not want your online activities tracked. Our website <%= if "ccpa" in @frameworks, do: "honors", else: "currently does not respond to" %> Do Not Track signals.
+Some browsers have a "Do Not Track" feature that signals to websites that you do not want your online activities tracked. Our website currently does not respond to Do Not Track signals.
 
 ## 7. Updates to This Policy
 

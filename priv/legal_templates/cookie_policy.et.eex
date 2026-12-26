@@ -153,7 +153,7 @@ Mõned küpsised paigaldavad kolmandate isikute teenused, mis kuvatakse meie leh
 
 ## 6. Jälgimiskeelu (Do Not Track) signaalid
 
-Mõnel brauseril on jälgimiskeelu („Do Not Track“) funktsioon, mis annab veebisaitidele märku, et te ei soovi, et teie veebitegevust jälgitaks. Meie veebisait <%= if "ccpa" in @frameworks, do: "arvestab", else: "praegu ei arvesta" %> jälgimiskeelu (Do Not Track) signaalidega.
+Mõnel brauseril on jälgimiskeelu („Do Not Track“) funktsioon, mis annab veebisaitidele märku, et te ei soovi, et teie veebitegevust jälgitaks. Meie veebisait praegu ei arvesta jälgimiskeelu (Do Not Track) signaalidega.
 
 ## 7. Põhimõtete muudatused
 
