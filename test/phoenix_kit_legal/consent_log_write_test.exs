@@ -125,6 +125,18 @@ defmodule PhoenixKit.Modules.Legal.ConsentLogWriteTest do
     end)
   end
 
+  test "the consent status of nobody is empty, not another visitor's" do
+    in_shadow_table(fn ->
+      {:ok, _conn, recorded} = Consent.record(request(), %{"analytics" => true}, version: "1.0")
+
+      assert ConsentLog.get_consent_status([]) == %{}
+      assert ConsentLog.get_consent_status(user_uuid: nil, session_id: nil) == %{}
+
+      assert %{"analytics" => true, "marketing" => false} =
+               ConsentLog.get_consent_status(session_id: recorded.id)
+    end)
+  end
+
   test "keeps no address and no User-Agent unless the settings ask" do
     headers = [{"user-agent", "Mozilla/5.0 Test"}, {"sec-gpc", "1"}]
 
