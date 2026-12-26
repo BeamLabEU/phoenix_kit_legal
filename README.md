@@ -360,14 +360,26 @@ with it:
   scripts) can read it; nobody can forge one the server will believe. It
   carries no identity — a random consent ID (`id`), the policy version (`v`),
   the categories (`c`), the source (`s`), when the decision was made (`t`),
-  and one boolean (`u`) saying whether its log entry names a user. It is
+  one boolean (`u`) saying whether a log entry for it names a user, and one
+  (`g`) saying marketing was granted while the browser sent Global Privacy
+  Control. It is
   `Secure` when the visitor came over https, including through a proxy that
   says so in `x-forwarded-proto`.
 - **Writes the audit log**: one `phoenix_kit_consent_logs` row per category,
   keyed by the consent ID, with the signed-in user's UUID when there is one.
-  A decision made signed out is logged once more, with the user, the first
-  time it arrives again after sign-in. The visitor's IP address and a hash of
-  their User-Agent are added only when the two settings below ask for them.
+  A decision is logged once more, with the user, when it arrives from a
+  signed-in user whose latest entries under that consent ID do not hold it:
+  it was made signed out, or by another account on a shared browser. The
+  banner script asks for this once per browser session (`GET /api/consent`
+  answers `attributed: false`) and hands the stored decision over; that entry
+  is recorded with the source `"sync"`, so the log never says the second
+  account clicked the banner, and a sync is never logged over that account's
+  own later refusal under the same consent ID. When the host passes
+  `phoenix_kit_current_scope` to the component, another account signing in on
+  the same tab triggers the check at once; otherwise it waits for the next
+  browser session (core's layouts do not pass the scope). The visitor's IP
+  address and a hash of their User-Agent are added only when the two settings
+  below ask for them.
 
 Server-side code asks before it collects:
 
@@ -378,6 +390,24 @@ Consent.status(conn, "analytics")   # :granted | :denied | :unknown
 Consent.objected?(conn)             # true when the browser sends Sec-GPC: 1
 Consent.read(conn)                  # {:ok, %Consent{}} | :none
 ```
+
+**Global Privacy Control.** A browser that sends GPC (`Sec-GPC: 1`,
+`navigator.globalPrivacyControl`) is taken as an opt-out of sale and sharing,
+which is the `marketing` category. `Consent.status(conn, "marketing")` answers
+`:denied` while the signal is on, with no decision and over a grant made
+without the signal; the banner and the preferences show the visitor a line
+saying so ("Your browser's Global Privacy Control is on, so we treat it as an
+opt-out of sale/sharing: Marketing is off."), the script keeps held-back
+marketing scripts held back and denies Google Consent Mode's `ad_*` signals,
+and `getConsent()`/`hasConsent("marketing")` read marketing as refused. The
+toggles stay usable: a grant the visitor makes while the signal is on stands
+(the cookie marks it, `g`); a sync never makes one. Analytics is not affected,
+so analytics that is shared with an advertising network belongs in
+`marketing`. A tag that runs as soon as it is parsed cannot be stopped by any
+script: render it only when `Consent.status(conn, "marketing")` is
+`:granted` (or `:unknown`, in opt-out mode), or hold it back as
+`<script type="text/plain" data-consent-category="marketing" data-blocked="true">`
+for the banner to release on a grant.
 
 All three read the request and make no database query of their own, so they
 are safe on a hot path; the one setting they need comes through core's cached
