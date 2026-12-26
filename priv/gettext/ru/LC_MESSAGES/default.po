@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: lib/phoenix_kit_legal/legal.ex:1670
+#: lib/phoenix_kit_legal/legal.ex:1679
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:330
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:492
 #: lib/phoenix_kit_legal/web/settings.ex:42
@@ -27,7 +27,7 @@ msgstr "Юридические документы"
 msgid "Accept All"
 msgstr "Принять все"
 
-#: lib/phoenix_kit_legal/legal.ex:1678
+#: lib/phoenix_kit_legal/legal.ex:1687
 #, elixir-autogen, elixir-format
 msgid "Acceptable Use Policy"
 msgstr "Политика допустимого использования"
@@ -64,7 +64,7 @@ msgstr "Внизу слева"
 msgid "Bottom Right"
 msgstr "Внизу справа"
 
-#: lib/phoenix_kit_legal/legal.ex:1677
+#: lib/phoenix_kit_legal/legal.ex:1686
 #, elixir-autogen, elixir-format
 msgid "CCPA Notice at Collection"
 msgstr "Уведомление CCPA при сборе данных"
@@ -116,7 +116,7 @@ msgid "Cookie Consent Widget"
 msgstr "Виджет согласия на cookie"
 
 #: lib/phoenix_kit_legal/legal.ex:733
-#: lib/phoenix_kit_legal/legal.ex:1673
+#: lib/phoenix_kit_legal/legal.ex:1682
 #: lib/phoenix_kit_legal/web/settings.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "Cookie Policy"
@@ -184,12 +184,12 @@ msgstr "Контакты DPO сохранены"
 msgid "Data Protection Officer (DPO)"
 msgstr "Сотрудник по защите данных (DPO)"
 
-#: lib/phoenix_kit_legal/legal.ex:1676
+#: lib/phoenix_kit_legal/legal.ex:1685
 #, elixir-autogen, elixir-format
 msgid "Data Retention Policy"
 msgstr "Политика хранения данных"
 
-#: lib/phoenix_kit_legal/legal.ex:1675
+#: lib/phoenix_kit_legal/legal.ex:1684
 #, elixir-autogen, elixir-format
 msgid "Do Not Sell My Personal Information"
 msgstr "Не продавайте мои персональные данные"
@@ -460,7 +460,7 @@ msgid "Preview"
 msgstr "Предпросмотр"
 
 #: lib/phoenix_kit_legal/legal.ex:732
-#: lib/phoenix_kit_legal/legal.ex:1672
+#: lib/phoenix_kit_legal/legal.ex:1681
 #, elixir-autogen, elixir-format
 msgid "Privacy Policy"
 msgstr "Политика конфиденциальности"
@@ -598,7 +598,7 @@ msgstr "Статус"
 msgid "Strict"
 msgstr "Строгий"
 
-#: lib/phoenix_kit_legal/legal.ex:1674
+#: lib/phoenix_kit_legal/legal.ex:1683
 #, elixir-autogen, elixir-format
 msgid "Terms of Service"
 msgstr "Условия использования"
@@ -680,7 +680,7 @@ msgstr[0] "%{count} день"
 msgstr[1] "%{count} дня"
 msgstr[2] "%{count} дней"
 
-#: lib/phoenix_kit_legal/legal.ex:1109
+#: lib/phoenix_kit_legal/legal.ex:1118
 #, elixir-autogen, elixir-format
 msgid "A hash of your browser's User-Agent"
 msgstr "Хеш User-Agent вашего браузера"
@@ -791,7 +791,7 @@ msgstr "Хранит ваш выбор настроек конфиденциал
 msgid "Tell visitors about %{title}"
 msgstr "Сообщать посетителям: %{title}"
 
-#: lib/phoenix_kit_legal/legal.ex:1103
+#: lib/phoenix_kit_legal/legal.ex:1112
 #, elixir-autogen, elixir-format
 msgid "The choices you made, when, and under which policy version"
 msgstr "Сделанный вами выбор, его время и версия политики"
@@ -813,7 +813,7 @@ msgstr "Это ждёт согласия, но баннер выключен, п
 
 #: lib/phoenix_kit_legal/legal.ex:1066
 #: lib/phoenix_kit_legal/legal.ex:1072
-#: lib/phoenix_kit_legal/legal.ex:1092
+#: lib/phoenix_kit_legal/legal.ex:1101
 #, elixir-autogen, elixir-format
 msgid "Until cleared"
 msgstr "До очистки"
@@ -833,12 +833,12 @@ msgstr "Что собирает этот сайт"
 msgid "What was agreed to and refused, when, and under which policy version. This is what shows that a visitor was asked."
 msgstr "На что согласились и от чего отказались, когда и при какой версии политики. Это показывает, что посетителя спросили."
 
-#: lib/phoenix_kit_legal/legal.ex:1107
+#: lib/phoenix_kit_legal/legal.ex:1116
 #, elixir-autogen, elixir-format
 msgid "Your IP address"
 msgstr "Ваш IP-адрес"
 
-#: lib/phoenix_kit_legal/legal.ex:1106
+#: lib/phoenix_kit_legal/legal.ex:1115
 #, elixir-autogen, elixir-format
 msgid "Your account, when you are signed in"
 msgstr "Ваша учётная запись, когда вы вошли в систему"
@@ -869,7 +869,7 @@ msgid "Makes sure a withdrawn consent is also withdrawn on our server"
 msgstr "Гарантирует, что отозванное согласие будет отозвано и на нашем сервере"
 
 #: lib/phoenix_kit_legal/legal.ex:1086
-#: lib/phoenix_kit_legal/legal.ex:1093
+#: lib/phoenix_kit_legal/legal.ex:1102
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server"
 msgstr "Запоминает, что ваш выбор уже сверен с нашим сервером"
@@ -880,6 +880,7 @@ msgid "Remembers which version of our policies you made your choices under"
 msgstr "Запоминает, при какой версии наших политик вы сделали свой выбор"
 
 #: lib/phoenix_kit_legal/legal.ex:1085
+#: lib/phoenix_kit_legal/legal.ex:1091
 #, elixir-autogen, elixir-format
 msgid "Until you close the browser"
 msgstr "Пока вы не закроете браузер"
@@ -922,7 +923,7 @@ msgstr "Сохранение..."
 msgid "The Publishing module is not installed, so legal pages are not stored or served. The cookie consent banner and the consent log work without it."
 msgstr "Модуль Publishing не установлен, поэтому юридические страницы не сохраняются и не публикуются. Баннер согласия на cookie и журнал согласий работают и без него."
 
-#: lib/phoenix_kit_legal/legal.ex:1105
+#: lib/phoenix_kit_legal/legal.ex:1114
 #, elixir-autogen, elixir-format
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Ваш язык, язык политики и версии шаблонов политик"
@@ -1013,7 +1014,7 @@ msgstr "Текст уже существующих страниц будет з�
 msgid "This replaces the page's current text with the template, even when it is published. Continue?"
 msgstr "Текущий текст страницы будет заменён шаблоном, даже если она опубликована. Продолжить?"
 
-#: lib/phoenix_kit_legal/legal.ex:1588
+#: lib/phoenix_kit_legal/legal.ex:1597
 #, elixir-autogen, elixir-format
 msgid "%{count} legal page is in the trash; generating it again restores it."
 msgid_plural "%{count} legal pages are in the trash; generating them again restores them."
@@ -1030,3 +1031,8 @@ msgstr "Действует там, где баннер выводится с о�
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
 msgstr "В вашем браузере включён Global Privacy Control, поэтому мы считаем это отказом от продажи/передачи данных: маркетинг отключён."
+
+#: lib/phoenix_kit_legal/legal.ex:1093
+#, elixir-autogen, elixir-format
+msgid "Notices when another account signs in on this browser, so the choices in force are recorded for that account"
+msgstr "Замечает, когда в этом браузере входит другая учётная запись, чтобы действующие настройки были записаны для неё"

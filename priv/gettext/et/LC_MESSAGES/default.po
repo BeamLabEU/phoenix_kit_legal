@@ -11,7 +11,7 @@ msgstr ""
 "Language: et\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit_legal/legal.ex:1670
+#: lib/phoenix_kit_legal/legal.ex:1679
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:330
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:492
 #: lib/phoenix_kit_legal/web/settings.ex:42
@@ -26,7 +26,7 @@ msgstr "Õigusdokumendid"
 msgid "Accept All"
 msgstr "Nõustu kõigega"
 
-#: lib/phoenix_kit_legal/legal.ex:1678
+#: lib/phoenix_kit_legal/legal.ex:1687
 #, elixir-autogen, elixir-format
 msgid "Acceptable Use Policy"
 msgstr "Lubatud kasutuse poliitika"
@@ -63,7 +63,7 @@ msgstr "All vasakul"
 msgid "Bottom Right"
 msgstr "All paremal"
 
-#: lib/phoenix_kit_legal/legal.ex:1677
+#: lib/phoenix_kit_legal/legal.ex:1686
 #, elixir-autogen, elixir-format
 msgid "CCPA Notice at Collection"
 msgstr "CCPA teade andmete kogumise hetkel"
@@ -115,7 +115,7 @@ msgid "Cookie Consent Widget"
 msgstr "Küpsiste nõusolekuvidin"
 
 #: lib/phoenix_kit_legal/legal.ex:733
-#: lib/phoenix_kit_legal/legal.ex:1673
+#: lib/phoenix_kit_legal/legal.ex:1682
 #: lib/phoenix_kit_legal/web/settings.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "Cookie Policy"
@@ -183,12 +183,12 @@ msgstr "DPO kontakt salvestatud"
 msgid "Data Protection Officer (DPO)"
 msgstr "Andmekaitsespetsialist (DPO)"
 
-#: lib/phoenix_kit_legal/legal.ex:1676
+#: lib/phoenix_kit_legal/legal.ex:1685
 #, elixir-autogen, elixir-format
 msgid "Data Retention Policy"
 msgstr "Andmete säilitamise poliitika"
 
-#: lib/phoenix_kit_legal/legal.ex:1675
+#: lib/phoenix_kit_legal/legal.ex:1684
 #, elixir-autogen, elixir-format
 msgid "Do Not Sell My Personal Information"
 msgstr "Ärge müüge minu isikuandmeid"
@@ -459,7 +459,7 @@ msgid "Preview"
 msgstr "Eelvaade"
 
 #: lib/phoenix_kit_legal/legal.ex:732
-#: lib/phoenix_kit_legal/legal.ex:1672
+#: lib/phoenix_kit_legal/legal.ex:1681
 #, elixir-autogen, elixir-format
 msgid "Privacy Policy"
 msgstr "Privaatsuspoliitika"
@@ -597,7 +597,7 @@ msgstr "Olek"
 msgid "Strict"
 msgstr "Range"
 
-#: lib/phoenix_kit_legal/legal.ex:1674
+#: lib/phoenix_kit_legal/legal.ex:1683
 #, elixir-autogen, elixir-format
 msgid "Terms of Service"
 msgstr "Kasutustingimused"
@@ -678,7 +678,7 @@ msgid_plural "%{count} days"
 msgstr[0] "%{count} päev"
 msgstr[1] "%{count} päeva"
 
-#: lib/phoenix_kit_legal/legal.ex:1109
+#: lib/phoenix_kit_legal/legal.ex:1118
 #, elixir-autogen, elixir-format
 msgid "A hash of your browser's User-Agent"
 msgstr "Teie brauseri User-Agenti räsi"
@@ -789,7 +789,7 @@ msgstr "Salvestab teie privaatsusvalikud selle brauseri jaoks"
 msgid "Tell visitors about %{title}"
 msgstr "Teavita külastajaid: %{title}"
 
-#: lib/phoenix_kit_legal/legal.ex:1103
+#: lib/phoenix_kit_legal/legal.ex:1112
 #, elixir-autogen, elixir-format
 msgid "The choices you made, when, and under which policy version"
 msgstr "Teie tehtud valikud, nende aeg ja kehtinud poliitika versioon"
@@ -811,7 +811,7 @@ msgstr "See ootab nõusolekut, kuid riba on välja lülitatud, seega ei koguta m
 
 #: lib/phoenix_kit_legal/legal.ex:1066
 #: lib/phoenix_kit_legal/legal.ex:1072
-#: lib/phoenix_kit_legal/legal.ex:1092
+#: lib/phoenix_kit_legal/legal.ex:1101
 #, elixir-autogen, elixir-format
 msgid "Until cleared"
 msgstr "Kuni kustutamiseni"
@@ -831,12 +831,12 @@ msgstr "Mida see sait kogub"
 msgid "What was agreed to and refused, when, and under which policy version. This is what shows that a visitor was asked."
 msgstr "Millega nõustuti ja millest keelduti, millal ja millise poliitika versiooni alusel. See näitab, et külastajalt küsiti."
 
-#: lib/phoenix_kit_legal/legal.ex:1107
+#: lib/phoenix_kit_legal/legal.ex:1116
 #, elixir-autogen, elixir-format
 msgid "Your IP address"
 msgstr "Teie IP-aadress"
 
-#: lib/phoenix_kit_legal/legal.ex:1106
+#: lib/phoenix_kit_legal/legal.ex:1115
 #, elixir-autogen, elixir-format
 msgid "Your account, when you are signed in"
 msgstr "Teie konto, kui olete sisse logitud"
@@ -867,7 +867,7 @@ msgid "Makes sure a withdrawn consent is also withdrawn on our server"
 msgstr "Tagab, et tagasi võetud nõusolek võetakse tagasi ka meie serveris"
 
 #: lib/phoenix_kit_legal/legal.ex:1086
-#: lib/phoenix_kit_legal/legal.ex:1093
+#: lib/phoenix_kit_legal/legal.ex:1102
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server"
 msgstr "Jätab meelde, et teie valikuid on meie serveriga juba võrreldud"
@@ -878,6 +878,7 @@ msgid "Remembers which version of our policies you made your choices under"
 msgstr "Jätab meelde, millise meie tingimuste versiooni ajal te oma valikud tegite"
 
 #: lib/phoenix_kit_legal/legal.ex:1085
+#: lib/phoenix_kit_legal/legal.ex:1091
 #, elixir-autogen, elixir-format
 msgid "Until you close the browser"
 msgstr "Kuni brauseri sulgemiseni"
@@ -920,7 +921,7 @@ msgstr "Salvestamine..."
 msgid "The Publishing module is not installed, so legal pages are not stored or served. The cookie consent banner and the consent log work without it."
 msgstr "Publishing moodul ei ole paigaldatud, seega õiguslikke lehti ei salvestata ega näidata. Küpsiste nõusoleku riba ja nõusolekute logi töötavad ka ilma selleta."
 
-#: lib/phoenix_kit_legal/legal.ex:1105
+#: lib/phoenix_kit_legal/legal.ex:1114
 #, elixir-autogen, elixir-format
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Teie keel, eeskirjade keel ja eeskirjade mallide versioonid"
@@ -1009,7 +1010,7 @@ msgstr "Olemasolevate lehtede praegune tekst asendatakse malliga, ka avaldatud l
 msgid "This replaces the page's current text with the template, even when it is published. Continue?"
 msgstr "See asendab lehe praeguse teksti malliga, ka siis, kui leht on avaldatud. Kas jätkata?"
 
-#: lib/phoenix_kit_legal/legal.ex:1588
+#: lib/phoenix_kit_legal/legal.ex:1597
 #, elixir-autogen, elixir-format
 msgid "%{count} legal page is in the trash; generating it again restores it."
 msgid_plural "%{count} legal pages are in the trash; generating them again restores them."
@@ -1025,3 +1026,8 @@ msgstr "Kehtib seal, kus bänner kuvatakse sisselogitud kasutaja ulatusega; Phoe
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
 msgstr "Sinu brauseri Global Privacy Control on sees, seega käsitleme seda müügist/jagamisest keeldumisena: turundus on välja lülitatud."
+
+#: lib/phoenix_kit_legal/legal.ex:1093
+#, elixir-autogen, elixir-format
+msgid "Notices when another account signs in on this browser, so the choices in force are recorded for that account"
+msgstr "Märkab, kui selles brauseris logib sisse teine konto, et kehtivad valikud salvestataks selle konto jaoks"
