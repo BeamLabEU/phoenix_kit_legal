@@ -11,7 +11,7 @@ msgstr ""
 "Language: et\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit_legal/legal.ex:1608
+#: lib/phoenix_kit_legal/legal.ex:1632
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:296
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:443
 #: lib/phoenix_kit_legal/web/settings.ex:42
@@ -19,56 +19,56 @@ msgstr ""
 msgid "Legal"
 msgstr "Õigusdokumendid"
 
-#: lib/phoenix_kit_legal/legal.ex:682
+#: lib/phoenix_kit_legal/legal.ex:698
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:323
-#: lib/phoenix_kit_legal/web/settings.html.heex:902
+#: lib/phoenix_kit_legal/web/settings.html.heex:919
 #, elixir-autogen, elixir-format
 msgid "Accept All"
 msgstr "Nõustu kõigega"
 
-#: lib/phoenix_kit_legal/legal.ex:1616
+#: lib/phoenix_kit_legal/legal.ex:1640
 #, elixir-autogen, elixir-format
 msgid "Acceptable Use Policy"
 msgstr "Lubatud kasutuse poliitika"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:412
+#: lib/phoenix_kit_legal/web/settings.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Toimingud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:134
+#: lib/phoenix_kit_legal/web/settings.ex:144
 #, elixir-autogen, elixir-format
 msgid "Address imported from Organization"
 msgstr "Aadress imporditud organisatsiooni seadetest"
 
-#: lib/phoenix_kit_legal/legal.ex:698
+#: lib/phoenix_kit_legal/legal.ex:714
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:51
-#: lib/phoenix_kit_legal/web/settings.ex:426
+#: lib/phoenix_kit_legal/web/settings.ex:467
 #, elixir-autogen, elixir-format
 msgid "Analytics"
 msgstr "Analüütika"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:722
+#: lib/phoenix_kit_legal/web/settings.html.heex:739
 #, elixir-autogen, elixir-format
 msgid "Auto-calculated from Cookie/Privacy Policy update dates"
 msgstr "Arvutatakse automaatselt küpsiste-/privaatsuspoliitika uuendamise kuupäevadest"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:678
+#: lib/phoenix_kit_legal/web/settings.html.heex:695
 #, elixir-autogen, elixir-format
 msgid "Bottom Left"
 msgstr "All vasakul"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:679
+#: lib/phoenix_kit_legal/web/settings.html.heex:696
 #, elixir-autogen, elixir-format
 msgid "Bottom Right"
 msgstr "All paremal"
 
-#: lib/phoenix_kit_legal/legal.ex:1615
+#: lib/phoenix_kit_legal/legal.ex:1639
 #, elixir-autogen, elixir-format
 msgid "CCPA Notice at Collection"
 msgstr "CCPA teade andmete kogumise hetkel"
 
-#: lib/phoenix_kit_legal/legal.ex:685
+#: lib/phoenix_kit_legal/legal.ex:701
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:369
 #, elixir-autogen, elixir-format
 msgid "Close"
@@ -94,61 +94,61 @@ msgstr "Vastavusraamistikud"
 msgid "Configure compliance frameworks, company information, and generate legal pages."
 msgstr "Seadista vastavusraamistikud ja ettevõtte andmed ning genereeri õigusdokumentide lehed."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:538
+#: lib/phoenix_kit_legal/web/settings.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "Configure the cookie consent banner for your website visitors."
 msgstr "Seadista küpsiste nõusolekuriba veebisaidi külastajatele."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:593
+#: lib/phoenix_kit_legal/web/settings.html.heex:610
 #, elixir-autogen, elixir-format
 msgid "Consent Mode"
 msgstr "Nõusolekurežiim"
 
-#: lib/phoenix_kit_legal/web/settings.ex:328
+#: lib/phoenix_kit_legal/web/settings.ex:369
 #, elixir-autogen, elixir-format
 msgid "Consent widget settings saved"
 msgstr "Nõusolekuvidina seaded salvestatud"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:535
+#: lib/phoenix_kit_legal/web/settings.html.heex:552
 #, elixir-autogen, elixir-format
 msgid "Cookie Consent Widget"
 msgstr "Küpsiste nõusolekuvidin"
 
-#: lib/phoenix_kit_legal/legal.ex:690
-#: lib/phoenix_kit_legal/legal.ex:1611
-#: lib/phoenix_kit_legal/web/settings.html.heex:889
+#: lib/phoenix_kit_legal/legal.ex:706
+#: lib/phoenix_kit_legal/legal.ex:1635
+#: lib/phoenix_kit_legal/web/settings.html.heex:906
 #, elixir-autogen, elixir-format
 msgid "Cookie Policy"
 msgstr "Küpsiste poliitika"
 
-#: lib/phoenix_kit_legal/legal.ex:679
+#: lib/phoenix_kit_legal/legal.ex:695
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:271
 #, elixir-autogen, elixir-format
 msgid "Cookie consent"
 msgstr "Küpsiste nõusolek"
 
-#: lib/phoenix_kit_legal/web/settings.ex:278
+#: lib/phoenix_kit_legal/web/settings.ex:313
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget disabled"
 msgstr "Küpsiste nõusolekuvidin keelatud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:293
+#: lib/phoenix_kit_legal/web/settings.ex:328
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget enabled"
 msgstr "Küpsiste nõusolekuvidin lubatud"
 
-#: lib/phoenix_kit_legal/legal.ex:691
+#: lib/phoenix_kit_legal/legal.ex:707
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:257
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:258
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:336
-#: lib/phoenix_kit_legal/web/settings.html.heex:856
+#: lib/phoenix_kit_legal/web/settings.html.heex:873
 #, elixir-autogen, elixir-format
 msgid "Cookie preferences"
 msgstr "Küpsiste eelistused"
 
-#: lib/phoenix_kit_legal/legal.ex:680
+#: lib/phoenix_kit_legal/legal.ex:696
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:309
-#: lib/phoenix_kit_legal/web/settings.html.heex:896
+#: lib/phoenix_kit_legal/web/settings.html.heex:913
 #, elixir-autogen, elixir-format
 msgid "Customize"
 msgstr "Kohanda"
@@ -173,7 +173,7 @@ msgstr "DPO nimi"
 msgid "DPO Phone"
 msgstr "DPO telefon"
 
-#: lib/phoenix_kit_legal/web/settings.ex:155
+#: lib/phoenix_kit_legal/web/settings.ex:165
 #, elixir-autogen, elixir-format
 msgid "DPO contact saved"
 msgstr "DPO kontakt salvestatud"
@@ -183,22 +183,22 @@ msgstr "DPO kontakt salvestatud"
 msgid "Data Protection Officer (DPO)"
 msgstr "Andmekaitsespetsialist (DPO)"
 
-#: lib/phoenix_kit_legal/legal.ex:1614
+#: lib/phoenix_kit_legal/legal.ex:1638
 #, elixir-autogen, elixir-format
 msgid "Data Retention Policy"
 msgstr "Andmete säilitamise poliitika"
 
-#: lib/phoenix_kit_legal/legal.ex:1613
+#: lib/phoenix_kit_legal/legal.ex:1637
 #, elixir-autogen, elixir-format
 msgid "Do Not Sell My Personal Information"
 msgstr "Ärge müüge minu isikuandmeid"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:703
+#: lib/phoenix_kit_legal/web/settings.html.heex:720
 #, elixir-autogen, elixir-format
 msgid "Don't show consent banner to logged-in users (they agreed via Terms)"
 msgstr "Ära näita nõusolekuriba sisselogitud kasutajatele (nad nõustusid tingimustega)"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:467
+#: lib/phoenix_kit_legal/web/settings.html.heex:477
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Muuda"
@@ -213,12 +213,12 @@ msgstr "Muuda organisatsiooni"
 msgid "Edit Site URL"
 msgstr "Muuda saidi URL-i"
 
-#: lib/phoenix_kit_legal/web/settings.ex:117
+#: lib/phoenix_kit_legal/web/settings.ex:127
 #, elixir-autogen, elixir-format
 msgid "Email imported from General Settings"
 msgstr "E-post imporditud üldsätetest"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:544
+#: lib/phoenix_kit_legal/web/settings.html.heex:561
 #, elixir-autogen, elixir-format
 msgid "Enable Cookie Banner"
 msgstr "Luba küpsiseriba"
@@ -228,76 +228,76 @@ msgstr "Luba küpsiseriba"
 msgid "Enable Publishing"
 msgstr "Luba avaldamise moodul"
 
-#: lib/phoenix_kit_legal/legal.ex:694
+#: lib/phoenix_kit_legal/legal.ex:710
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:44
-#: lib/phoenix_kit_legal/web/settings.ex:425
+#: lib/phoenix_kit_legal/web/settings.ex:466
 #, elixir-autogen, elixir-format
 msgid "Essential"
 msgstr "Vajalikud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:186
+#: lib/phoenix_kit_legal/web/settings.ex:196
 #, elixir-autogen, elixir-format
 msgid "Failed to generate page: %{reason}"
 msgstr "Lehe genereerimine ebaõnnestus: %{reason}"
 
-#: lib/phoenix_kit_legal/web/settings.ex:137
+#: lib/phoenix_kit_legal/web/settings.ex:147
 #, elixir-autogen, elixir-format
 msgid "Failed to import address"
 msgstr "Aadressi importimine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:120
+#: lib/phoenix_kit_legal/web/settings.ex:130
 #, elixir-autogen, elixir-format
 msgid "Failed to import email"
 msgstr "E-posti importimine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:206
+#: lib/phoenix_kit_legal/web/settings.ex:216
 #, elixir-autogen, elixir-format
 msgid "Failed to publish page: %{reason}"
 msgstr "Lehe avaldamine ebaõnnestus: %{reason}"
 
-#: lib/phoenix_kit_legal/web/settings.ex:158
+#: lib/phoenix_kit_legal/web/settings.ex:168
 #, elixir-autogen, elixir-format
 msgid "Failed to save DPO contact"
 msgstr "DPO kontakti salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:103
+#: lib/phoenix_kit_legal/web/settings.ex:113
 #, elixir-autogen, elixir-format
 msgid "Failed to save frameworks"
 msgstr "Raamistike salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:341
+#: lib/phoenix_kit_legal/web/settings.ex:382
 #, elixir-autogen, elixir-format
 msgid "Failed to save settings"
 msgstr "Seadete salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:281
-#: lib/phoenix_kit_legal/web/settings.ex:296
-#: lib/phoenix_kit_legal/web/settings.ex:369
+#: lib/phoenix_kit_legal/web/settings.ex:316
+#: lib/phoenix_kit_legal/web/settings.ex:331
+#: lib/phoenix_kit_legal/web/settings.ex:410
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
 msgstr "Seade uuendamine ebaõnnestus"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:660
+#: lib/phoenix_kit_legal/web/settings.html.heex:677
 #, elixir-autogen, elixir-format
 msgid "Floating icon will NOT be shown"
 msgstr "Hõljuvat ikooni EI kuvata"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:654
+#: lib/phoenix_kit_legal/web/settings.html.heex:671
 #, elixir-autogen, elixir-format
 msgid "Floating icon will be shown"
 msgstr "Hõljuv ikoon kuvatakse"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:608
+#: lib/phoenix_kit_legal/web/settings.html.heex:625
 #, elixir-autogen, elixir-format
 msgid "Full GDPR compliance: floating icon, script blocking, re-consent on policy updates"
 msgstr "Täielik GDPR-vastavus: hõljuv ikoon, skriptide blokeerimine, korduv nõusolek poliitika muutudes"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:490
+#: lib/phoenix_kit_legal/web/settings.html.heex:507
 #, elixir-autogen, elixir-format
 msgid "Generate"
 msgstr "Genereeri"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:377
+#: lib/phoenix_kit_legal/web/settings.html.heex:387
 #, elixir-autogen, elixir-format
 msgid "Generate All Required Pages"
 msgstr "Genereeri kõik nõutud lehed"
@@ -307,12 +307,7 @@ msgstr "Genereeri kõik nõutud lehed"
 msgid "Generate legal pages based on selected frameworks."
 msgstr "Genereeri õigusdokumentide lehed valitud raamistike põhjal."
 
-#: lib/phoenix_kit_legal/web/settings.ex:232
-#, elixir-autogen, elixir-format
-msgid "Generated %{count} pages"
-msgstr "Genereeritud lehti: %{count}"
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:518
+#: lib/phoenix_kit_legal/web/settings.html.heex:535
 #, elixir-autogen, elixir-format
 msgid "Generated pages are drafts. Have them reviewed by a legal professional before publishing."
 msgstr "Genereeritud lehed on mustandid. Lase juristil need enne avaldamist üle vaadata."
@@ -322,28 +317,23 @@ msgstr "Genereeritud lehed on mustandid. Lase juristil need enne avaldamist üle
 msgid "Go to Settings → Organization to set up your company details."
 msgstr "Mine Seaded → Organisatsioon, et täita ettevõtte andmed."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:579
-#, elixir-autogen, elixir-format
-msgid "Go to the Legal Pages section below to generate and publish them."
-msgstr "Mine allpool olevasse õigusdokumentide sektsiooni, et need genereerida ja avaldada."
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:732
+#: lib/phoenix_kit_legal/web/settings.html.heex:749
 #, elixir-autogen, elixir-format
 msgid "Google Consent Mode v2"
 msgstr "Google Consent Mode v2"
 
-#: lib/phoenix_kit_legal/legal.ex:700
+#: lib/phoenix_kit_legal/legal.ex:716
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:54
 #, elixir-autogen, elixir-format
 msgid "Help us understand how you use our site to improve your experience."
 msgstr "Aitavad meil mõista, kuidas meie saiti kasutate, et paremat kogemust pakkuda."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:700
+#: lib/phoenix_kit_legal/web/settings.html.heex:717
 #, elixir-autogen, elixir-format
 msgid "Hide for authenticated users"
 msgstr "Peida sisselogitud kasutajate eest"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:672
+#: lib/phoenix_kit_legal/web/settings.html.heex:689
 #, elixir-autogen, elixir-format
 msgid "Icon Position"
 msgstr "Ikooni asukoht"
@@ -368,7 +358,7 @@ msgstr "Impordi ettevõtte aadressist"
 msgid "Import from General Settings"
 msgstr "Impordi üldsätetest"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:735
+#: lib/phoenix_kit_legal/web/settings.html.heex:752
 #, elixir-autogen, elixir-format
 msgid "Integrate with Google Analytics/Ads consent signals"
 msgstr "Integreeri Google Analytics/Ads nõusolekusignaalidega"
@@ -383,7 +373,7 @@ msgstr "Õigusdokumentide lehtedega tuvastati probleeme"
 msgid "Legal Pages"
 msgstr "Õigusdokumentide lehed"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:516
+#: lib/phoenix_kit_legal/web/settings.html.heex:533
 #, elixir-autogen, elixir-format
 msgid "Legal Review Required"
 msgstr "Vajalik on juriidiline ülevaatus"
@@ -393,94 +383,94 @@ msgstr "Vajalik on juriidiline ülevaatus"
 msgid "Legal Settings"
 msgstr "Õigusdokumentide seaded"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:574
+#: lib/phoenix_kit_legal/web/settings.html.heex:591
 #, elixir-autogen, elixir-format
 msgid "Legal pages not published"
 msgstr "Õigusdokumentide lehed ei ole avaldatud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:252
+#: lib/phoenix_kit_legal/web/settings.ex:262
 #, elixir-autogen, elixir-format
 msgid "Legal pages reset successfully. You can now regenerate them."
 msgstr "Õigusdokumentide lehed lähtestati. Nüüd saad need uuesti genereerida."
 
-#: lib/phoenix_kit_legal/legal.ex:684
+#: lib/phoenix_kit_legal/legal.ex:700
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:361
 #, elixir-autogen, elixir-format
 msgid "Manage your cookie settings"
 msgstr "Halda oma küpsiste seadeid"
 
-#: lib/phoenix_kit_legal/legal.ex:703
+#: lib/phoenix_kit_legal/legal.ex:719
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:58
-#: lib/phoenix_kit_legal/web/settings.ex:427
+#: lib/phoenix_kit_legal/web/settings.ex:468
 #, elixir-autogen, elixir-format
 msgid "Marketing"
 msgstr "Turundus"
 
-#: lib/phoenix_kit_legal/web/settings.ex:256
+#: lib/phoenix_kit_legal/web/settings.ex:266
 #, elixir-autogen, elixir-format
 msgid "No issues detected — reset not needed"
 msgstr "Probleeme ei tuvastatud — lähtestamine pole vajalik"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:457
+#: lib/phoenix_kit_legal/web/settings.html.heex:467
 #, elixir-autogen, elixir-format
 msgid "Not generated"
 msgstr "Pole genereeritud"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:624
+#: lib/phoenix_kit_legal/web/settings.html.heex:641
 #, elixir-autogen, elixir-format
 msgid "Notice"
 msgstr "Teade"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:656
+#: lib/phoenix_kit_legal/web/settings.html.heex:673
 #, elixir-autogen, elixir-format
 msgid "Opt-in framework selected (GDPR, UK GDPR, LGPD, or PIPEDA)"
 msgstr "Valitud on opt-in raamistik (GDPR, UK GDPR, LGPD või PIPEDA)"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:409
+#: lib/phoenix_kit_legal/web/settings.html.heex:419
 #, elixir-autogen, elixir-format
 msgid "Page"
 msgstr "Leht"
 
-#: lib/phoenix_kit_legal/web/settings.ex:178
+#: lib/phoenix_kit_legal/web/settings.ex:188
 #, elixir-autogen, elixir-format
 msgid "Page generated successfully"
 msgstr "Leht edukalt genereeritud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:199
+#: lib/phoenix_kit_legal/web/settings.ex:209
 #, elixir-autogen, elixir-format
 msgid "Page published successfully"
 msgstr "Leht edukalt avaldatud"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:717
+#: lib/phoenix_kit_legal/web/settings.html.heex:734
 #, elixir-autogen, elixir-format
 msgid "Policy Version"
 msgstr "Poliitika versioon"
 
-#: lib/phoenix_kit_legal/legal.ex:708
+#: lib/phoenix_kit_legal/legal.ex:724
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:64
-#: lib/phoenix_kit_legal/web/settings.ex:428
+#: lib/phoenix_kit_legal/web/settings.ex:469
 #, elixir-autogen, elixir-format
 msgid "Preferences"
 msgstr "Eelistused"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:817
+#: lib/phoenix_kit_legal/web/settings.html.heex:834
 #, elixir-autogen, elixir-format
 msgid "Preview"
 msgstr "Eelvaade"
 
-#: lib/phoenix_kit_legal/legal.ex:689
-#: lib/phoenix_kit_legal/legal.ex:1610
+#: lib/phoenix_kit_legal/legal.ex:705
+#: lib/phoenix_kit_legal/legal.ex:1634
 #, elixir-autogen, elixir-format
 msgid "Privacy Policy"
 msgstr "Privaatsuspoliitika"
 
-#: lib/phoenix_kit_legal/legal.ex:683
+#: lib/phoenix_kit_legal/legal.ex:699
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:358
 #, elixir-autogen, elixir-format
 msgid "Privacy Preferences"
 msgstr "Privaatsuseelistused"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:476
+#: lib/phoenix_kit_legal/web/settings.html.heex:486
 #, elixir-autogen, elixir-format
 msgid "Publish"
 msgstr "Avalda"
@@ -495,37 +485,37 @@ msgstr "Õigusdokumentide lehtede jaoks on vaja avaldamise moodulit. Palun luba 
 msgid "Reg. No:"
 msgstr "Reg. nr:"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:489
+#: lib/phoenix_kit_legal/web/settings.html.heex:506
 #, elixir-autogen, elixir-format
 msgid "Regenerate"
 msgstr "Genereeri uuesti"
 
-#: lib/phoenix_kit_legal/legal.ex:681
+#: lib/phoenix_kit_legal/legal.ex:697
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:316
-#: lib/phoenix_kit_legal/web/settings.html.heex:899
+#: lib/phoenix_kit_legal/web/settings.html.heex:916
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr "Keeldu"
 
-#: lib/phoenix_kit_legal/legal.ex:686
+#: lib/phoenix_kit_legal/legal.ex:702
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:454
 #, elixir-autogen, elixir-format
 msgid "Reject All"
 msgstr "Keeldu kõigest"
 
-#: lib/phoenix_kit_legal/legal.ex:709
+#: lib/phoenix_kit_legal/legal.ex:725
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:66
 #, elixir-autogen, elixir-format
 msgid "Remember your settings like language and region preferences."
 msgstr "Jätavad meelde sinu eelistused, näiteks keele ja piirkonna."
 
-#: lib/phoenix_kit_legal/legal.ex:688
+#: lib/phoenix_kit_legal/legal.ex:704
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:402
 #, elixir-autogen, elixir-format
 msgid "Required"
 msgstr "Kohustuslik"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:410
+#: lib/phoenix_kit_legal/web/settings.html.heex:420
 #, elixir-autogen, elixir-format
 msgid "Required By"
 msgstr "Nõutud raamistike poolt"
@@ -535,7 +525,7 @@ msgstr "Nõutud raamistike poolt"
 msgid "Required for GDPR compliance. Leave empty if not applicable."
 msgstr "Nõutav GDPR-vastavuseks. Jäta tühjaks, kui see ei ole asjakohane."
 
-#: lib/phoenix_kit_legal/legal.ex:695
+#: lib/phoenix_kit_legal/legal.ex:711
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:46
 #, elixir-autogen, elixir-format
 msgid "Required for core functionality. These cannot be disabled."
@@ -546,7 +536,7 @@ msgstr "Saidi toimimiseks hädavajalikud. Neid ei saa välja lülitada."
 msgid "Reset Legal Pages"
 msgstr "Lähtesta õigusdokumentide lehed"
 
-#: lib/phoenix_kit_legal/web/settings.ex:260
+#: lib/phoenix_kit_legal/web/settings.ex:270
 #, elixir-autogen, elixir-format
 msgid "Reset failed: %{reason}"
 msgstr "Lähtestamine ebaõnnestus: %{reason}"
@@ -556,23 +546,23 @@ msgstr "Lähtestamine ebaõnnestus: %{reason}"
 msgid "Save DPO Contact"
 msgstr "Salvesta DPO kontakt"
 
-#: lib/phoenix_kit_legal/legal.ex:687
+#: lib/phoenix_kit_legal/legal.ex:703
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:461
 #, elixir-autogen, elixir-format
 msgid "Save Preferences"
 msgstr "Salvesta eelistused"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:811
+#: lib/phoenix_kit_legal/web/settings.html.heex:828
 #, elixir-autogen, elixir-format
 msgid "Save Settings"
 msgstr "Salvesta seaded"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:663
+#: lib/phoenix_kit_legal/web/settings.html.heex:680
 #, elixir-autogen, elixir-format
 msgid "Select an opt-in framework to enable the floating icon"
 msgstr "Vali opt-in raamistik, et hõljuv ikoon lubada"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:401
+#: lib/phoenix_kit_legal/web/settings.html.heex:411
 #, elixir-autogen, elixir-format
 msgid "Select compliance frameworks above to see required pages."
 msgstr "Vali ülal vastavusraamistikud, et näha nõutud lehti."
@@ -582,12 +572,12 @@ msgstr "Vali ülal vastavusraamistikud, et näha nõutud lehti."
 msgid "Select the privacy regulations your application must comply with."
 msgstr "Vali privaatsusregulatsioonid, millele sinu rakendus peab vastama."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:546
+#: lib/phoenix_kit_legal/web/settings.html.heex:563
 #, elixir-autogen, elixir-format
 msgid "Show cookie consent banner to visitors"
 msgstr "Näita külastajatele küpsiste nõusolekuriba"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:626
+#: lib/phoenix_kit_legal/web/settings.html.heex:643
 #, elixir-autogen, elixir-format
 msgid "Simple notice: banner shown once, no blocking, no floating icon"
 msgstr "Lihtne teade: riba kuvatakse korra, ilma blokeerimise ja hõljuva ikoonita"
@@ -597,22 +587,22 @@ msgstr "Lihtne teade: riba kuvatakse korra, ilma blokeerimise ja hõljuva ikooni
 msgid "Site URL not configured"
 msgstr "Saidi URL ei ole seadistatud"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:411
+#: lib/phoenix_kit_legal/web/settings.html.heex:421
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Olek"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:606
+#: lib/phoenix_kit_legal/web/settings.html.heex:623
 #, elixir-autogen, elixir-format
 msgid "Strict"
 msgstr "Range"
 
-#: lib/phoenix_kit_legal/legal.ex:1612
+#: lib/phoenix_kit_legal/legal.ex:1636
 #, elixir-autogen, elixir-format
 msgid "Terms of Service"
 msgstr "Kasutustingimused"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:576
+#: lib/phoenix_kit_legal/web/settings.html.heex:593
 #, elixir-autogen, elixir-format
 msgid "The following pages need to be published for the consent widget to work properly:"
 msgstr "Nõusolekuvidina korralikuks toimimiseks peavad järgmised lehed olema avaldatud:"
@@ -627,17 +617,17 @@ msgstr "See teave kuvatakse sinu õigusdokumentides."
 msgid "This will delete all legal pages and their group. You will need to regenerate them. Continue?"
 msgstr "See kustutab kõik õigusdokumentide lehed ja nende grupi. Need tuleb uuesti genereerida. Kas jätkata?"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:676
+#: lib/phoenix_kit_legal/web/settings.html.heex:693
 #, elixir-autogen, elixir-format
 msgid "Top Left"
 msgstr "Üleval vasakul"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:677
+#: lib/phoenix_kit_legal/web/settings.html.heex:694
 #, elixir-autogen, elixir-format
 msgid "Top Right"
 msgstr "Üleval paremal"
 
-#: lib/phoenix_kit_legal/legal.ex:705
+#: lib/phoenix_kit_legal/legal.ex:721
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:60
 #, elixir-autogen, elixir-format
 msgid "Used for personalized advertising and measuring ad effectiveness."
@@ -648,30 +638,30 @@ msgstr "Kasutatakse personaliseeritud reklaamide ja nende tõhususe mõõtmiseks
 msgid "VAT:"
 msgstr "KMKR:"
 
-#: lib/phoenix_kit_legal/legal.ex:678
+#: lib/phoenix_kit_legal/legal.ex:694
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:288
 #, elixir-autogen, elixir-format
 msgid "We use cookies to enhance your browsing experience and analyze our traffic."
 msgstr "Kasutame küpsiseid, et parandada sinu sirvimiskogemust ja analüüsida liiklust."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:887
+#: lib/phoenix_kit_legal/web/settings.html.heex:904
 #, elixir-autogen, elixir-format
 msgid "We use cookies to enhance your experience."
 msgstr "Kasutame küpsiseid, et parandada sinu kogemust."
 
-#: lib/phoenix_kit_legal/legal.ex:676
+#: lib/phoenix_kit_legal/legal.ex:692
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:285
-#: lib/phoenix_kit_legal/web/settings.html.heex:884
+#: lib/phoenix_kit_legal/web/settings.html.heex:901
 #, elixir-autogen, elixir-format
 msgid "We value your privacy"
 msgstr "Hindame sinu privaatsust"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:840
+#: lib/phoenix_kit_legal/web/settings.html.heex:857
 #, elixir-autogen, elixir-format
 msgid "Your website content"
 msgstr "Sinu veebisaidi sisu"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:821
+#: lib/phoenix_kit_legal/web/settings.html.heex:838
 #, elixir-autogen, elixir-format
 msgid "your-website.com"
 msgstr "your-website.com"
@@ -681,19 +671,19 @@ msgstr "your-website.com"
 msgid "Settings"
 msgstr "Seaded"
 
-#: lib/phoenix_kit_legal/legal.ex:1011
+#: lib/phoenix_kit_legal/legal.ex:1032
 #, elixir-autogen, elixir-format
 msgid "%{count} day"
 msgid_plural "%{count} days"
 msgstr[0] "%{count} päev"
 msgstr[1] "%{count} päeva"
 
-#: lib/phoenix_kit_legal/legal.ex:1060
+#: lib/phoenix_kit_legal/legal.ex:1081
 #, elixir-autogen, elixir-format
 msgid "A hash of your browser's User-Agent"
 msgstr "Teie brauseri User-Agenti räsi"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:785
+#: lib/phoenix_kit_legal/web/settings.html.heex:802
 #, elixir-autogen, elixir-format
 msgid "A script that already ran cannot be stopped; a reload serves the page under the new choice."
 msgstr "Juba käivitunud skripti ei saa peatada; lehe uuesti laadimine esitab lehe uue valiku järgi."
@@ -703,43 +693,43 @@ msgstr "Juba käivitunud skripti ei saa peatada; lehe uuesti laadimine esitab le
 msgid "Collected without asking"
 msgstr "Kogutakse luba küsimata"
 
-#: lib/phoenix_kit_legal/legal.ex:675
+#: lib/phoenix_kit_legal/legal.ex:691
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:414
 #, elixir-autogen, elixir-format
 msgid "Covers:"
 msgstr "Hõlmab:"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:919
+#: lib/phoenix_kit_legal/web/settings.html.heex:936
 #, elixir-autogen, elixir-format
 msgid "Declared by the modules that collect it. Ticked entries are named in the cookie banner and in the generated Cookie Policy. How each one is collected is set in its own module."
 msgstr "Deklareerivad moodulid, mis andmeid koguvad. Märgitud kirjed nimetatakse küpsiseribal ja genereeritud küpsiste poliitikas. Kuidas iga kirjet kogutakse, määratakse vastavas moodulis."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:744
+#: lib/phoenix_kit_legal/web/settings.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "Each decision is reported to the server, which sets a signed cookie that server-side collection obeys."
 msgstr "Iga otsus edastatakse serverile, mis seab allkirjastatud küpsise, mida serveripoolne andmekogumine järgib."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:776
+#: lib/phoenix_kit_legal/web/settings.html.heex:793
 #, elixir-autogen, elixir-format
 msgid "Keep a hash of the browser's User-Agent with it"
 msgstr "Säilita koos sellega brauseri User-Agenti räsi"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:752
+#: lib/phoenix_kit_legal/web/settings.html.heex:769
 #, elixir-autogen, elixir-format
 msgid "Keep a log of each decision"
 msgstr "Pea iga otsuse kohta logi"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:764
+#: lib/phoenix_kit_legal/web/settings.html.heex:781
 #, elixir-autogen, elixir-format
 msgid "Keep the visitor's IP address with it"
 msgstr "Säilita koos sellega külastaja IP-aadress"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:973
+#: lib/phoenix_kit_legal/web/settings.html.heex:990
 #, elixir-autogen, elixir-format
 msgid "Kept for %{period}"
 msgstr "Säilitatakse %{period}"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:933
+#: lib/phoenix_kit_legal/web/settings.html.heex:950
 #, elixir-autogen, elixir-format
 msgid "No enabled module declares that it collects anything."
 msgstr "Ükski lubatud moodul ei deklareeri, et kogub midagi."
@@ -749,7 +739,7 @@ msgstr "Ükski lubatud moodul ei deklareeri, et kogub midagi."
 msgid "Not collected"
 msgstr "Ei koguta"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:767
+#: lib/phoenix_kit_legal/web/settings.html.heex:784
 #, elixir-autogen, elixir-format
 msgid "Off by default: the log shows a decision was made without saying who made it."
 msgstr "Vaikimisi väljas: logi näitab, et otsus tehti, ütlemata, kes selle tegi."
@@ -769,37 +759,37 @@ msgstr "Meie õigustatud huvi"
 msgid "Our legitimate interest; you may object"
 msgstr "Meie õigustatud huvi; teil on õigus esitada vastuväide"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:742
+#: lib/phoenix_kit_legal/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Record of decisions"
 msgstr "Otsuste register"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:782
+#: lib/phoenix_kit_legal/web/settings.html.heex:799
 #, elixir-autogen, elixir-format
 msgid "Reload the page when a visitor takes a consent back"
 msgstr "Laadi leht uuesti, kui külastaja võtab nõusoleku tagasi"
 
-#: lib/phoenix_kit_legal/legal.ex:999
+#: lib/phoenix_kit_legal/legal.ex:1020
 #, elixir-autogen, elixir-format
 msgid "Remembers what you agreed to and what you refused, so we do not ask on every page and can show that we asked."
 msgstr "Jätab meelde, millega nõustusite ja millest keeldusite, et me ei küsiks igal lehel ja saaksime näidata, et küsisime."
 
-#: lib/phoenix_kit_legal/legal.ex:1012
+#: lib/phoenix_kit_legal/legal.ex:1033
 #, elixir-autogen, elixir-format
 msgid "Stores your privacy choices"
 msgstr "Salvestab teie privaatsusvalikud"
 
-#: lib/phoenix_kit_legal/legal.ex:1018
+#: lib/phoenix_kit_legal/legal.ex:1039
 #, elixir-autogen, elixir-format
 msgid "Stores your privacy choices for this browser"
 msgstr "Salvestab teie privaatsusvalikud selle brauseri jaoks"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:949
+#: lib/phoenix_kit_legal/web/settings.html.heex:966
 #, elixir-autogen, elixir-format
 msgid "Tell visitors about %{title}"
 msgstr "Teavita külastajaid: %{title}"
 
-#: lib/phoenix_kit_legal/legal.ex:1054
+#: lib/phoenix_kit_legal/legal.ex:1075
 #, elixir-autogen, elixir-format
 msgid "The choices you made, when, and under which policy version"
 msgstr "Teie tehtud valikud, nende aeg ja kehtinud poliitika versioon"
@@ -809,7 +799,7 @@ msgstr "Teie tehtud valikud, nende aeg ja kehtinud poliitika versioon"
 msgid "This is being collected, but visitors are not told about it."
 msgstr "Seda kogutakse, kuid külastajaid sellest ei teavitata."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:926
+#: lib/phoenix_kit_legal/web/settings.html.heex:943
 #, elixir-autogen, elixir-format
 msgid "This list has changed since the Cookie Policy was generated. Generate it again so it says what the site does now."
 msgstr "See loend on muutunud pärast küpsiste poliitika genereerimist. Genereerige see uuesti, et see kirjeldaks, mida sait praegu teeb."
@@ -819,9 +809,9 @@ msgstr "See loend on muutunud pärast küpsiste poliitika genereerimist. Generee
 msgid "This waits for consent, but the banner is off, so nothing is collected."
 msgstr "See ootab nõusolekut, kuid riba on välja lülitatud, seega ei koguta midagi."
 
-#: lib/phoenix_kit_legal/legal.ex:1017
-#: lib/phoenix_kit_legal/legal.ex:1023
-#: lib/phoenix_kit_legal/legal.ex:1043
+#: lib/phoenix_kit_legal/legal.ex:1038
+#: lib/phoenix_kit_legal/legal.ex:1044
+#: lib/phoenix_kit_legal/legal.ex:1064
 #, elixir-autogen, elixir-format
 msgid "Until cleared"
 msgstr "Kuni kustutamiseni"
@@ -831,22 +821,22 @@ msgstr "Kuni kustutamiseni"
 msgid "Until the visitor objects"
 msgstr "Kuni külastaja esitab vastuväite"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:917
+#: lib/phoenix_kit_legal/web/settings.html.heex:934
 #, elixir-autogen, elixir-format
 msgid "What this site collects"
 msgstr "Mida see sait kogub"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:755
+#: lib/phoenix_kit_legal/web/settings.html.heex:772
 #, elixir-autogen, elixir-format
 msgid "What was agreed to and refused, when, and under which policy version. This is what shows that a visitor was asked."
 msgstr "Millega nõustuti ja millest keelduti, millal ja millise poliitika versiooni alusel. See näitab, et külastajalt küsiti."
 
-#: lib/phoenix_kit_legal/legal.ex:1058
+#: lib/phoenix_kit_legal/legal.ex:1079
 #, elixir-autogen, elixir-format
 msgid "Your IP address"
 msgstr "Teie IP-aadress"
 
-#: lib/phoenix_kit_legal/legal.ex:1057
+#: lib/phoenix_kit_legal/legal.ex:1078
 #, elixir-autogen, elixir-format
 msgid "Your account, when you are signed in"
 msgstr "Teie konto, kui olete sisse logitud"
@@ -856,49 +846,49 @@ msgstr "Teie konto, kui olete sisse logitud"
 msgid "Your consent"
 msgstr "Teie nõusolek"
 
-#: lib/phoenix_kit_legal/legal.ex:997
+#: lib/phoenix_kit_legal/legal.ex:1018
 #, elixir-autogen, elixir-format
 msgid "Your privacy choices"
 msgstr "Teie privaatsusvalikud"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:792
+#: lib/phoenix_kit_legal/web/settings.html.heex:809
 #, elixir-autogen, elixir-format
 msgid "Ask again after (days)"
 msgstr "Küsi uuesti (päevade pärast)"
 
-#: lib/phoenix_kit_legal/web/settings.ex:335
+#: lib/phoenix_kit_legal/web/settings.ex:376
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number of days from 1 to %{max}. Nothing was saved."
 msgstr "Sisestage päevade arv täisarvuna vahemikus 1 kuni %{max}. Midagi ei salvestatud."
 
-#: lib/phoenix_kit_legal/legal.ex:1031
+#: lib/phoenix_kit_legal/legal.ex:1052
 #, elixir-autogen, elixir-format
 msgid "Makes sure a withdrawn consent is also withdrawn on our server"
 msgstr "Tagab, et tagasi võetud nõusolek võetakse tagasi ka meie serveris"
 
-#: lib/phoenix_kit_legal/legal.ex:1037
-#: lib/phoenix_kit_legal/legal.ex:1044
+#: lib/phoenix_kit_legal/legal.ex:1058
+#: lib/phoenix_kit_legal/legal.ex:1065
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server"
 msgstr "Jätab meelde, et teie valikuid on meie serveriga juba võrreldud"
 
-#: lib/phoenix_kit_legal/legal.ex:1025
+#: lib/phoenix_kit_legal/legal.ex:1046
 #, elixir-autogen, elixir-format
 msgid "Remembers which version of our policies you made your choices under"
 msgstr "Jätab meelde, millise meie tingimuste versiooni ajal te oma valikud tegite"
 
-#: lib/phoenix_kit_legal/legal.ex:1036
+#: lib/phoenix_kit_legal/legal.ex:1057
 #, elixir-autogen, elixir-format
 msgid "Until you close the browser"
 msgstr "Kuni brauseri sulgemiseni"
 
-#: lib/phoenix_kit_legal/legal.ex:1030
+#: lib/phoenix_kit_legal/legal.ex:1051
 #, elixir-autogen, elixir-format
 msgid "Until your withdrawal reaches our server"
 msgstr "Kuni teie tagasivõtmine jõuab meie serverisse"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:369
-#: lib/phoenix_kit_legal/web/settings.html.heex:482
+#: lib/phoenix_kit_legal/web/settings.html.heex:492
 #, elixir-autogen, elixir-format
 msgid "Generating..."
 msgstr "Koostamine..."
@@ -909,7 +899,7 @@ msgstr "Koostamine..."
 msgid "Importing..."
 msgstr "Importimine..."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:472
+#: lib/phoenix_kit_legal/web/settings.html.heex:482
 #, elixir-autogen, elixir-format
 msgid "Publishing..."
 msgstr "Avaldamine..."
@@ -920,7 +910,7 @@ msgid "Resetting..."
 msgstr "Lähtestamine..."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:310
-#: lib/phoenix_kit_legal/web/settings.html.heex:809
+#: lib/phoenix_kit_legal/web/settings.html.heex:826
 #, elixir-autogen, elixir-format
 msgid "Saving..."
 msgstr "Salvestamine..."
@@ -930,62 +920,92 @@ msgstr "Salvestamine..."
 msgid "The Publishing module is not installed, so legal pages are not stored or served. The cookie consent banner and the consent log work without it."
 msgstr "Publishing moodul ei ole paigaldatud, seega õiguslikke lehti ei salvestata ega näidata. Küpsiste nõusoleku riba ja nõusolekute logi töötavad ka ilma selleta."
 
-#: lib/phoenix_kit_legal/legal.ex:1056
+#: lib/phoenix_kit_legal/legal.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Teie keel, eeskirjade keel ja eeskirjade mallide versioonid"
 
-#: lib/phoenix_kit_legal/web/settings.ex:596
+#: lib/phoenix_kit_legal/web/settings.ex:637
 #, elixir-autogen, elixir-format
 msgid "Something went wrong; the server log has the details."
 msgstr "Midagi läks valesti; üksikasjad on serveri logis."
 
-#: lib/phoenix_kit_legal/web/settings.ex:535
+#: lib/phoenix_kit_legal/web/settings.ex:576
 #, elixir-autogen, elixir-format
 msgid "The Publishing module is not installed, so legal pages cannot be stored."
 msgstr "Publishing-moodul pole paigaldatud, seega ei saa õiguslikke lehti salvestada."
 
-#: lib/phoenix_kit_legal/web/settings.ex:539
+#: lib/phoenix_kit_legal/web/settings.ex:580
 #, elixir-autogen, elixir-format
 msgid "The page could not be stored in that language. Check that the language is enabled in Publishing."
 msgstr "Lehte ei õnnestunud selles keeles salvestada. Kontrollige, et keel oleks Publishingus lubatud."
 
-#: lib/phoenix_kit_legal/web/settings.ex:544
+#: lib/phoenix_kit_legal/web/settings.ex:585
 #, elixir-autogen, elixir-format
 msgid "The page no longer exists. Generate it again."
 msgstr "Lehte enam ei ole. Looge see uuesti."
 
-#: lib/phoenix_kit_legal/web/settings.ex:561
+#: lib/phoenix_kit_legal/web/settings.ex:602
 #, elixir-autogen, elixir-format
 msgid "Unknown page type."
 msgstr "Tundmatu lehe tüüp."
 
-#: lib/phoenix_kit_legal/web/settings.ex:579
+#: lib/phoenix_kit_legal/web/settings.ex:620
 #, elixir-autogen, elixir-format
 msgid "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
 msgstr "Ei õnnestunud koguda, mida saidi moodulid koguvad, seega lehte ei kirjutatud. Proovige uuesti; üksikasjad on serveri logis."
 
-#: lib/phoenix_kit_legal/web/settings.ex:568
+#: lib/phoenix_kit_legal/web/settings.ex:609
 #, elixir-autogen
 msgid "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
 msgstr "Lehe malli ei õnnestunud kuvada. Kui sait selle üle kirjutab, kontrollige seda faili; üksikasjad on serveri logis."
 
-#: lib/phoenix_kit_legal/web/settings.ex:574
+#: lib/phoenix_kit_legal/web/settings.ex:615
 #, elixir-autogen
 msgid "The page template could not be found."
 msgstr "Lehe malli ei leitud."
 
-#: lib/phoenix_kit_legal/web/settings.ex:559
+#: lib/phoenix_kit_legal/web/settings.ex:600
 #, elixir-autogen
 msgid "The page is in the trash. Restore it in Publishing, or generate it again."
 msgstr "Leht on prügikastis. Taasta see Publishingus või genereeri uuesti."
 
-#: lib/phoenix_kit_legal/web/settings.ex:550
+#: lib/phoenix_kit_legal/web/settings.ex:591
 #, elixir-autogen, elixir-format
 msgid "Publishing could not find the page, its language version or its group."
 msgstr "Publishing ei leidnud lehte, selle keeleversiooni ega gruppi."
 
-#: lib/phoenix_kit_legal/web/settings.ex:554
+#: lib/phoenix_kit_legal/web/settings.ex:595
 #, elixir-autogen, elixir-format
 msgid "The page has no title in its primary language. Add one in Publishing, then publish again."
 msgstr "Lehel pole põhikeeles pealkirja. Lisa see Publishingus ja avalda siis uuesti."
+
+#: lib/phoenix_kit_legal/web/settings.ex:279
+#, elixir-autogen, elixir-format
+msgid "Generated %{count} page"
+msgid_plural "Generated %{count} pages"
+msgstr[0] "Genereeriti %{count} leht"
+msgstr[1] "Genereeriti %{count} lehte"
+
+#: lib/phoenix_kit_legal/web/settings.ex:290
+#, elixir-autogen, elixir-format
+msgid "Generated %{count} page; failed: %{failures}"
+msgid_plural "Generated %{count} pages; failed: %{failures}"
+msgstr[0] "Genereeriti %{count} leht; ebaõnnestus: %{failures}"
+msgstr[1] "Genereeriti %{count} lehte; ebaõnnestus: %{failures}"
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:596
+#, elixir-autogen, elixir-format
+msgid "Go to the Legal Pages section above to generate and publish them."
+msgstr "Mine ülalpool olevasse õigusdokumentide sektsiooni, et need genereerida ja avaldada."
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:377
+#, elixir-autogen, elixir-format
+msgid "Pages that already exist will have their current text replaced by the template, even when published. Continue?"
+msgstr "Olemasolevate lehtede praegune tekst asendatakse malliga, ka avaldatud lehtedel. Kas jätkata?"
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:498
+#, elixir-autogen, elixir-format
+msgid "This replaces the page's current text with the template, even when it is published. Continue?"
+
+msgstr "See asendab lehe praeguse teksti malliga, ka siis, kui leht on avaldatud. Kas jätkata?"

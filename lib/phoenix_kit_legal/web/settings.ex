@@ -86,7 +86,9 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
   @impl true
   def handle_event("toggle_framework", %{"id" => framework_id}, socket) do
-    current = socket.assigns.selected_frameworks
+    # From the setting, not the mount-time assign: another admin may have
+    # changed the list since this page opened.
+    current = Legal.get_selected_frameworks()
 
     updated =
       if framework_id in current do
@@ -97,7 +99,15 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
     case Legal.set_frameworks(updated, actor_opts(socket)) do
       {:ok, _} ->
-        {:noreply, assign(socket, :selected_frameworks, updated)}
+        # The consent mode defaults from the frameworks when none is stored,
+        # and the icon and required pages follow them too: read them back, or
+        # the next Save stores the mode the page opened with.
+        {:noreply,
+         socket
+         |> assign(:selected_frameworks, Legal.get_selected_frameworks())
+         |> assign(:consent_mode, Legal.get_consent_mode())
+         |> assign(:show_consent_icon, Legal.should_show_consent_icon?())
+         |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to save frameworks"))}
@@ -219,17 +229,17 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         scope: socket.assigns[:phoenix_kit_current_scope]
       )
 
-    success_count =
-      results
-      |> Enum.count(fn {_, result} -> match?({:ok, _}, result) end)
+    {succeeded, failed} = Enum.split_with(results, fn {_, result} -> match?({:ok, _}, result) end)
+
+    socket =
+      socket
+      |> assign(:generating, false)
+      |> assign(:generated_pages, Legal.list_generated_pages())
+      |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
+      |> assign_collection()
 
     {:noreply,
-     socket
-     |> assign(:generating, false)
-     |> assign(:generated_pages, Legal.list_generated_pages())
-     |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
-     |> assign_collection()
-     |> put_flash(:info, gettext("Generated %{count} pages", count: success_count))}
+     put_flash(socket, generate_all_flash_kind(failed), generate_all_flash(succeeded, failed))}
   end
 
   @impl true
@@ -259,6 +269,31 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         {:noreply,
          put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: error_text(reason)))}
     end
+  end
+
+  defp generate_all_flash_kind([]), do: :info
+  defp generate_all_flash_kind(_failed), do: :error
+
+  defp generate_all_flash(succeeded, []) do
+    count = length(succeeded)
+    ngettext("Generated %{count} page", "Generated %{count} pages", count, count: count)
+  end
+
+  defp generate_all_flash(succeeded, failed) do
+    count = length(succeeded)
+
+    failures =
+      Enum.map_join(failed, "; ", fn {page_slug, {:error, reason}} ->
+        "#{page_slug}: #{error_text(reason)}"
+      end)
+
+    ngettext(
+      "Generated %{count} page; failed: %{failures}",
+      "Generated %{count} pages; failed: %{failures}",
+      count,
+      count: count,
+      failures: failures
+    )
   end
 
   # ===================================
@@ -301,7 +336,13 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   @impl true
   def handle_event("save_consent_settings", params, socket) do
     consent_mode = params["consent_mode"] || "strict"
-    hide_for_auth = params["hide_for_authenticated"] == "true"
+    # The checkbox is rendered in notice mode only; a form without it keeps
+    # the stored value rather than reading the absence as "false".
+    hide_for_auth =
+      case Map.fetch(params, "hide_for_authenticated") do
+        {:ok, value} -> value == "true"
+        :error -> socket.assigns.hide_for_authenticated
+      end
 
     actor = actor_opts(socket)
 

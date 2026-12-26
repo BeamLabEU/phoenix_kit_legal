@@ -368,6 +368,16 @@
                   phx-click="generate_all_pages"
                   phx-disable-with={gettext("Generating...")}
                   phx-value-language={@selected_generation_language}
+                  data-confirm={
+                    if Enum.any?(
+                         Legal.get_required_pages_for_frameworks(@selected_frameworks),
+                         &page_generated?(&1, @generated_pages)
+                       ),
+                       do:
+                         gettext(
+                           "Pages that already exist will have their current text replaced by the template, even when published. Continue?"
+                         )
+                  }
                   class="btn btn-primary"
                   disabled={@generating or Enum.empty?(@selected_frameworks)}
                 >
@@ -482,6 +492,13 @@
                                 phx-disable-with={gettext("Generating...")}
                                 phx-value-page_type={page_type}
                                 phx-value-language={@selected_generation_language}
+                                data-confirm={
+                                  if page_generated?(page_type, @generated_pages),
+                                    do:
+                                      gettext(
+                                        "This replaces the page's current text with the template, even when it is published. Continue?"
+                                      )
+                                }
                                 class="btn btn-sm btn-outline"
                                 disabled={@generating}
                               >
@@ -577,7 +594,7 @@
                       "The following pages need to be published for the consent widget to work properly:"
                     )}
                     <strong>{Enum.join(@unpublished_pages, ", ")}</strong>. {gettext(
-                      "Go to the Legal Pages section below to generate and publish them."
+                      "Go to the Legal Pages section above to generate and publish them."
                     )}
                   </div>
                 </div>
