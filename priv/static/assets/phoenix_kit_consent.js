@@ -791,32 +791,32 @@
     var styles =
         // CSS variables using daisyUI theme colors
         '.pk-consent-widget{' +
-          '--pk-bg:oklch(var(--b1));' +
-          '--pk-bg-alt:oklch(var(--b2));' +
-          '--pk-border:oklch(var(--b3));' +
-          '--pk-text:oklch(var(--bc));' +
-          '--pk-text-muted:oklch(var(--bc)/0.6);' +
-          '--pk-primary:oklch(var(--p));' +
-          '--pk-primary-content:oklch(var(--pc));' +
-          '--pk-primary-soft:oklch(var(--p)/0.1);' +
-          '--pk-primary-glow:oklch(var(--p)/0.4);' +
-          '--pk-shadow:0 8px 32px oklch(var(--bc)/0.12);' +
+          '--pk-bg:var(--color-base-100);' +
+          '--pk-bg-alt:var(--color-base-200);' +
+          '--pk-border:var(--color-base-300);' +
+          '--pk-text:var(--color-base-content);' +
+          '--pk-text-muted:color-mix(in oklab, var(--color-base-content) 60%, transparent);' +
+          '--pk-primary:var(--color-primary);' +
+          '--pk-primary-content:var(--color-primary-content);' +
+          '--pk-primary-soft:color-mix(in oklab, var(--color-primary) 10%, transparent);' +
+          '--pk-primary-glow:color-mix(in oklab, var(--color-primary) 40%, transparent);' +
+          '--pk-shadow:0 8px 32px color-mix(in oklab, var(--color-base-content) 12%, transparent);' +
         '}' +
-        '@keyframes pk-breathe{0%,100%{box-shadow:0 0 0 0 var(--pk-primary-glow),0 4px 12px oklch(var(--bc)/0.15)}50%{box-shadow:0 0 0 8px transparent,0 4px 16px oklch(var(--bc)/0.2)}}' +
+        '@keyframes pk-breathe{0%,100%{box-shadow:0 0 0 0 var(--pk-primary-glow),0 4px 12px color-mix(in oklab, var(--color-base-content) 15%, transparent)}50%{box-shadow:0 0 0 8px transparent,0 4px 16px color-mix(in oklab, var(--color-base-content) 20%, transparent)}}' +
         '@keyframes pk-slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}' +
         '@keyframes pk-fade-in{from{opacity:0}to{opacity:1}}' +
         '.pk-floating-icon{animation:pk-breathe 3s ease-in-out infinite;transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease}' +
-        '.pk-floating-icon:hover{transform:scale(1.1);animation:none;box-shadow:0 0 0 4px var(--pk-primary-glow),0 8px 24px oklch(var(--bc)/0.25)}' +
+        '.pk-floating-icon:hover{transform:scale(1.1);animation:none;box-shadow:0 0 0 4px var(--pk-primary-glow),0 8px 24px color-mix(in oklab, var(--color-base-content) 25%, transparent)}' +
         '.pk-floating-icon:active{transform:scale(0.95)}' +
         '.pk-banner{animation:pk-slide-up 0.4s cubic-bezier(0.16,1,0.3,1) forwards}' +
         '.pk-modal-backdrop{animation:pk-fade-in 0.2s ease forwards}' +
         '.pk-modal-content{animation:pk-slide-up 0.3s cubic-bezier(0.16,1,0.3,1) forwards}' +
-        '.pk-glass{background:oklch(var(--b1)/0.95);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--pk-border);box-shadow:var(--pk-shadow)}' +
+        '.pk-glass{background:color-mix(in oklab, var(--color-base-100) 95%, transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--pk-border);box-shadow:var(--pk-shadow)}' +
         '.pk-category-card{transition:all 0.2s ease;background:var(--pk-bg-alt);border:1px solid var(--pk-border)}' +
-        '.pk-category-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px oklch(var(--bc)/0.1)}' +
+        '.pk-category-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in oklab, var(--color-base-content) 10%, transparent)}' +
         '.pk-toggle-track{background:var(--pk-border);transition:background 0.2s}' +
         '.pk-toggle-track.active{background:var(--pk-primary)}' +
-        '.pk-toggle-thumb{background:var(--pk-bg);box-shadow:0 1px 3px oklch(var(--bc)/0.2)}';
+        '.pk-toggle-thumb{background:var(--pk-bg);box-shadow:0 1px 3px color-mix(in oklab, var(--color-base-content) 20%, transparent)}';
 
     var html = '<div id="pk-consent-root" class="pk-consent-widget">' +
       // Floating Icon - using theme colors
@@ -859,7 +859,7 @@
 
       // Modal - using theme colors
       '<div id="pk-consent-modal" style="position:fixed;inset:0;z-index:100;display:none" role="dialog" aria-modal="true" aria-label="' + escapeAttr(t("icon_aria_label", "Cookie preferences")) + '">' +
-        '<div class="pk-modal-backdrop" data-pkl-consent="closePreferences" style="position:absolute;inset:0;background:oklch(var(--bc)/0.4);backdrop-filter:blur(4px)"></div>' +
+        '<div class="pk-modal-backdrop" data-pkl-consent="closePreferences" style="position:absolute;inset:0;background:color-mix(in oklab, var(--color-base-content) 40%, transparent);backdrop-filter:blur(4px)"></div>' +
         '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;pointer-events:none">' +
           '<div class="pk-modal-content pk-glass" style="width:100%;max-width:28rem;max-height:85vh;overflow:hidden;border-radius:1rem;pointer-events:auto">' +
             // Modal Header
