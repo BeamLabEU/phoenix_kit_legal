@@ -347,13 +347,39 @@ defmodule PhoenixKit.Modules.Legal do
   end
 
   @doc """
-  Update company information.
+  Update the legacy company information (`legal_company_info`).
+
+  **Deprecated:** company details live in core's Organization settings
+  (the `company_info` key), which `get_company_info/0` reads first. Once that
+  key exists, what this writes is never read: the call still answers
+  `{:ok, _}` and logs a warning. Edit the company in Organization settings
+  instead. This function goes in the next major release.
   """
+  @doc deprecated: "Edit the company in core's Organization settings (company_info)"
   @spec update_company_info(map(), keyword()) :: {:ok, term()} | {:error, term()}
   def update_company_info(params, opts \\ []) when is_map(params) do
     current = get_company_info()
     merged = Map.merge(current, stringify_keys(params))
-    put_setting(:json, "legal_company_info", merged, opts)
+
+    with {:ok, _} = ok <- put_setting(:json, "legal_company_info", merged, opts) do
+      warn_if_shadowed()
+      ok
+    end
+  end
+
+  # The company details themselves are never logged, only that the write
+  # will not be read.
+  defp warn_if_shadowed do
+    if is_map(Settings.get_json_setting_cached("company_info", nil)) do
+      require Logger
+
+      Logger.warning(
+        "[Legal] update_company_info/2 wrote legal_company_info, but core's company_info " <>
+          "setting exists and is what Legal reads; edit the company in Organization settings"
+      )
+    end
+
+    :ok
   end
 
   @doc """
