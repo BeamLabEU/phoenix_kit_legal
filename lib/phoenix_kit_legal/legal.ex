@@ -1831,6 +1831,12 @@ defmodule PhoenixKit.Modules.Legal do
 
       {:error, :not_found} ->
         create_or_restore_legal_post(page, scope)
+
+      # Any other read failure (the store is unavailable, the database
+      # refused) is passed on as it came, so the settings page can say what
+      # it was instead of showing an inspected CaseClauseError.
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
     e -> {:error, e}
