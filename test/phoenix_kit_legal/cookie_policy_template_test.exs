@@ -49,6 +49,29 @@ defmodule PhoenixKit.Modules.Legal.CookiePolicyTemplateTest do
     content
   end
 
+  # Nothing in the package reads Do Not Track, so no framework may make the
+  # policy claim that it is honoured.
+  test "never claims Do Not Track is honoured, in any language or framework" do
+    for language <- ~w(en et ru), frameworks <- [["gdpr"], ["ccpa"], ["ccpa", "gdpr"]] do
+      context =
+        @context
+        |> Map.put(:frameworks, frameworks)
+        |> Map.put(:data_collection, DataCollection.by_category([]))
+
+      assert {:ok, content} = TemplateGenerator.render("cookie_policy.eex", context, language)
+
+      expected =
+        %{
+          "en" => "Our website currently does not respond to Do Not Track signals.",
+          "et" => "Meie veebisait praegu ei arvesta jälgimiskeelu (Do Not Track) signaalidega.",
+          "ru" => "Наш веб-сайт в настоящее время не реагирует на сигналы Do Not Track."
+        }[language]
+
+      assert content =~ expected, "#{language} #{inspect(frameworks)}"
+      refute content =~ "honors Do Not Track"
+    end
+  end
+
   test "names no third-party cookie nobody declared" do
     content = render([])
 
