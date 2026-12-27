@@ -125,7 +125,7 @@ You have the following rights regarding your personal data:
 - **Right to Object:** Object to processing based on legitimate interests
 - **Rights Related to Automated Decision-Making:** Not be subject to decisions based solely on automated processing
 
-To exercise these rights, contact our Data Protection Officer at <%= @dpo_email %>.
+<%= if @dpo_email != "" do %>To exercise these rights, contact our Data Protection Officer at <%= @dpo_email %>.<% else %>To exercise these rights, contact us using the details in the "Contact Us" section below.<% end %>
 <% end %>
 <% end %>
 
