@@ -43,14 +43,28 @@ defmodule PhoenixKit.Modules.Legal.Web.ConsentController do
   plug :require_same_site when action in [:record, :forget]
   plug :rate_limit when action in [:record, :forget]
 
-  @doc "The decision the server holds for this browser."
+  @doc """
+  The decision the server holds for this browser.
+
+  For a signed-in visitor the answer also says whether the consent log names
+  them for it (`attributed`); the banner script hands the decision over when
+  it does not — a shared browser where another account decided.
+  """
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, _params) do
     case Consent.read(conn) do
-      {:ok, consent} -> json(conn, body(conn, consent))
+      {:ok, consent} -> json(conn, show_body(conn, consent, current_user_uuid(conn)))
       :none -> json(conn, %{decided: false, gpc: Consent.objected?(conn)})
     end
   end
+
+  # The GET answer for a decision, with `attributed` for a signed-in user.
+  @doc false
+  @spec show_body(Plug.Conn.t(), Consent.t(), String.t() | nil) :: map()
+  def show_body(conn, consent, user_uuid) when is_binary(user_uuid),
+    do: Map.put(body(conn, consent), :attributed, Consent.attributed?(consent, user_uuid))
+
+  def show_body(conn, consent, _user_uuid), do: body(conn, consent)
 
   @doc "Records a decision and sets the consent cookie."
   @spec record(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -105,7 +119,10 @@ defmodule PhoenixKit.Modules.Legal.Web.ConsentController do
       version: consent.version,
       consent: Map.put(consent.categories, "necessary", true),
       decided_at: consent.decided_at,
-      gpc: Consent.objected?(conn)
+      gpc: Consent.objected?(conn),
+      # Marketing was granted with Global Privacy Control on, so it stands
+      # against the signal.
+      gpc_grant: consent.gpc
     }
   end
 

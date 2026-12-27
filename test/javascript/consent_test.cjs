@@ -12,7 +12,7 @@ const decision = analytics => ({
 });
 const response = body => ({ok: true, status: 200, json: async () => body});
 
-function fixture(stored = null, pending = false) {
+function fixture(stored = null, pending = false, {gpc = false, account} = {}) {
   const data = new Map(stored ? [
     ['pk_consent', JSON.stringify(stored)], ['pk_consent_version', '1.0']
   ] : []);
@@ -23,13 +23,13 @@ function fixture(stored = null, pending = false) {
     removeItem: key => values.delete(key)
   });
   const elements = new Map();
-  for (const id of ['root', 'banner', 'icon', 'modal']) {
+  for (const id of ['root', 'banner', 'icon', 'modal', 'gpc-banner', 'gpc-modal']) {
     elements.set('pk-consent-' + id, {
-      style: {}, classList: { remove() {} }, setAttribute() {},
+      style: {}, classList: { remove() {} }, setAttribute() {}, hidden: true,
       dataset: {
         frameworks: '["gdpr"]', consentMode: 'strict', policyVersion: '1.0',
         consentEndpoint: '/consent', googleConsentMode: 'true',
-        reloadOnWithdrawal: 'false'
+        reloadOnWithdrawal: 'false', ...(account === undefined ? {} : {account})
       }
     });
   }
@@ -43,6 +43,7 @@ function fixture(stored = null, pending = false) {
   };
   const context = {
     console: { debug() {} }, Date, Promise, setTimeout,
+    navigator: { globalPrivacyControl: gpc },
     localStorage: storage(data), sessionStorage: storage(new Map()),
     document: {
       readyState: 'complete', getElementById: id => elements.get(id),
@@ -326,4 +327,149 @@ test("without core's bundle the <style> takes the nonce of a style already on th
   f.context.document.getElementsByTagName = () => [{ nonce: '' }, { nonce: 'from-page' }];
   const { styles } = await injected(f);
   assert.equal(styles[0].nonce, 'from-page');
+});
+
+// ---------------------------------------------------------------------------
+// Global Privacy Control: an opt-out of sale/sharing (marketing)
+// ---------------------------------------------------------------------------
+
+const grant = (extra = {}) => ({
+  necessary: true, analytics: true, marketing: true, preferences: true,
+  timestamp: new Date().toISOString(), ...extra
+});
+const lastUpdate = f => f.context.dataLayer.filter(args => args[1] === 'update').at(-1);
+
+test('with GPC and no decision, advertising is denied and the banner says why', () => {
+  const f = fixture(null, false, {gpc: true});
+  assert.equal(lastUpdate(f)[2].ad_storage, 'denied');
+  assert.equal(lastUpdate(f)[2].ad_user_data, 'denied');
+  assert.equal(f.elements.get('pk-consent-gpc-banner').hidden, false);
+  assert.equal(f.elements.get('pk-consent-gpc-modal').style.display, 'block');
+});
+
+test('without GPC the line stays hidden', () => {
+  const f = fixture();
+  assert.equal(f.elements.get('pk-consent-gpc-banner').hidden, true);
+});
+
+test('GPC overrides a stored grant made without it, before the server answers', () => {
+  const f = fixture(grant(), false, {gpc: true});
+  // Applied on load, with the GET still pending: marketing is already refused.
+  assert.equal(f.requests.length, 1);
+  assert.equal(f.consent.getConsent().marketing, false);
+  assert.equal(f.consent.hasConsent('marketing'), false);
+  assert.equal(f.consent.getConsent().analytics, true);
+  assert.equal(lastUpdate(f)[2].ad_storage, 'denied');
+  assert.equal(lastUpdate(f)[2].analytics_storage, 'granted');
+  assert.equal(f.elements.get('pk-consent-gpc-banner').hidden, false);
+  // The stored copy is left as the visitor made it.
+  assert.equal(JSON.parse(f.data.get('pk_consent')).marketing, true);
+});
+
+test('a held-back marketing script is not released under GPC', () => {
+  const f = fixture(null, false, {gpc: true});
+  const asked = [];
+  f.context.document.querySelectorAll = selector => { asked.push(selector); return []; };
+  f.consent.config.googleConsentMode = true;
+  f.emit('storage', {key: 'pk_consent', newValue: JSON.stringify(grant())});
+  assert.ok(asked.some(sel => sel.includes('"analytics"')));
+  assert.ok(!asked.some(sel => sel.includes('"marketing"')));
+});
+
+test('a grant made while GPC is on is marked and stands', async () => {
+  const f = fixture(null, false, {gpc: true});
+  f.consent.acceptAll();
+  await settle();
+  assert.equal(JSON.parse(f.data.get('pk_consent')).gpc, true);
+  assert.equal(f.consent.getConsent().marketing, true);
+  assert.equal(lastUpdate(f)[2].ad_storage, 'granted');
+  assert.equal(f.elements.get('pk-consent-gpc-banner').hidden, true);
+
+  const again = fixture(grant({gpc: true}), false, {gpc: true});
+  assert.equal(again.consent.getConsent().marketing, true);
+});
+
+test('a refusal or a grant without GPC carries no mark', async () => {
+  const f = fixture(null, false, {gpc: true});
+  f.consent.rejectAll();
+  assert.equal(JSON.parse(f.data.get('pk_consent')).gpc, undefined);
+  const g = fixture();
+  g.consent.acceptAll();
+  assert.equal(JSON.parse(g.data.get('pk_consent')).gpc, undefined);
+  assert.equal(g.consent.getConsent().marketing, true);
+});
+
+test('the preferences show marketing off when GPC overrides the grant', () => {
+  const f = fixture(grant(), false, {gpc: true});
+  const box = {checked: true, disabled: false};
+  f.elements.set('pk-consent-marketing', box);
+  f.elements.get('pk-consent-modal').querySelector = () => null;
+  f.consent.openPreferences();
+  assert.equal(box.checked, false);
+});
+
+test('GPC the server saw counts too', async () => {
+  const f = fixture(grant());
+  assert.equal(f.consent.getConsent().marketing, true);
+  f.requests[0].resolve(response({decided: true, version: '1.0', gpc: true,
+    decided_at: Math.floor(Date.now() / 1000),
+    consent: {analytics: true, marketing: true, preferences: true}}));
+  await settle();
+  assert.equal(f.consent.getConsent().marketing, false);
+  assert.equal(lastUpdate(f)[2].ad_storage, 'denied');
+});
+
+// ---------------------------------------------------------------------------
+// Shared browser: the signed-in account's record
+// ---------------------------------------------------------------------------
+
+const held = (extra = {}) => response({decided: true, version: '1.0',
+  decided_at: Math.floor(Date.now() / 1000), consent: {analytics: true}, ...extra});
+
+test('a decision the log does not name the account for is handed over as a sync', async () => {
+  const f = fixture(decision(true));
+  f.requests[0].resolve(held({attributed: false}));
+  await settle();
+  const post = f.requests.find(r => r.method === 'POST');
+  assert.ok(post);
+  assert.equal(JSON.parse(post.body).source, 'sync');
+  assert.equal(JSON.parse(post.body).consent.analytics, true);
+});
+
+test('an attributed decision, or one for nobody signed in, is not posted again', async () => {
+  for (const extra of [{attributed: true}, {}]) {
+    const f = fixture(decision(true));
+    f.requests[0].resolve(held(extra));
+    await settle();
+    assert.equal(f.requests.filter(r => r.method === 'POST').length, 0);
+  }
+});
+
+test('another account on the same tab compares again; the same one does not', async () => {
+  const f = fixture(decision(true), false, {account: 'aaaa'});
+  f.requests[0].resolve(held({attributed: true}));
+  await settle();
+  const hook = f.context.PhoenixKitHooks.CookieConsent;
+  const root = f.elements.get('pk-consent-root');
+
+  hook.destroyed();
+  hook.mounted.call({el: root});
+  await settle();
+  assert.equal(f.requests.length, 1);
+
+  root.dataset.account = 'bbbb';
+  hook.destroyed();
+  hook.mounted.call({el: root});
+  assert.equal(f.requests.length, 2);
+  assert.equal(f.requests[1].method, 'GET');
+});
+
+test('a page that does not say which account leaves the comparison alone', async () => {
+  const f = fixture(decision(true));
+  f.requests[0].resolve(held({attributed: true}));
+  await settle();
+  const hook = f.context.PhoenixKitHooks.CookieConsent;
+  hook.destroyed();
+  hook.mounted.call({el: f.elements.get('pk-consent-root')});
+  assert.equal(f.requests.length, 1);
 });
