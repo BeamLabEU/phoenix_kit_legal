@@ -53,6 +53,14 @@ Requires `phoenix_kit >= 3.5.0 and < 4.0.0` (was `>= 2.65.0`): hosts on core
 - A host page that calls the widget from its own markup keeps working through
   `window.PhoenixKitConsent.openPreferences()` and friends; markup under a
   strict policy can use `data-pkl-consent="openPreferences"` instead.
+- **Generate the Cookie Policy again after upgrading** if the consent banner
+  and the consent log are on (and the banner's entry is not hidden from the
+  list). The module's data-collection declaration now
+  lists the language and
+  template versions the log records, so its fingerprint changes and
+  **Settings → Legal → What this site collects** says the list has changed
+  since the Cookie Policy was generated. The notice is right: the regenerated
+  policy names the new data.
 - Core floor raised to 3.5.0, the ecosystem-wide minimum. The fallbacks for
   cores without `PhoenixKitWeb.Actor` or the 4-arity settings writers are
   gone.

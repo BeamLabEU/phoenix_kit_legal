@@ -239,8 +239,11 @@ breaks consumers, never this repo).
   after a fallback), `"template_versions"` and per-page `"template_sources"` (generated or resolved) to the log entry's `metadata`
   (`Legal.policy_record/1`) — JSONB, no schema change.
 - **Soft delete:** none here. Publishing owns trashing of legal pages;
-  `diagnose_legal_pages/0` and `reset_legal_pages/0` deal with trashed posts
-  whose slugs collide with regeneration.
+  generation restores a trashed post with the page's slug, so
+  `diagnose_legal_pages/0` reports trashed posts as a note only and never
+  answers `:needs_reset` for them; `reset_legal_pages/0` (which deletes the
+  whole group, published pages included) is kept for a collision the store
+  cannot restore, and none is detected today.
 
 ### Landmines
 
@@ -262,10 +265,11 @@ breaks consumers, never this repo).
 - An over-long `legal_policy_version` is accepted at the setting and then
   rejects **every** consent write in `ConsentLog.changeset/2` — an audit-trail
   outage far from the change that caused it. `update_policy_version/1` bounds it
-  by `ConsentLog.column_widths().consent_version`, and `format_version_date/1`
-  falls back to `get_policy_version/0` rather than returning an unparsed
-  timestamp verbatim (an offset-less ISO8601 string with microseconds is 26
-  characters).
+  by `ConsentLog.column_widths().consent_version`, and `get_auto_policy_version/1`
+  drops a timestamp it cannot parse and falls back to `get_policy_version/0`
+  rather than returning it verbatim (an offset-less ISO8601 string with
+  microseconds is 26 characters). It compares the timestamps as `DateTime`s:
+  a bare `Enum.max/1` orders DateTime structs by map key (day first).
 - Returning both `:phoenix_kit_legal` and the absolute source root from
   `css_sources/0` unconditionally writes the same directory twice into the
   host's `assets/css/_phoenix_kit_sources.css`, the second time under a
@@ -383,11 +387,11 @@ the outer transaction and `{:error, errors}` surfaces there instead.
 
 Templates live in `priv/legal_templates/`, resolved in this order:
 
-1. parent app's `priv/legal_templates/{name}.{lang}.eex` (`lang` as given, e.g. `et-EE`)
-2. bundled `{name}.{lang}.eex`
-3. the same two for the base language (`et`)
-4. parent app's `priv/legal_templates/{name}.eex`
-5. bundled base (English) template
+1. parent app's `priv/legal_templates/{name}.{lang}.eex` (`lang` as given, e.g.
+   `et-EE`), then the same for the base language (`et`)
+2. parent app's `priv/legal_templates/{name}.eex` (its English override)
+3. bundled `{name}.{lang}.eex`, then the base language's
+4. bundled base (English) template
 
 Every template receives `@company_name`, `@company_address`, `@company_country`,
 `@company_website`, `@registration_number`, `@vat_number`, `@dpo_name`,
