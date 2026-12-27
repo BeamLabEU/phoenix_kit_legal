@@ -204,6 +204,58 @@ defmodule PhoenixKit.Modules.Legal.SettingsWritersTest do
              ]
     end
 
+    test "a form without the hide-for-authenticated box keeps the stored value" do
+      # The box is rendered in notice mode only: a strict-mode save must not
+      # read its absence as "false".
+      form = Map.delete(consent_form(), "hide_for_authenticated")
+
+      assert {:noreply, _socket} =
+               SettingsLive.handle_event(
+                 "save_consent_settings",
+                 form,
+                 socket(%{hide_for_authenticated: true})
+               )
+
+      assert {"legal_hide_for_authenticated", true} in Enum.map(
+               SettingsRecorder.written(),
+               &{&1.key, &1.value}
+             )
+    end
+
+    test "Generate All says which pages failed, and why" do
+      previous = Application.get_env(:phoenix_kit_legal, :page_store)
+
+      Application.put_env(
+        :phoenix_kit_legal,
+        :page_store,
+        PhoenixKit.Modules.Legal.PageStore.None
+      )
+
+      PhoenixKit.Cache.put(:settings, "legal_frameworks", %{"items" => ["gdpr"]})
+
+      on_exit(fn ->
+        PhoenixKit.Cache.invalidate_now(:settings, ["legal_frameworks"])
+
+        if previous,
+          do: Application.put_env(:phoenix_kit_legal, :page_store, previous),
+          else: Application.delete_env(:phoenix_kit_legal, :page_store)
+      end)
+
+      assert {:noreply, socket} =
+               SettingsLive.handle_event(
+                 "generate_all_pages",
+                 %{"language" => "en"},
+                 socket(%{generated_pages: []})
+               )
+
+      refute socket.assigns.flash["info"]
+      error = socket.assigns.flash["error"]
+      assert error =~ "Generated 0 pages; failed:"
+      assert error =~ "privacy-policy: "
+      assert error =~ "cookie-policy: "
+      assert error =~ SettingsLive.error_text(:publishing_unavailable)
+    end
+
     test "a number of days that cannot be right is said, and nothing is saved" do
       for days <- ["0", "731", "abc", "", "3.5"] do
         form = consent_form(%{"consent_cookie_days" => days})

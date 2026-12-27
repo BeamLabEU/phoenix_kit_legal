@@ -15,6 +15,8 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   use PhoenixKitWeb, :live_view
   use Gettext, backend: PhoenixKit.Modules.Legal.Gettext
 
+  require Logger
+
   alias PhoenixKit.Modules.Legal
   alias PhoenixKit.Modules.Legal.Consent
   alias PhoenixKit.Modules.Legal.DataCollection
@@ -84,7 +86,9 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
   @impl true
   def handle_event("toggle_framework", %{"id" => framework_id}, socket) do
-    current = socket.assigns.selected_frameworks
+    # From the setting, not the mount-time assign: another admin may have
+    # changed the list since this page opened.
+    current = Legal.get_selected_frameworks()
 
     updated =
       if framework_id in current do
@@ -95,7 +99,15 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
     case Legal.set_frameworks(updated, actor_opts(socket)) do
       {:ok, _} ->
-        {:noreply, assign(socket, :selected_frameworks, updated)}
+        # The consent mode defaults from the frameworks when none is stored,
+        # and the icon and required pages follow them too: read them back, or
+        # the next Save stores the mode the page opened with.
+        {:noreply,
+         socket
+         |> assign(:selected_frameworks, Legal.get_selected_frameworks())
+         |> assign(:consent_mode, Legal.get_consent_mode())
+         |> assign(:show_consent_icon, Legal.should_show_consent_icon?())
+         |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to save frameworks"))}
@@ -172,6 +184,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          |> assign(:generating, false)
          |> assign(:generated_pages, Legal.list_generated_pages())
          |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
+         |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
          |> assign_collection()
          |> put_flash(:info, gettext("Page generated successfully"))}
 
@@ -181,7 +194,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          |> assign(:generating, false)
          |> put_flash(
            :error,
-           gettext("Failed to generate page: %{reason}", reason: inspect(reason))
+           gettext("Failed to generate page: %{reason}", reason: error_text(reason))
          )}
     end
   end
@@ -201,7 +214,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
          put_flash(
            socket,
            :error,
-           gettext("Failed to publish page: %{reason}", reason: inspect(reason))
+           gettext("Failed to publish page: %{reason}", reason: error_text(reason))
          )}
     end
   end
@@ -217,17 +230,18 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         scope: socket.assigns[:phoenix_kit_current_scope]
       )
 
-    success_count =
-      results
-      |> Enum.count(fn {_, result} -> match?({:ok, _}, result) end)
+    {succeeded, failed} = Enum.split_with(results, fn {_, result} -> match?({:ok, _}, result) end)
+
+    socket =
+      socket
+      |> assign(:generating, false)
+      |> assign(:generated_pages, Legal.list_generated_pages())
+      |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
+      |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
+      |> assign_collection()
 
     {:noreply,
-     socket
-     |> assign(:generating, false)
-     |> assign(:generated_pages, Legal.list_generated_pages())
-     |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
-     |> assign_collection()
-     |> put_flash(:info, gettext("Generated %{count} pages", count: success_count))}
+     put_flash(socket, generate_all_flash_kind(failed), generate_all_flash(succeeded, failed))}
   end
 
   @impl true
@@ -244,6 +258,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         {:noreply,
          socket
          |> assign(:generated_pages, [])
+         |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
          |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
          |> put_flash(
            :info,
@@ -255,7 +270,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
       {:error, reason} ->
         {:noreply,
-         put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: inspect(reason)))}
+         put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: error_text(reason)))}
     end
   end
 
@@ -299,7 +314,13 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   @impl true
   def handle_event("save_consent_settings", params, socket) do
     consent_mode = params["consent_mode"] || "strict"
-    hide_for_auth = params["hide_for_authenticated"] == "true"
+    # The checkbox is rendered in notice mode only; a form without it keeps
+    # the stored value rather than reading the absence as "false".
+    hide_for_auth =
+      case Map.fetch(params, "hide_for_authenticated") do
+        {:ok, value} -> value == "true"
+        :error -> socket.assigns.hide_for_authenticated
+      end
 
     actor = actor_opts(socket)
 
@@ -358,6 +379,31 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
       true ->
         {:noreply, socket}
     end
+  end
+
+  defp generate_all_flash_kind([]), do: :info
+  defp generate_all_flash_kind(_failed), do: :error
+
+  defp generate_all_flash(succeeded, []) do
+    count = length(succeeded)
+    ngettext("Generated %{count} page", "Generated %{count} pages", count, count: count)
+  end
+
+  defp generate_all_flash(succeeded, failed) do
+    count = length(succeeded)
+
+    failures =
+      Enum.map_join(failed, "; ", fn {page_slug, {:error, reason}} ->
+        "#{page_slug}: #{error_text(reason)}"
+      end)
+
+    ngettext(
+      "Generated %{count} page; failed: %{failures}",
+      "Generated %{count} pages; failed: %{failures}",
+      count,
+      count: count,
+      failures: failures
+    )
   end
 
   defp toggle_collection(socket, {:ok, hidden}),
@@ -524,4 +570,140 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
     Enum.join(parts, ", ")
   end
+
+  # What an admin reads for a failed generate, publish or reset. A reason
+  # with no sentence of its own is logged, not shown as an Elixir term.
+  # Public for its test.
+  @doc false
+  def error_text(:publishing_unavailable),
+    do: gettext("The Publishing module is not installed, so legal pages cannot be stored.")
+
+  def error_text(:translation_unavailable),
+    do:
+      gettext(
+        "The page could not be stored in that language. Check that the language is enabled in Publishing."
+      )
+
+  def error_text(:page_not_found),
+    do: gettext("The page no longer exists. Generate it again.")
+
+  # Publishing answers `:not_found` for a missing page, language version or
+  # group alike, and on a generate or a reset as well: "generate it again"
+  # would be wrong there.
+  def error_text(:not_found),
+    do: gettext("Publishing could not find the page, its language version or its group.")
+
+  def error_text(:title_required),
+    do:
+      gettext(
+        "The page has no title in its primary language. Add one in Publishing, then publish again."
+      )
+
+  def error_text(:post_trashed),
+    do: gettext("The page is in the trash. Restore it in Publishing, or generate it again.")
+
+  def error_text(:unknown_page_type), do: gettext("Unknown page type.")
+
+  def error_text({kind, reason}) when kind in [:syntax_error, :render_error] do
+    # The renderer's own message, which the operator needs to fix their
+    # template. The page's values in it are the company's published details.
+    Logger.warning("Legal: page template failed (#{kind}): #{template_error_text(reason)}")
+
+    gettext(
+      "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
+    )
+  end
+
+  def error_text(:template_not_found),
+    do: gettext("The page template could not be found.")
+
+  def error_text({:data_collection, reason}) do
+    Logger.warning("Legal: data collection failed: #{log_text(reason)}")
+
+    gettext(
+      "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
+    )
+  end
+
+  def error_text(%Ecto.Changeset{errors: errors} = changeset) when is_list(errors) do
+    case changeset |> Ecto.Changeset.traverse_errors(&fill_message/1) |> changeset_lines() do
+      [] -> error_text({:changeset, :no_readable_errors})
+      lines -> Enum.join(lines, "; ")
+    end
+  rescue
+    # A changeset built by hand may lack what traverse_errors/2 reads.
+    _ -> error_text({:changeset, :unreadable})
+  end
+
+  def error_text(reason) do
+    Logger.warning("Legal: page action failed: #{log_text(reason)}")
+    gettext("Something went wrong; the server log has the details.")
+  end
+
+  # "field: message" for each error; an embed's errors come back as maps (one
+  # per entry, for embeds_many), read as "field.inner: message".
+  defp changeset_lines(errors, path \\ []) do
+    Enum.flat_map(errors, fn
+      {field, messages} when is_list(messages) ->
+        Enum.flat_map(messages, &message_lines(&1, path ++ [field]))
+
+      {field, %{} = nested} ->
+        changeset_lines(nested, path ++ [field])
+    end)
+  end
+
+  defp message_lines(message, path) when is_binary(message),
+    do: ["#{Enum.join(path, ".")}: #{message}"]
+
+  defp message_lines(%{} = nested, path), do: changeset_lines(nested, path)
+  defp message_lines(_other, _path), do: []
+
+  # The flash sends the admin to the log, so the log has to say what failed:
+  # an exception keeps the start of its message (the constraint, the missing
+  # key) and a changeset its failing fields. Any other struct is logged as its
+  # kind and free text as its length, since either can carry the page's text.
+  defp log_text(reason), do: reason |> redact() |> inspect(limit: 10)
+
+  @exception_message_limit 200
+
+  defp redact(%{__struct__: module, __exception__: true} = exception),
+    do: {module, exception |> Exception.message() |> String.slice(0, @exception_message_limit)}
+
+  defp redact(%Ecto.Changeset{errors: errors}) when is_list(errors),
+    do: {Ecto.Changeset, for({field, _error} <- errors, do: field)}
+
+  defp redact(%{__struct__: module}), do: module
+  defp redact(text) when is_binary(text), do: "<#{byte_size(text)} bytes>"
+
+  defp redact(tuple) when is_tuple(tuple),
+    do: tuple |> Tuple.to_list() |> Enum.map(&redact/1) |> List.to_tuple()
+
+  defp redact([]), do: []
+
+  defp redact(list) when is_list(list) do
+    cond do
+      List.improper?(list) -> :improper_list
+      # A charlist is text too, and `inspect/2` would print it as such.
+      List.ascii_printable?(list) -> "<#{length(list)} chars>"
+      true -> Enum.map(list, &redact/1)
+    end
+  end
+
+  defp redact(%{} = map), do: Map.new(map, fn {key, value} -> {key, redact(value)} end)
+  defp redact(other), do: other
+
+  defp template_error_text(message) when is_binary(message), do: String.slice(message, 0, 500)
+  defp template_error_text(other), do: log_text(other)
+
+  defp fill_message({message, opts}) do
+    Enum.reduce(opts, message, fn {key, value}, acc ->
+      String.replace(acc, "%{#{key}}", fn _ -> option_text(value) end)
+    end)
+  end
+
+  # A validation option is not always text: a cast error carries its type.
+  defp option_text(value) when is_binary(value) or is_atom(value) or is_number(value),
+    do: to_string(value)
+
+  defp option_text(value), do: inspect(value)
 end
