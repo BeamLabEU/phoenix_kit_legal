@@ -96,6 +96,8 @@
   var decisionRevision = 0;
   // Global Privacy Control as the server saw it (`Sec-GPC`), for a browser
   // that sends the header without exposing `navigator.globalPrivacyControl`.
+  // Kept for the session in SYNCED_KEY's value, since the server is asked
+  // only once in it.
   var serverGpc = false;
   var writeQueue = Promise.resolve();
   var listenersInstalled = false;
@@ -177,6 +179,25 @@
       // No navigator to ask.
     }
     return serverGpc;
+  }
+
+  // Brings the mark on a stored grant in line with the server's: there it
+  // stands against the signal only when the server's own record is marked, and
+  // a sync never marks one. Acting on a mark the server lacks would run
+  // marketing here while the server refuses it. A server that does not see
+  // the signal says nothing about it, so the local mark stays. Returns
+  // whether anything changed.
+  function settleGpcGrant(consent, server, sameDecision) {
+    var held = sameDecision && server.gpc_grant === true && !!consent.marketing;
+    if (!held && server.gpc !== true) return false;
+    if (!!consent.gpc === held) return false;
+    if (held) {
+      consent.gpc = true;
+    } else {
+      delete consent.gpc;
+    }
+    saveConsent(consent);
+    return true;
   }
 
   // Whether the signal is what keeps marketing off for this decision.
@@ -290,7 +311,7 @@
   // timestamp in localStorage, good for a day.
   function reconciledAlready() {
     try {
-      if (window.sessionStorage) return sessionStorage.getItem(SYNCED_KEY) === "1";
+      if (window.sessionStorage) return sessionStorage.getItem(SYNCED_KEY) !== null;
     } catch (e) {
       // Fall through to localStorage.
     }
@@ -304,11 +325,21 @@
     }
   }
 
+  // Whether the server saw Global Privacy Control when it was last asked in
+  // this session.
+  function recallServerGpc() {
+    try {
+      return !!window.sessionStorage && sessionStorage.getItem(SYNCED_KEY) === "gpc";
+    } catch (e) {
+      return false;
+    }
+  }
+
   function setReconciled(done) {
     try {
       if (window.sessionStorage) {
         if (done) {
-          sessionStorage.setItem(SYNCED_KEY, "1");
+          sessionStorage.setItem(SYNCED_KEY, serverGpc ? "gpc" : "1");
         } else {
           sessionStorage.removeItem(SYNCED_KEY);
         }
@@ -456,16 +487,21 @@
       if (answer.status !== 200) throw new Error("Consent endpoint returned " + answer.status);
       var server = answer.body || {};
 
-      if (server.gpc === true && !serverGpc) {
-        serverGpc = true;
+      var sameDecision = !!server.decided &&
+        server.version === PhoenixKitConsent.config.policyVersion &&
+        sameCategories(server.consent, consent);
+      var signalChanged = serverGpc !== (server.gpc === true);
+      serverGpc = server.gpc === true;
+      if (signalChanged) setReconciled(true);
+      if (settleGpcGrant(consent, server, sameDecision) || signalChanged) {
         applyConsent(consent);
-        updateGpcNotice();
+        updateCheckboxes();
       }
 
       if (!server.decided || server.version !== PhoenixKitConsent.config.policyVersion) {
         return handOver();
       }
-      if (sameCategories(server.consent, consent)) {
+      if (sameDecision) {
         if (consent.pending) {
           delete consent.pending;
           saveConsent(consent);
@@ -649,6 +685,7 @@
   // again first.
   function restoreConsent() {
     var stored = loadConsent();
+    if (recallServerGpc()) serverGpc = true;
 
     var revokedAt = revokePendingSince();
     if (revokedAt !== null) {

@@ -157,6 +157,10 @@ breaks consumers, never this repo).
   passes `actor_uuid:` — `publish_version/4` audits by that key and ignores the
   `:scope` that `update_post/4` accepts, so a scope passed straight through is
   silently dropped from the audit trail.
+- **The settings cache is per node.** `get_selected_frameworks/1` and
+  `get_company_info/1` read through it, which is right for rendering. Code that
+  changes the value it read, or writes a policy page from it, passes
+  `fresh: true`: another node's write is not in this node's cache.
 - **Consent-log column widths** come from `ConsentLog.column_widths/0` and
   nowhere else: the changeset validations, every producer, and the migration
   chain's DDL all read that map.
@@ -188,6 +192,11 @@ breaks consumers, never this repo).
   another — once per browser session (`sessionStorage`, or a 24-hour
   `localStorage` timestamp). Without that cap a browser that refuses the
   cookie writes three audit rows on every page.
+- **A Global Privacy Control grant stands in the browser only while the
+  server's record is marked too** (`gpc` in localStorage, `g` in the cookie).
+  `settleGpcGrant` in the banner script aligns the two when they are compared;
+  a sync never marks a grant. That the server saw the signal is kept for the
+  session as the value of `pk_consent_synced` (`"gpc"` instead of `"1"`).
 - **Consent endpoint trust boundary** lives in `ConsentController`: same
   origin only, booleans for known categories only, server-chosen
   version/ID/time, no second log row for an unchanged decision (one more,

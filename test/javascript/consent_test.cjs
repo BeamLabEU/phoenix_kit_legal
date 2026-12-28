@@ -12,7 +12,7 @@ const decision = analytics => ({
 });
 const response = body => ({ok: true, status: 200, json: async () => body});
 
-function fixture(stored = null, pending = false, {gpc = false, account} = {}) {
+function fixture(stored = null, pending = false, {gpc = false, account, session = new Map()} = {}) {
   const data = new Map(stored ? [
     ['pk_consent', JSON.stringify(stored)], ['pk_consent_version', '1.0']
   ] : []);
@@ -44,7 +44,7 @@ function fixture(stored = null, pending = false, {gpc = false, account} = {}) {
   const context = {
     console: { debug() {} }, Date, Promise, setTimeout,
     navigator: { globalPrivacyControl: gpc },
-    localStorage: storage(data), sessionStorage: storage(new Map()),
+    localStorage: storage(data), sessionStorage: storage(session),
     document: {
       readyState: 'complete', getElementById: id => elements.get(id),
       documentElement: { lang: 'et' },
@@ -417,6 +417,49 @@ test('GPC the server saw counts too', async () => {
   await settle();
   assert.equal(f.consent.getConsent().marketing, false);
   assert.equal(lastUpdate(f)[2].ad_storage, 'denied');
+});
+
+const heldGrant = extra => response({decided: true, version: '1.0', gpc: true,
+  decided_at: Math.floor(Date.now() / 1000),
+  consent: {analytics: true, marketing: true, preferences: true}, ...extra});
+
+test('GPC the server saw still counts on the next page of the session', async () => {
+  const session = new Map();
+  const f = fixture(grant(), false, {session});
+  f.requests[0].resolve(heldGrant({gpc_grant: false}));
+  await settle();
+  // The next page: storage stays, memory goes, and the server is not asked.
+  const next = fixture(grant(), false, {session});
+  assert.equal(next.requests.length, 0);
+  assert.equal(next.consent.getConsent().marketing, false);
+  assert.equal(lastUpdate(next)[2].ad_storage, 'denied');
+});
+
+test('a GPC grant the server does not hold as one stops standing here', async () => {
+  for (const body of [{gpc_grant: false}, {decided: false}]) {
+    const f = fixture({...grant(), gpc: true}, false, {gpc: true});
+    assert.equal(f.consent.getConsent().marketing, true);
+    f.requests[0].resolve(heldGrant(body));
+    await settle();
+    assert.equal(f.consent.getConsent().marketing, false);
+    assert.equal(lastUpdate(f)[2].ad_storage, 'denied');
+    assert.equal(JSON.parse(f.data.get('pk_consent')).gpc, undefined);
+  }
+});
+
+test('a GPC grant only the server knew of stands here too', async () => {
+  const f = fixture(grant());
+  f.requests[0].resolve(heldGrant({gpc_grant: true}));
+  await settle();
+  assert.equal(f.consent.getConsent().marketing, true);
+  assert.equal(lastUpdate(f)[2].ad_storage, 'granted');
+});
+
+test('a server that does not see the signal leaves the local mark alone', async () => {
+  const f = fixture({...grant(), gpc: true}, false, {gpc: true});
+  f.requests[0].resolve(heldGrant({gpc: false, gpc_grant: false}));
+  await settle();
+  assert.equal(f.consent.getConsent().marketing, true);
 });
 
 // ---------------------------------------------------------------------------

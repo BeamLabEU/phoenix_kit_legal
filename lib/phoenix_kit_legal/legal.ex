@@ -282,9 +282,9 @@ defmodule PhoenixKit.Modules.Legal do
   @doc """
   Get selected compliance frameworks.
   """
-  @spec get_selected_frameworks() :: list(String.t())
-  def get_selected_frameworks do
-    case Settings.get_json_setting_cached("legal_frameworks", %{"items" => []}) do
+  @spec get_selected_frameworks(keyword()) :: list(String.t())
+  def get_selected_frameworks(opts \\ []) do
+    case read_json_setting("legal_frameworks", %{"items" => []}, opts) do
       %{"items" => items} when is_list(items) -> items
       _ -> []
     end
@@ -328,13 +328,13 @@ defmodule PhoenixKit.Modules.Legal do
 
   Reads from consolidated `company_info` key with fallback to legacy `legal_company_info`.
   """
-  @spec get_company_info() :: map()
-  def get_company_info do
-    case Settings.get_json_setting_cached("company_info", nil) do
+  @spec get_company_info(keyword()) :: map()
+  def get_company_info(opts \\ []) do
+    case read_json_setting("company_info", nil, opts) do
       nil ->
         # Fallback to legacy legal_company_info key. Core seeds it as `{}`,
         # so merge the defaults or every field reads as nil.
-        case Settings.get_json_setting_cached("legal_company_info", nil) do
+        case read_json_setting("legal_company_info", nil, opts) do
           info when is_map(info) -> Map.merge(@default_company_info, info)
           _ -> @default_company_info
         end
@@ -359,7 +359,7 @@ defmodule PhoenixKit.Modules.Legal do
   @doc deprecated: "Edit the company in core's Organization settings (company_info)"
   @spec update_company_info(map(), keyword()) :: {:ok, term()} | {:error, term()}
   def update_company_info(params, opts \\ []) when is_map(params) do
-    current = get_company_info()
+    current = get_company_info(fresh: true)
     merged = Map.merge(current, stringify_keys(params))
 
     with {:ok, _} = ok <- put_setting(:json, "legal_company_info", merged, opts) do
@@ -661,6 +661,16 @@ defmodule PhoenixKit.Modules.Legal do
   @spec fresh_json_setting(String.t(), term()) :: term()
   def fresh_json_setting(key, default) when is_binary(key),
     do: settings_writer().get_json_setting(key, default)
+
+  # Through the cache, or from the setting itself with `fresh: true`: the cache
+  # is per node, so another node's write is not in it until the entry expires.
+  # Rendering can live with that; changing the value, or writing a policy
+  # from it, cannot.
+  defp read_json_setting(key, default, opts) do
+    if Keyword.get(opts, :fresh, false),
+      do: fresh_json_setting(key, default),
+      else: Settings.get_json_setting_cached(key, default)
+  end
 
   # `PhoenixKit.Settings`, always, outside this package's own tests: they
   # have no database behind the settings, and name a module that records
@@ -1504,7 +1514,7 @@ defmodule PhoenixKit.Modules.Legal do
   @spec generate_all_pages(keyword()) :: {:ok, map()}
   def generate_all_pages(opts \\ []) do
     include_optional = Keyword.get(opts, :include_optional, false)
-    frameworks = get_selected_frameworks()
+    frameworks = get_selected_frameworks(fresh: true)
 
     pages =
       if include_optional do
@@ -1591,13 +1601,17 @@ defmodule PhoenixKit.Modules.Legal do
     trashed_slugs = MapSet.new(Enum.map(trashed, & &1[:slug]))
     orphaned = MapSet.intersection(trashed_slugs, MapSet.new(Map.keys(@page_types)))
 
+    # Only a page type can be generated again: another post trashed in the
+    # group is counted, but nothing here restores it.
+    restorable = MapSet.size(orphaned)
+
     notes =
-      if trashed != [],
+      if restorable > 0,
         do: [
           ngettext(
             "%{count} legal page is in the trash; generating it again restores it.",
             "%{count} legal pages are in the trash; generating them again restores them.",
-            length(trashed)
+            restorable
           )
         ],
         else: []
@@ -1763,9 +1777,9 @@ defmodule PhoenixKit.Modules.Legal do
 
   defp build_template_context(language) do
     with {:ok, data_collection} <- template_collection(language) do
-      company = get_company_info()
+      company = get_company_info(fresh: true)
       dpo = get_dpo_contact()
-      frameworks = get_selected_frameworks()
+      frameworks = get_selected_frameworks(fresh: true)
 
       # Format full address from individual fields
       company_address = format_company_address(company)

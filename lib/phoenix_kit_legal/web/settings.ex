@@ -86,9 +86,9 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
   @impl true
   def handle_event("toggle_framework", %{"id" => framework_id}, socket) do
-    # From the setting, not the mount-time assign: another admin may have
-    # changed the list since this page opened.
-    current = Legal.get_selected_frameworks()
+    # From the setting itself, not the mount-time assign or this node's cache:
+    # another admin may have changed the list since this page opened.
+    current = Legal.get_selected_frameworks(fresh: true)
 
     updated =
       if framework_id in current do
@@ -104,7 +104,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
         # the next Save stores the mode the page opened with.
         {:noreply,
          socket
-         |> assign(:selected_frameworks, Legal.get_selected_frameworks())
+         |> assign(:selected_frameworks, updated)
          |> assign(:consent_mode, Legal.get_consent_mode())
          |> assign(:show_consent_icon, Legal.should_show_consent_icon?())
          |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())}

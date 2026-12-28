@@ -23,7 +23,12 @@ defmodule PhoenixKit.Modules.Legal.DesignDecisionsTest do
     end
 
     def list_posts_by_status("legal", "trashed"),
-      do: [%{uuid: "t1", slug: "cookie-policy"}, %{uuid: "t2", slug: "privacy-policy"}]
+      do: [
+        %{uuid: "t1", slug: "cookie-policy"},
+        %{uuid: "t2", slug: "privacy-policy"},
+        # Not a page type: generation never restores it, so the note leaves it out.
+        %{uuid: "t3", slug: "press-release"}
+      ]
 
     def list_posts_by_status(_, _), do: []
 
@@ -53,7 +58,7 @@ defmodule PhoenixKit.Modules.Legal.DesignDecisionsTest do
 
       assert diagnosis.status == :ok
       assert diagnosis.issues == []
-      assert diagnosis.trashed_count == 2
+      assert diagnosis.trashed_count == 3
 
       assert diagnosis.notes == [
                "2 legal pages are in the trash; generating them again restores them."

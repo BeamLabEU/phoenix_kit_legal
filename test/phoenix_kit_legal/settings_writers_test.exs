@@ -222,6 +222,19 @@ defmodule PhoenixKit.Modules.Legal.SettingsWritersTest do
              )
     end
 
+    test "ticking a framework changes the stored list, not this node's cached copy" do
+      # The cache is per node: a framework another node added is not in it.
+      PhoenixKit.Cache.put(:settings, "legal_frameworks", %{"items" => ["gdpr"]})
+      on_exit(fn -> PhoenixKit.Cache.invalidate_now(:settings, ["legal_frameworks"]) end)
+      SettingsRecorder.seed("legal_frameworks", %{"items" => ["lgpd", "gdpr"]})
+
+      assert {:noreply, socket} =
+               SettingsLive.handle_event("toggle_framework", %{"id" => "ccpa"}, socket(%{}))
+
+      assert [%{value: %{"items" => ["ccpa", "lgpd", "gdpr"]}}] = SettingsRecorder.written()
+      assert socket.assigns.selected_frameworks == ["ccpa", "lgpd", "gdpr"]
+    end
+
     test "Generate All says which pages failed, and why" do
       previous = Application.get_env(:phoenix_kit_legal, :page_store)
 
@@ -231,11 +244,9 @@ defmodule PhoenixKit.Modules.Legal.SettingsWritersTest do
         PhoenixKit.Modules.Legal.PageStore.None
       )
 
-      PhoenixKit.Cache.put(:settings, "legal_frameworks", %{"items" => ["gdpr"]})
+      SettingsRecorder.seed("legal_frameworks", %{"items" => ["gdpr"]})
 
       on_exit(fn ->
-        PhoenixKit.Cache.invalidate_now(:settings, ["legal_frameworks"])
-
         if previous,
           do: Application.put_env(:phoenix_kit_legal, :page_store, previous),
           else: Application.delete_env(:phoenix_kit_legal, :page_store)
