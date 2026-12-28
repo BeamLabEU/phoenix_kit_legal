@@ -304,7 +304,9 @@ defmodule PhoenixKit.Modules.Legal.DataCollection do
   @spec remember_generated(keyword()) :: {:ok, term()} | {:error, term()}
   def remember_generated(opts \\ []) do
     with {:ok, entries} <- fetch_declared(@fingerprint_language) do
-      Legal.put_setting(:string, @fingerprint_key, entries |> listed() |> fingerprint(), opts)
+      # The same fresh list the policy was written from.
+      listed = listed(entries, hidden: hidden_keys(fresh: true))
+      Legal.put_setting(:string, @fingerprint_key, fingerprint(listed), opts)
     end
   end
 

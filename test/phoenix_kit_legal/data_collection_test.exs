@@ -626,6 +626,23 @@ defmodule PhoenixKit.Modules.Legal.DataCollectionTest do
     end
   end
 
+  describe "the list a policy is written from" do
+    # Another node's change to the hidden list is not in this node's cache.
+    test "follows the stored hidden keys, not the cached ones" do
+      SettingsRecorder.install()
+
+      PhoenixKit.Cache.put(:settings, "legal_hidden_collection", %{"items" => []})
+      SettingsRecorder.seed("legal_hidden_collection", %{"items" => ["shop.cart"]})
+      assert {:ok, collection} = Legal.template_collection("en", modules: [Declaring])
+      assert collection["necessary"] == []
+
+      PhoenixKit.Cache.put(:settings, "legal_hidden_collection", %{"items" => ["shop.cart"]})
+      SettingsRecorder.seed("legal_hidden_collection", %{"items" => []})
+      assert {:ok, collection} = Legal.template_collection("en", modules: [Declaring])
+      assert [%{key: "shop.cart"}] = collection["necessary"]
+    end
+  end
+
   describe "policy_outdated?/0" do
     test "is false until a policy was generated from a list" do
       PhoenixKit.Cache.put(:settings, "legal_policy_collection_fingerprint", "")

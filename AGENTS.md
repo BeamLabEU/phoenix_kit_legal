@@ -196,7 +196,9 @@ breaks consumers, never this repo).
   server's record is marked too** (`gpc` in localStorage, `g` in the cookie).
   `settleGpcGrant` in the banner script aligns the two when they are compared;
   a sync never marks a grant. That the server saw the signal is kept for the
-  session as the value of `pk_consent_synced` (`"gpc"` instead of `"1"`).
+  session as the value of `pk_consent_synced` (`"gpc"` instead of `"1"`, or
+  `"gpc-again"` while a comparison is due: resetting it must not forget the
+  signal).
 - **Consent endpoint trust boundary** lives in `ConsentController`: same
   origin only, booleans for known categories only, server-chosen
   version/ID/time, no second log row for an unchanged decision (one more,

@@ -435,6 +435,41 @@ test('GPC the server saw still counts on the next page of the session', async ()
   assert.equal(lastUpdate(next)[2].ad_storage, 'denied');
 });
 
+test('GPC the server saw outlives a comparison that has to be made again', async () => {
+  // The hand-over fails, so the next page compares again; until the server
+  // answers there, the stored grant must not be acted on.
+  const session = new Map();
+  const f = fixture(grant(), false, {session});
+  f.requests[0].resolve(response({decided: false, gpc: true}));
+  await settle();
+  f.requests.find(r => r.method === 'POST').resolve({ok: false, status: 500});
+  await settle();
+  const next = fixture(grant(), false, {session});
+  assert.equal(next.requests.length, 1);
+  assert.equal(next.requests[0].method, 'GET');
+  assert.equal(next.consent.getConsent().marketing, false);
+  assert.equal(lastUpdate(next)[2].ad_storage, 'denied');
+
+  // The server no longer sees the signal: the grant applies again, for good.
+  next.requests[0].resolve(heldGrant({gpc: false, gpc_grant: false}));
+  await settle();
+  assert.equal(next.consent.getConsent().marketing, true);
+  const last = fixture(grant(), false, {session});
+  assert.equal(last.requests.length, 0);
+  assert.equal(last.consent.getConsent().marketing, true);
+});
+
+test('GPC the server saw outlives a change of account', async () => {
+  const session = new Map();
+  const f = fixture(grant(), false, {session, account: 'aaaa'});
+  f.requests[0].resolve(heldGrant({gpc_grant: false}));
+  await settle();
+  const next = fixture(grant(), false, {session, account: 'bbbb'});
+  assert.equal(next.requests.length, 1);
+  assert.equal(next.consent.getConsent().marketing, false);
+  assert.equal(lastUpdate(next)[2].ad_storage, 'denied');
+});
+
 test('a GPC grant the server does not hold as one stops standing here', async () => {
   for (const body of [{gpc_grant: false}, {decided: false}]) {
     const f = fixture({...grant(), gpc: true}, false, {gpc: true});

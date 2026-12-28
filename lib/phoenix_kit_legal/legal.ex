@@ -1093,7 +1093,10 @@ defmodule PhoenixKit.Modules.Legal do
             name: "pk_consent_synced",
             kind: "sessionStorage",
             duration: gettext("Until you close the browser"),
-            purpose: gettext("Remembers that your choices were already compared with our server")
+            purpose:
+              gettext(
+                "Remembers that your choices were already compared with our server, and whether your browser sent Global Privacy Control"
+              )
           },
           %{
             name: "pk_consent_account",
@@ -1811,6 +1814,11 @@ defmodule PhoenixKit.Modules.Legal do
   # text is made safe for the Markdown it is printed into, so a template
   # needs no logic.
   #
+  # The operator's hidden keys are read from the setting itself, like the
+  # company details and the frameworks: another node's change to them is not in
+  # this node's cache, and the policy would name what was hidden, or leave out
+  # what was put back.
+  #
   # A list that cannot be gathered is an error, not an empty list: a policy
   # generated from nothing would tell visitors the site collects nothing.
   @doc false
@@ -1821,7 +1829,7 @@ defmodule PhoenixKit.Modules.Legal do
       {:ok, entries} ->
         {:ok,
          entries
-         |> DataCollection.listed()
+         |> DataCollection.listed(hidden: DataCollection.hidden_keys(fresh: true))
          |> Enum.map(&Map.put(&1, :basis, basis_in(language, &1.mode)))
          |> Enum.map(&markdown_safe/1)
          |> DataCollection.by_category()}

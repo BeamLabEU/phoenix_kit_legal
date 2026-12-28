@@ -42,8 +42,11 @@
   const STORAGE_KEY = "pk_consent";
   const VERSION_KEY = "pk_consent_version";
   const REVOKE_PENDING_KEY = "pk_consent_revoke_pending";
-  // sessionStorage; SYNCED_AT_KEY is its localStorage stand-in.
+  // sessionStorage; SYNCED_AT_KEY is its localStorage stand-in. Its value is
+  // "1" or "gpc" (compared; the server saw Global Privacy Control), or
+  // GPC_UNSYNCED (it saw the signal, but the comparison is due again).
   const SYNCED_KEY = "pk_consent_synced";
+  const GPC_UNSYNCED = "gpc-again";
   const SYNCED_AT_KEY = "pk_consent_synced_at";
   // sessionStorage: which account the last comparison was made for.
   const ACCOUNT_KEY = "pk_consent_account";
@@ -311,7 +314,10 @@
   // timestamp in localStorage, good for a day.
   function reconciledAlready() {
     try {
-      if (window.sessionStorage) return sessionStorage.getItem(SYNCED_KEY) !== null;
+      if (window.sessionStorage) {
+        var synced = sessionStorage.getItem(SYNCED_KEY);
+        return synced !== null && synced !== GPC_UNSYNCED;
+      }
     } catch (e) {
       // Fall through to localStorage.
     }
@@ -329,7 +335,9 @@
   // this session.
   function recallServerGpc() {
     try {
-      return !!window.sessionStorage && sessionStorage.getItem(SYNCED_KEY) === "gpc";
+      if (!window.sessionStorage) return false;
+      var synced = sessionStorage.getItem(SYNCED_KEY);
+      return synced === "gpc" || synced === GPC_UNSYNCED;
     } catch (e) {
       return false;
     }
@@ -340,6 +348,10 @@
       if (window.sessionStorage) {
         if (done) {
           sessionStorage.setItem(SYNCED_KEY, serverGpc ? "gpc" : "1");
+        } else if (serverGpc || recallServerGpc()) {
+          // Compare again, but do not forget the signal meanwhile: the next
+          // page would act on a grant it overrides until the server answers.
+          sessionStorage.setItem(SYNCED_KEY, GPC_UNSYNCED);
         } else {
           sessionStorage.removeItem(SYNCED_KEY);
         }
