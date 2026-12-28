@@ -19,6 +19,17 @@ defmodule PhoenixKit.Modules.Legal.Consent do
       PhoenixKit.Modules.Legal.Consent.objected?(conn)
       # true when the browser sends Global Privacy Control
 
+  ## Global Privacy Control
+
+  A browser that sends Global Privacy Control (`Sec-GPC: 1`) is taken as an
+  opt-out of sale and sharing, which is what the `marketing` category is:
+  `status(conn, "marketing")` answers `:denied` while the signal is on, with
+  no decision as well as against a grant made without it. Only a grant the
+  visitor made while their browser sent the signal (the banner shows them a
+  line saying it is on, and what it does) stands against it. Analytics is
+  not affected: analytics shared with an advertising network belongs in
+  `marketing`.
+
   Both read the request — a cookie and a header — and make no database query
   of their own, so they are safe on a hot path. The one setting they need
   (how long a decision lasts) comes through core's cached reader, which
@@ -34,8 +45,9 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   believe. An unsigned, tampered or expired cookie reads as no decision.
 
   It carries no identity: a random consent ID, the policy version, the
-  categories, when and where the decision was made, and one boolean (`"u"`)
-  saying whether the log entry for it names a user.
+  categories, when and where the decision was made, one boolean (`"u"`)
+  saying whether a log entry for it names a user, and one (`"g"`) saying
+  that marketing was granted while the browser sent Global Privacy Control.
 
   ## The record
 
@@ -44,8 +56,10 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   and a hash of their User-Agent are added only when
   `legal_consent_log_ip` / `legal_consent_log_user_agent` ask for them; both
   are off by default. A decision identical to the one the visitor's cookie
-  already holds is not written twice — except once, when it was made signed
-  out and arrives again signed in, so the log can say whose it is.
+  already holds is not written twice — except when it arrives from a
+  signed-in user whose latest entries under this consent ID do not hold it
+  (made signed out, or by another account on a shared browser), so the log
+  can say whose it is.
   """
 
   import Plug.Conn
@@ -63,6 +77,12 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   @key_salt "phoenix_kit_legal consent cookie"
   @categories ~w(analytics marketing preferences)
   @sources ~w(banner preferences sync api)
+  # What Global Privacy Control opts out of: sale and sharing, which is
+  # cross-context advertising.
+  @gpc_categories ~w(marketing)
+  # The sources where the visitor makes the decision themselves, on the
+  # banner that tells them the signal is on. Only these can grant against it.
+  @explicit_sources ~w(banner preferences)
   @default_days 180
   @max_days 730
 
@@ -73,7 +93,7 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   @reload_key "legal_consent_reload_on_withdrawal"
 
   @enforce_keys [:id, :version, :categories, :source, :decided_at]
-  defstruct [:id, :version, :categories, :source, :decided_at, with_user: false]
+  defstruct [:id, :version, :categories, :source, :decided_at, with_user: false, gpc: false]
 
   @type status :: :granted | :denied | :unknown
   @type t :: %__MODULE__{
@@ -82,7 +102,8 @@ defmodule PhoenixKit.Modules.Legal.Consent do
           categories: %{String.t() => boolean()},
           source: String.t(),
           decided_at: integer(),
-          with_user: boolean()
+          with_user: boolean(),
+          gpc: boolean()
         }
 
   @doc "The cookie's name."
@@ -92,6 +113,10 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   @doc "The categories a visitor decides on. `necessary` is not one: it is never asked."
   @spec categories() :: [String.t()]
   def categories, do: @categories
+
+  @doc "The categories Global Privacy Control refuses: an opt-out of sale and sharing."
+  @spec gpc_categories() :: [String.t()]
+  def gpc_categories, do: @gpc_categories
 
   @doc "Where a decision can come from."
   @spec sources() :: [String.t()]
@@ -235,19 +260,34 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   `necessary` is always `:granted`; an unknown category is `:unknown`, and so
   is any other pair of arguments (an atom category, something that is not a
   request) — a caller on a hot path gets an answer, never an exception.
+
+  While the browser sends Global Privacy Control, `marketing` is `:denied`
+  unless the decision granted it with the signal on (see the moduledoc).
   """
   @spec status(term(), term()) :: status()
   def status(_conn, "necessary"), do: :granted
 
   def status(%Plug.Conn{} = conn, category) when is_binary(category) do
     case read(conn) do
-      {:ok, %__MODULE__{categories: %{^category => true}}} -> :granted
-      {:ok, %__MODULE__{categories: %{^category => false}}} -> :denied
-      _ -> :unknown
+      {:ok, %__MODULE__{categories: %{^category => true}} = consent} ->
+        if gpc_refuses?(conn, category, consent), do: :denied, else: :granted
+
+      {:ok, %__MODULE__{categories: %{^category => false}}} ->
+        :denied
+
+      _ ->
+        if gpc_refuses?(conn, category, nil), do: :denied, else: :unknown
     end
   end
 
   def status(_conn, _category), do: :unknown
+
+  # Global Privacy Control refuses sale and sharing, unless the visitor
+  # granted it while their browser was sending the signal.
+  defp gpc_refuses?(conn, category, consent) do
+    category in @gpc_categories and not match?(%__MODULE__{gpc: true}, consent) and
+      objected?(conn)
+  end
 
   @doc """
   Whether the browser itself objects, by sending Global Privacy Control
@@ -292,7 +332,8 @@ defmodule PhoenixKit.Modules.Legal.Consent do
       "c" => consent.categories,
       "s" => consent.source,
       "t" => consent.decided_at,
-      "u" => consent.with_user
+      "u" => consent.with_user,
+      "g" => consent.gpc
     }
 
     MessageVerifier.sign(JSON.encode!(payload), signing_key(secret_key_base))
@@ -312,7 +353,10 @@ defmodule PhoenixKit.Modules.Legal.Consent do
        source: clean_source(payload["s"]),
        decided_at: decided_at,
        # Absent on cookies issued before the flag existed: nobody was named.
-       with_user: payload["u"] == true
+       with_user: payload["u"] == true,
+       # Absent on cookies issued before the flag existed: a grant made
+       # without the signal, which the signal overrides.
+       gpc: payload["g"] == true
      }}
   end
 
@@ -326,10 +370,13 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   # ── writing ───────────────────────────────────────────────────────────────
 
   # The same choices under the same policy version. The time and the source
-  # of a decision do not make it a new one.
+  # of a decision do not make it a new one; a grant made with Global Privacy
+  # Control on, where the earlier one was not, does — it is the grant that
+  # stands against the signal.
   defguardp is_same_decision(previous, consent)
             when previous.categories == consent.categories and
-                   previous.version == consent.version
+                   previous.version == consent.version and
+                   (not consent.gpc or previous.gpc)
 
   @doc """
   Records a decision: writes it to the consent log and sets the cookie.
@@ -349,10 +396,20 @@ defmodule PhoenixKit.Modules.Legal.Consent do
       template fingerprint), see `Legal.policy_record/1`
 
   A decision equal to the one the request's cookie already holds changes
-  nothing and is not logged again — with one exception. A decision made
-  signed out is logged without a user; when it arrives again with a
-  `:user_uuid`, it is logged once more, with the user, and the cookie is
-  re-issued marked as attributed, so it happens only once.
+  nothing and is not logged again — with one exception. When it arrives with
+  a `:user_uuid` whose latest log entries under this consent ID do not hold
+  it — the decision was made signed out, or by another account on a shared
+  browser — it is logged once more, with the user and this request's
+  `:source` (`"sync"` when the banner script hands the stored decision
+  over), and the cookie is re-issued marked as attributed. A `"sync"` is
+  not logged over that user's own later refusal under this consent ID: a
+  decision inherited from a shared browser does not speak for them. With
+  the log switched off, the cookie's `"u"` flag alone decides, once.
+
+  A grant of marketing made while the browser sends Global Privacy Control,
+  from the banner or the preferences, is marked in the cookie (`"g"`): it is
+  the grant that stands against the signal (`status/2`). A sync or an API
+  call never marks one.
 
   A failed log write is logged and does not stop the cookie: the visitor's
   choice is honoured whether or not the audit row could be written.
@@ -366,23 +423,28 @@ defmodule PhoenixKit.Modules.Legal.Consent do
     previous = decode(conn.cookies[@cookie], secret)
     version = Keyword.get_lazy(opts, :version, &Legal.get_auto_policy_version/0)
     user? = is_binary(opts[:user_uuid])
+    categories = clean_categories(categories)
+    source = clean_source(opts[:source])
 
     consent = %__MODULE__{
       id: consent_id(previous),
       version: version,
-      categories: clean_categories(categories),
-      source: clean_source(opts[:source]),
+      categories: categories,
+      source: source,
       decided_at: System.system_time(:second),
-      with_user: user?
+      with_user: user?,
+      gpc: gpc_grant?(conn, categories, source)
     }
 
     case previous do
       {:ok, existing} when is_same_decision(existing, consent) ->
-        if user? and not existing.with_user do
-          # The decision itself is unchanged, so it keeps its time and source;
-          # only who made it is new.
+        if user? and needs_attribution?(existing, opts[:user_uuid], source) do
+          # The decision itself is unchanged, so the cookie keeps its time and
+          # source; only who it is logged for is new. The log entry says how
+          # it arrived, so a decision handed over from a shared browser is
+          # never recorded as a click on the banner.
           attributed = %{existing | with_user: true}
-          log(conn, attributed, opts)
+          log(conn, %{attributed | source: source}, opts)
           {:ok, put_cookie(conn, attributed, secret), attributed}
         else
           {:ok, conn, existing}
@@ -395,6 +457,68 @@ defmodule PhoenixKit.Modules.Legal.Consent do
   end
 
   def record(%Plug.Conn{}, categories, _opts) when is_map(categories), do: {:error, :no_secret}
+
+  defp gpc_grant?(conn, categories, source) do
+    source in @explicit_sources and objected?(conn) and
+      Enum.any?(@gpc_categories, &(categories[&1] == true))
+  end
+
+  @doc """
+  Whether the consent log already names `user_uuid` for this decision: their
+  latest entries under its consent ID hold the same choices under the same
+  policy version.
+
+  The banner script asks once per browser session (through `GET
+  /api/consent`), and hands the stored decision over (`"sync"`) when the
+  answer is no — the decision was made signed out, or by another account on
+  a shared browser. `true` when there is nothing it could add: the log is
+  off, the user's own later refusal under this ID stands (a sync does not
+  speak over it), or the log cannot be read. One indexed query, made only
+  for a signed-in visitor; never on `status/2`'s path.
+  """
+  @spec attributed?(t(), String.t()) :: boolean()
+  def attributed?(%__MODULE__{} = consent, user_uuid) when is_binary(user_uuid) do
+    not log_enabled?() or not attribution_missing?(consent, user_uuid, "sync")
+  end
+
+  defp needs_attribution?(existing, user_uuid, source) do
+    if log_enabled?(),
+      do: attribution_missing?(existing, user_uuid, source),
+      else: not existing.with_user
+  end
+
+  # The latest entry per category the log holds for this consent ID and user
+  # — the latest, not any: an older matching entry can hide a later
+  # withdrawal.
+  defp attribution_missing?(consent, user_uuid, source) do
+    case ConsentLog.latest_for(consent.id, user_uuid) do
+      {:ok, latest} when map_size(latest) == 0 ->
+        true
+
+      {:ok, latest} ->
+        cond do
+          holds?(latest, consent) -> false
+          source == "sync" and refused_since?(latest, consent) -> false
+          true -> true
+        end
+
+      :error ->
+        false
+    end
+  end
+
+  defp holds?(latest, consent) do
+    Enum.all?(consent.categories, fn {category, given} ->
+      latest[category] == %{given: given, version: consent.version}
+    end)
+  end
+
+  # The user refused, under this consent ID, a category this decision grants.
+  defp refused_since?(latest, consent) do
+    Enum.any?(consent.categories, fn {category, given} ->
+      given and match?(%{given: false}, latest[category])
+    end)
+  end
 
   @doc """
   Forgets the decision: every category is logged as refused and the cookie is
@@ -410,7 +534,8 @@ defmodule PhoenixKit.Modules.Legal.Consent do
         previous
         | categories: clean_categories(%{}),
           source: clean_source(opts[:source]),
-          decided_at: System.system_time(:second)
+          decided_at: System.system_time(:second),
+          gpc: false
       }
 
       log(conn, refused, opts)

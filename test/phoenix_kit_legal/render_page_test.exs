@@ -159,6 +159,26 @@ defmodule PhoenixKit.Modules.Legal.RenderPageTest do
     end)
   end
 
+  test "with no DPO email the rights section points to the contact section, in every language" do
+    with_settings(fn ->
+      # In the setting itself: a policy is not written from the per-node cache.
+      Repo.query!(
+        "INSERT INTO phoenix_kit_settings (key, value_json) VALUES ('legal_frameworks', $1)",
+        [%{"items" => ["gdpr"]}]
+      )
+
+      for {language, fallback} <- [
+            {"en", ~s(the "Contact Us" section below)},
+            {"et", "jaotises „Võtke meiega ühendust“"},
+            {"ru", "в разделе «Свяжитесь с нами»"}
+          ] do
+        assert {:ok, page} = Legal.render_page("privacy-policy", language: language)
+        assert page.content =~ fallback, language
+        refute page.content =~ ~r/ \.\n/, "#{language}: an empty address before the full stop"
+      end
+    end)
+  end
+
   test "falls back to English and says so" do
     with_settings(fn ->
       assert {:ok, page} = Legal.render_page("privacy-policy", language: "de")

@@ -155,6 +155,47 @@ defmodule PhoenixKit.Modules.Legal.CookieConsentTest do
     end
   end
 
+  describe "Global Privacy Control line" do
+    test "is in the banner and the preferences, hidden until the script shows it" do
+      html = render([])
+
+      notice =
+        Phoenix.HTML.html_escape(CookieConsent.gpc_notice()) |> Phoenix.HTML.safe_to_string()
+
+      for id <- ["pk-consent-gpc-banner", "pk-consent-gpc-modal"] do
+        assert [_, tag, text] = Regex.run(~r/(<p id="#{id}"[^>]*>)\s*([^<]*)</, html)
+        assert tag =~ ~r/\shidden[\s>]/
+        assert String.trim(text) == notice
+      end
+    end
+
+    test "is in the script's config, for a widget the script builds" do
+      assert Legal.get_consent_widget_config().translations.gpc_notice ==
+               CookieConsent.gpc_notice()
+    end
+  end
+
+  describe "account marker" do
+    test "a short one-way marker for a signed-in user, empty for nobody, absent without a scope" do
+      PhoenixKit.Cache.put(:settings, @hide_key, "false")
+      uuid = "018e3c4a-1234-7678-abcd-ef1234567890"
+      user = %PhoenixKit.Users.Auth.User{uuid: uuid}
+      marker = CookieConsent.account_marker(%Scope{authenticated?: true, user: user})
+
+      assert marker =~ ~r/^[0-9a-f]{12}$/
+      refute marker =~ String.slice(uuid, 0, 8)
+
+      assert render(phoenix_kit_current_scope: %Scope{authenticated?: true, user: user}) =~
+               ~s(data-account="#{marker}")
+
+      assert CookieConsent.account_marker(%Scope{authenticated?: true, user: %{uuid: "other"}}) !=
+               marker
+
+      assert render(phoenix_kit_current_scope: anonymous_scope()) =~ ~s(data-account="")
+      refute render(phoenix_kit_current_scope: nil) =~ "data-account"
+    end
+  end
+
   test "renders full widget for unknown struct (scope ignored, no crash)" do
     html = render(phoenix_kit_current_scope: %URI{host: "example.com"})
     assert html =~ "pk-consent-root"

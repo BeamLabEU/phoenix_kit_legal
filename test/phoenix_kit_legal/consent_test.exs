@@ -181,6 +181,95 @@ defmodule PhoenixKit.Modules.Legal.ConsentTest do
     end
   end
 
+  describe "status/2 under Global Privacy Control" do
+    @gpc [{"sec-gpc", "1"}]
+    @everything %{"analytics" => true, "marketing" => true, "preferences" => true}
+
+    test "with no decision, marketing is refused and nothing else is decided" do
+      assert Consent.status(request(@gpc), "marketing") == :denied
+      assert Consent.status(request(@gpc), "analytics") == :unknown
+      assert Consent.status(request(@gpc), "preferences") == :unknown
+      assert Consent.status(request(@gpc), "necessary") == :granted
+      assert Consent.status(request(), "marketing") == :unknown
+    end
+
+    test "overrides a marketing grant made without the signal" do
+      cookie = Consent.encode(consent(%{categories: @everything}), @secret)
+
+      assert Consent.status(with_cookie(request(@gpc), cookie), "marketing") == :denied
+      assert Consent.status(with_cookie(request(@gpc), cookie), "analytics") == :granted
+      assert Consent.status(with_cookie(request(), cookie), "marketing") == :granted
+    end
+
+    test "a cookie issued before the flag existed is a grant made without the signal" do
+      payload = %{
+        "id" => "visitor-1",
+        "v" => "1.0",
+        "c" => %{"marketing" => true},
+        "s" => "banner",
+        "t" => System.system_time(:second)
+      }
+
+      assert {:ok, %Consent{gpc: false}} = Consent.decode(sign(payload), @secret)
+      assert Consent.status(with_cookie(request(@gpc), sign(payload)), "marketing") == :denied
+    end
+
+    test "a grant made with the signal on stands" do
+      cookie = Consent.encode(consent(%{categories: @everything, gpc: true}), @secret)
+      assert Consent.status(with_cookie(request(@gpc), cookie), "marketing") == :granted
+    end
+
+    test "a grant from the banner with the signal on is marked; a sync or a refusal is not" do
+      {:ok, _conn, granted} = Consent.record(request(@gpc), @everything, version: "1.0")
+      assert granted.gpc
+
+      {:ok, _conn, preferences} =
+        Consent.record(request(@gpc), @everything, version: "1.0", source: "preferences")
+
+      assert preferences.gpc
+
+      for {headers, categories, source} <- [
+            {@gpc, @everything, "sync"},
+            {@gpc, @everything, "api"},
+            {@gpc, %{"analytics" => true}, "banner"},
+            {[], @everything, "banner"}
+          ] do
+        {:ok, _conn, recorded} =
+          Consent.record(request(headers), categories, version: "1.0", source: source)
+
+        refute recorded.gpc
+      end
+    end
+
+    test "the same choices granted again with the signal on are a new decision" do
+      old = Consent.encode(consent(%{categories: @everything}), @secret)
+
+      {:ok, conn, regranted} =
+        request(@gpc) |> with_cookie(old) |> Consent.record(@everything, version: "1.0")
+
+      assert regranted.gpc
+      assert regranted.id == "visitor-1"
+      cookie = conn.resp_cookies["pk_consent"].value
+      assert Consent.status(with_cookie(request(@gpc), cookie), "marketing") == :granted
+
+      # A sync of the same choices cannot make that grant.
+      {:ok, conn, synced} =
+        request(@gpc)
+        |> with_cookie(old)
+        |> Consent.record(@everything, version: "1.0", source: "sync")
+
+      refute synced.gpc
+      refute Map.has_key?(conn.resp_cookies, "pk_consent")
+
+      # Nor does the same grant without the signal take the mark away.
+      {:ok, conn, kept} =
+        request() |> with_cookie(cookie) |> Consent.record(@everything, version: "1.0")
+
+      assert kept.gpc
+      refute Map.has_key?(conn.resp_cookies, "pk_consent")
+    end
+  end
+
   describe "read/1" do
     test "malformed connection fields cannot crash a collection caller" do
       for conn <- [
