@@ -359,14 +359,17 @@
               </div>
               <div class="flex items-center gap-2">
                 <%= if length(@enabled_languages) > 1 do %>
-                  <%!-- The client refuses a change event from a field outside
-                        a form. --%>
-                  <form id="legal-generation-language" class="contents">
+                  <%!-- The event is on a form with an id: the client refuses a
+                        change event from a field outside a form, and after a
+                        reconnect it sends the choice again only for a form
+                        that has both. --%>
+                  <form
+                    id="legal-generation-language"
+                    phx-change="select_generation_language"
+                    class="contents"
+                  >
                     <label class="select select-sm">
-                      <select
-                        phx-change="select_generation_language"
-                        name="language"
-                      >
+                      <select name="language">
                         <%= for lang <- @enabled_languages do %>
                           <option value={lang} selected={lang == @selected_generation_language}>
                             {String.upcase(lang)}

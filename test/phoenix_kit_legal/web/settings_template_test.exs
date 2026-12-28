@@ -77,6 +77,28 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
   # form" for a phx-change field with no form, and sends nothing. LiveViewTest
   # delivers the event anyway, so the markup is what has to be checked.
   test "every field with phx-change sits in a form", %{source: source} do
+    assert [{_, 0}] = fields_outside_forms(~s(<select phx-change="x"><form></form>))
+    assert [] = fields_outside_forms(~s(<form><select phx-change="x"></form>))
+
+    assert source =~ "<form"
+    assert fields_outside_forms(source) == []
+  end
+
+  # After a reconnect the server is back at the primary language. The client
+  # sends the choice again only for a form with an id and its own phx-change;
+  # without that, Generate would silently write another language's text.
+  test "the generation language survives a reconnect", %{source: source} do
+    assert [form] =
+             source |> tags("form") |> Enum.filter(&(&1 =~ ~s(id="legal-generation-language")))
+
+    assert form =~ ~s(phx-change="select_generation_language")
+
+    [_, rest] = String.split(source, form)
+    [body, _] = String.split(rest, "</form>", parts: 2)
+    assert body =~ ~s(<select name="language">)
+  end
+
+  defp fields_outside_forms(source) do
     pattern = ~r{</?form\b|<(?:input|select|textarea)\b[^>]*phx-change[^>]*>}s
 
     # Each such field with the number of forms open around it.
@@ -91,9 +113,7 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
         tag, {depth, fields} -> {depth, [{tag, depth} | fields]}
       end)
 
-    assert Enum.any?(fields, fn {tag, _} -> tag =~ "select_generation_language" end)
-
-    for {tag, depth} <- fields, do: assert(depth > 0, "no form around #{tag}")
+    Enum.filter(fields, fn {_tag, depth} -> depth == 0 end)
   end
 
   test "the days field has one label a translator can read whole", %{source: source} do
