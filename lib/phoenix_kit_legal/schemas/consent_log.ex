@@ -261,6 +261,8 @@ defmodule PhoenixKit.Modules.Legal.ConsentLog do
   Get consent status for a user or session.
 
   Returns a map of consent_type => consent_given for the most recent entries.
+  With neither option there is no identity to scope the read to, so the answer
+  is `%{}` — never another visitor's rows.
 
   ## Options
     * `:user_uuid` - Get consent for logged-in user
@@ -301,7 +303,9 @@ defmodule PhoenixKit.Modules.Legal.ConsentLog do
   `consent_type => %{given: boolean, version: String.t() | nil}`.
 
   `{:ok, %{}}` when there is none, `:error` when the log cannot be read. One
-  query on the `(session_id, consent_type)` index.
+  indexed query: the planner serves the `session_id` + `user_uuid` filter from
+  the `session_id` / `user_uuid` indexes (or a bitmap combine of them), and the
+  rows under one consent ID are few.
   """
   @spec latest_for(String.t(), String.t()) ::
           {:ok, %{String.t() => %{given: boolean(), version: String.t() | nil}}} | :error
