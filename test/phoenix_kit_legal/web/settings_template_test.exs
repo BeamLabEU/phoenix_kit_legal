@@ -73,6 +73,49 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     refute Enum.any?(toggles, &(&1 =~ "phx-disable-with"))
   end
 
+  # The browser client throws "form events require the input to be inside a
+  # form" for a phx-change field with no form, and sends nothing. LiveViewTest
+  # delivers the event anyway, so the markup is what has to be checked.
+  test "every field with phx-change sits in a form", %{source: source} do
+    assert [{_, 0}] = fields_outside_forms(~s(<select phx-change="x"><form></form>))
+    assert [] = fields_outside_forms(~s(<form><select phx-change="x"></form>))
+
+    assert source =~ "<form"
+    assert fields_outside_forms(source) == []
+  end
+
+  # After a reconnect the server is back at the primary language. The client
+  # sends the choice again only for a form with an id and its own phx-change;
+  # without that, Generate would silently write another language's text.
+  test "the generation language survives a reconnect", %{source: source} do
+    assert [form] =
+             source |> tags("form") |> Enum.filter(&(&1 =~ ~s(id="legal-generation-language")))
+
+    assert form =~ ~s(phx-change="select_generation_language")
+
+    [_, rest] = String.split(source, form)
+    [body, _] = String.split(rest, "</form>", parts: 2)
+    assert body =~ ~s(<select name="language">)
+  end
+
+  defp fields_outside_forms(source) do
+    pattern = ~r{</?form\b|<(?:input|select|textarea)\b[^>]*phx-change[^>]*>}s
+
+    # Each such field with the number of forms open around it.
+    {0, fields} =
+      source
+      |> String.replace(~r/<%!--.*?--%>/s, "")
+      |> then(&Regex.scan(pattern, &1))
+      |> List.flatten()
+      |> Enum.reduce({0, []}, fn
+        "<form", {depth, fields} -> {depth + 1, fields}
+        "</form", {depth, fields} -> {depth - 1, fields}
+        tag, {depth, fields} -> {depth, [{tag, depth} | fields]}
+      end)
+
+    Enum.filter(fields, fn {_tag, depth} -> depth == 0 end)
+  end
+
   test "the days field has one label a translator can read whole", %{source: source} do
     assert source =~ ~s[{gettext("Ask again after (days)")}]
     # Two halves around an input cannot be reordered in a language that
