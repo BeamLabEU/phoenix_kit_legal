@@ -163,7 +163,9 @@ canonical / `og:*` / hreflang tags, and the language switcher. There's no second
 rendering path to keep in sync.
 
 Pages are only reachable once **published** — a generated page sits in `draft`
-until you publish it, and drafts 404 for anonymous visitors. Check status under
+until you publish it, and drafts 404 for anonymous visitors. Generating a
+language that a published page does not have yet writes it to a new draft
+version; the live page stays as it is until you publish that draft. Check status under
 `/admin/settings/legal`, or call `Legal.all_required_pages_published?/0`.
 
 ### Linking to legal pages

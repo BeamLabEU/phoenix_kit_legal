@@ -49,6 +49,16 @@ defmodule PhoenixKit.Modules.Legal.PageStore do
               {:ok, post()} | {:error, term()}
   @callback restore_post(group(), String.t()) :: {:ok, term()} | {:error, term()}
 
+  @doc """
+  Copies version `source` of a post into a new draft version and returns the
+  post at that version. Optional: it is only asked for when a language is
+  added to a published page, which a store without it refuses
+  (`{:error, :draft_version_unsupported}`) rather than publish unreviewed text.
+  """
+  @callback create_version_from(group(), String.t(), source :: pos_integer(), keyword()) ::
+              {:ok, post()} | {:error, term()}
+  @optional_callbacks create_version_from: 4
+
   @publishing PhoenixKit.Modules.Publishing
 
   @doc "The page store in use (see the moduledoc for the order)."
@@ -63,17 +73,20 @@ defmodule PhoenixKit.Modules.Legal.PageStore do
   defp default_adapter,
     do: if(publishing_installed?(), do: __MODULE__.Publishing, else: __MODULE__.None)
 
-  # A configured store must be a loaded module with every callback; anything
+  # A configured store must be a loaded module with every required callback; anything
   # else (`false`, a typo, a half-written module) would crash the settings
   # page or a page write later, so it is ignored (and logged) instead.
   defp implements?(mod) when is_atom(mod) and mod not in [true, false] do
     Code.ensure_loaded?(mod) and
-      Enum.all?(__MODULE__.behaviour_info(:callbacks), fn {fun, arity} ->
+      Enum.all?(required_callbacks(), fn {fun, arity} ->
         function_exported?(mod, fun, arity)
       end)
   end
 
   defp implements?(_), do: false
+
+  defp required_callbacks,
+    do: __MODULE__.behaviour_info(:callbacks) -- __MODULE__.behaviour_info(:optional_callbacks)
 
   # adapter/0 runs on hot paths (every consent write reaches it), so the
   # misconfiguration is logged once per configured value, not per call.

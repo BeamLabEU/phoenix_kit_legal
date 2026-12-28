@@ -386,7 +386,11 @@
                   data-confirm={
                     if Enum.any?(
                          Legal.get_required_pages_for_frameworks(@selected_frameworks),
-                         &page_generated?(&1, @generated_pages)
+                         &language_generated?(
+                           &1,
+                           @selected_generation_language,
+                           @generated_pages
+                         )
                        ),
                        do:
                          gettext(
@@ -469,6 +473,9 @@
                                 <span class={"badge #{if status == "published", do: "badge-success", else: "badge-warning"}"}>
                                   {status}
                                 </span>
+                                <%= if draft_waiting?(page_type, @generated_pages) do %>
+                                  <span class="badge badge-warning">draft</span>
+                                <% end %>
                                 <%= for {lang, lang_status} <- get_language_statuses(page_type, @generated_pages) do %>
                                   <span
                                     class={"badge badge-xs #{if lang_status == "published", do: "badge-success", else: "badge-warning"}"}
@@ -491,7 +498,8 @@
                                 >
                                   {gettext("Edit")}
                                 </.link>
-                                <%= if get_page_status(page_type, @generated_pages) != "published" do %>
+                                <%= if get_page_status(page_type, @generated_pages) != "published" or
+                                       draft_waiting?(page_type, @generated_pages) do %>
                                   <button
                                     phx-click="publish_page"
                                     phx-disable-with={gettext("Publishing...")}
@@ -508,8 +516,12 @@
                                 phx-value-page_type={page_type}
                                 phx-value-language={@selected_generation_language}
                                 data-confirm={
-                                  if page_generated?(page_type, @generated_pages),
-                                    do:
+                                  if language_generated?(
+                                       page_type,
+                                       @selected_generation_language,
+                                       @generated_pages
+                                     ),
+                                     do:
                                       gettext(
                                         "This replaces the page's current text with the template, even when it is published. Continue?"
                                       )

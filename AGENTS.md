@@ -235,6 +235,17 @@ breaks consumers, never this repo).
   otherwise, and creates the `"legal"` group when it succeeds. Without any
   store, `enable_system/0` succeeds (consent widget and log work) and
   `render_page/2` hands a host the rendered Markdown to serve itself.
+- **A language added to a published page goes to a draft version.** Status
+  belongs to Publishing's version, not to a language, so adding one to the live
+  version publishes it unreviewed. `update_existing_legal_post/3` writes it to
+  the newest unscheduled draft after the live version, or a copy of the live one
+  (`create_version_from/4`, an **optional** `PageStore` callback: a host store
+  without it gets `{:error, :draft_version_unsupported}`). A language the live
+  version has is rewritten in place, and in the draft too when its copy there
+  is unedited. Publishing's `list_posts/1` describes the newest version, so
+  `list_generated_pages/0` takes `updated_at` from the live one: a draft must
+  not move the consent version. `publish_page/2` publishes the waiting draft
+  (`:draft_version` in the list) by default.
 - **Locale-keyed templates:** bundled `{name}.eex` (English), `{name}.et.eex`,
   `{name}.ru.eex`. `TemplateGenerator.resolve/2` tries the full code, then the
   base language (`et-EE` → `et`), parent app before bundled, then English, and

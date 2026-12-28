@@ -524,6 +524,18 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
     Enum.any?(generated_pages, fn p -> p.slug == page_slug end)
   end
 
+  # Whether generating would replace text: the page has this language already.
+  defp language_generated?(page_slug, language, generated_pages) do
+    Enum.any?(generated_pages, fn page ->
+      page.slug == page_slug and is_map_key(page[:language_statuses] || %{}, language)
+    end)
+  end
+
+  # A draft waiting beside the page's live version.
+  defp draft_waiting?(page_slug, generated_pages) do
+    Enum.any?(generated_pages, &(&1.slug == page_slug and &1[:draft_version] != nil))
+  end
+
   # Helper to get page status
   defp get_page_status(page_slug, generated_pages) do
     case Enum.find(generated_pages, fn p -> p.slug == page_slug end) do

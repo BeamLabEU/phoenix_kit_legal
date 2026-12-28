@@ -40,4 +40,6 @@ defmodule PhoenixKit.Modules.Legal.PageStore.None do
   def add_language_to_post(_group, _uuid, _language, _version), do: @unavailable
   @impl true
   def restore_post(_group, _uuid), do: @unavailable
+  @impl true
+  def create_version_from(_group, _uuid, _source, _opts), do: @unavailable
 end

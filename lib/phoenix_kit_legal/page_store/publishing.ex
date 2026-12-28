@@ -51,4 +51,7 @@ defmodule PhoenixKit.Modules.Legal.PageStore.Publishing do
 
   @impl true
   def restore_post(group, uuid), do: Publishing.restore_post(group, uuid)
+  @impl true
+  def create_version_from(group, uuid, source, opts),
+    do: Publishing.create_version_from(group, uuid, source, %{}, opts)
 end

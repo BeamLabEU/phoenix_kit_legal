@@ -1160,6 +1160,10 @@ defmodule PhoenixKit.Modules.Legal do
   @doc """
   Generate a legal page from template.
 
+  A new page is a draft. A language the page already has is rewritten in
+  place, published or not. A language a published page lacks is written to a
+  draft version beside the live one, which `publish_page/2` then publishes.
+
   ## Parameters
   - page_type: Page type slug (e.g., "privacy-policy")
   - opts: Keyword options
@@ -1454,8 +1458,8 @@ defmodule PhoenixKit.Modules.Legal do
   - page_slug: The slug of the page to publish (e.g., "cookie-policy")
   - opts: Keyword options
     - :scope - User scope for the audit trail
-    - :version - Version number to publish (defaults to the post's current
-      version, which is what a freshly generated or regenerated page has)
+    - :version - Version number to publish (defaults to the draft waiting
+      beside the live version, if any, else to the post's current version)
 
   ## Returns
   - `{:ok, post}` on success — the post re-read after publishing, so its
@@ -1479,7 +1483,8 @@ defmodule PhoenixKit.Modules.Legal do
         # changing nothing — the version stayed "draft", `active_version_uuid`
         # stayed NULL, and the public URL 404'd, including from the admin
         # "Publish" button. Silent because update_post/4 still succeeds (#11).
-        version = Keyword.get(opts, :version) || post[:version] || 1
+        version =
+          Keyword.get(opts, :version) || waiting_draft_version(post) || post[:version] || 1
 
         case publishing_module().publish_version(@legal_blog_slug, post.uuid, version,
                actor_uuid: actor_uuid(scope)
@@ -1559,7 +1564,9 @@ defmodule PhoenixKit.Modules.Legal do
           # manual setting: editing a policy page never bumped the consent
           # version, so visitors were never re-prompted to consent. The metadata
           # read stays as a fallback for older Publishing releases.
-          updated_at: post[:content_updated_at] || get_in(post, [:metadata, :updated_at]),
+          updated_at: live_updated_at(post),
+          # A draft waiting beside the live version, or nil.
+          draft_version: waiting_draft_version(post),
           language_statuses: post[:language_statuses] || %{},
           available_languages: post[:available_languages] || []
         }
@@ -1572,6 +1579,21 @@ defmodule PhoenixKit.Modules.Legal do
       require Logger
       Logger.error("Legal.list_generated_pages failed: #{inspect(e)}")
       []
+  end
+
+  # The list describes each post's newest version. With a draft beside the live
+  # one that is the draft's timestamp, and the consent version derived from it
+  # would ask every visitor again before the text they see has changed.
+  defp live_updated_at(post) do
+    live = live_version(post)
+
+    with true <- live != nil and post[:version] != live,
+         {:ok, %{content_updated_at: %{} = updated_at}} <-
+           publishing_module().read_post(@legal_blog_slug, post.slug) do
+      updated_at
+    else
+      _ -> post[:content_updated_at] || get_in(post, [:metadata, :updated_at])
+    end
   end
 
   @doc """
@@ -1931,31 +1953,108 @@ defmodule PhoenixKit.Modules.Legal do
     end
   end
 
-  # Handles updating a legal post that already exists.
-  # If the language already exists on the post, reads the language-specific version directly.
-  # If the language does not exist, calls add_language_to_post to create the slot.
+  # Handles updating a legal post that already exists. A language the post has
+  # is rewritten where it is, published or not (the settings page asks first).
+  # A language the live version lacks goes to a draft beside it: status belongs
+  # to the version, so adding it to the live one would publish it unreviewed.
+  defp update_existing_legal_post(existing_post, page, scope) do
+    cond do
+      page.language in (existing_post[:available_languages] || []) ->
+        rewrite_language(existing_post, page, scope)
+
+      live_version(existing_post) ->
+        with {:ok, draft} <- draft_beside_live(existing_post, page, scope) do
+          write_language(draft, page, scope)
+        end
+
+      true ->
+        write_language(existing_post, page, scope)
+    end
+  end
+
+  # The draft waiting beside the live version, so that several languages
+  # collect in one draft; a copy of the live version when there is none.
+  defp draft_beside_live(post, page, scope) do
+    store = publishing_module()
+
+    case waiting_draft_version(post) do
+      nil ->
+        if function_exported?(store, :create_version_from, 4),
+          do:
+            store.create_version_from(@legal_blog_slug, post.uuid, live_version(post),
+              scope: scope
+            ),
+          else: {:error, :draft_version_unsupported}
+
+      version ->
+        store.read_post(@legal_blog_slug, page.slug, post[:language], version)
+    end
+  end
+
+  # A draft holds copies of the live texts. One nobody edited is rewritten
+  # with the live text, or publishing the draft would bring the old text back.
+  defp rewrite_language(post, page, scope) do
+    draft = waiting_draft_version(post)
+
+    with {:ok, slot} <- read_language(page.slug, page.language, post[:version] || 1),
+         {:ok, updated} <- update_translation(slot, page, scope),
+         :ok <- rewrite_draft_copy(draft, slot, page, scope) do
+      {:ok, updated}
+    end
+  end
+
+  defp rewrite_draft_copy(nil, _live_slot, _page, _scope), do: :ok
+
+  defp rewrite_draft_copy(version, %{content: content, language: language}, page, scope) do
+    case read_language(page.slug, language, version) do
+      {:ok, %{content: ^content, language: ^language} = copy} ->
+        with {:ok, _} <- update_translation(copy, page, scope), do: :ok
+
+      # Edited, or without this language: the draft keeps what it has.
+      {:ok, _} ->
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
   # Note: add_language_to_post must NOT be called for an already-existing language — it falls into
   # a code path in Publishing that uses read_back_post with db_post=nil, causing it to look up a
   # UUID as a slug and return {:error, :not_found}.
-  defp update_existing_legal_post(existing_post, page, scope) do
-    language = page.language
-    version = existing_post[:version] || 1
-
-    slot =
-      if language in (existing_post[:available_languages] || []) do
-        publishing_module().read_post(@legal_blog_slug, page.slug, language, version)
-      else
-        publishing_module().add_language_to_post(
-          @legal_blog_slug,
-          existing_post.uuid,
-          language,
-          version
-        )
+  defp write_language(post, page, scope) do
+    if page.language in (post[:available_languages] || []) do
+      with {:ok, slot} <- read_language(page.slug, page.language, post[:version] || 1) do
+        update_translation(slot, page, scope)
       end
-
-    with {:ok, lang_post} <- slot do
-      update_translation(lang_post, page, scope)
+    else
+      add_translation(post, page, scope)
     end
+  end
+
+  defp read_language(slug, language, version),
+    do: publishing_module().read_post(@legal_blog_slug, slug, language, version)
+
+  # The number of the version visitors are served, or nil.
+  defp live_version(post) do
+    Enum.find_value(post[:version_statuses] || %{}, fn {number, status} ->
+      status == "published" && number
+    end)
+  end
+
+  # The newest draft made after the live version, or nil. One scheduled to go
+  # live by itself is left alone: text added to it would skip the review.
+  defp waiting_draft_version(post) do
+    live = live_version(post)
+    scheduled = post[:version_schedules] || %{}
+
+    drafts =
+      for {number, "draft"} <- post[:version_statuses] || %{},
+          live && number > live,
+          not is_map_key(scheduled, number),
+          do: number
+
+    Enum.max(drafts, fn -> nil end)
   end
 
   defp update_translation(%{language: language} = post, %{language: language} = page, scope) do
