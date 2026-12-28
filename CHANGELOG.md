@@ -1,5 +1,82 @@
 # Changelog
 
+## 0.9.0 - 2026-12-28
+
+Requires `phoenix_kit >= 3.14.1 and < 4.0.0` (was `>= 3.5.0`): hosts on core
+3.5–3.14.0 must upgrade core first.
+
+**After upgrading:**
+
+- **Generate the Cookie Policy again** if the consent banner is on. The
+  banner's data-collection entry now lists a new session item
+  (`pk_consent_account`), so **Settings → Legal → What this site collects**
+  says the list has changed since the policy was generated.
+- **Check code that reads `marketing` consent.** It is now refused while the
+  browser sends Global Privacy Control, see below.
+- **Check the text of generated Cookie Policies on sites with CCPA
+  selected.** The old template said the site honors Do Not Track. Nothing in
+  this package does.
+
+### Added
+
+- **Global Privacy Control.** A browser that sends it (`Sec-GPC: 1`) is taken
+  as an opt-out of sale and sharing, the `marketing` category.
+  `Consent.status(conn, "marketing")` answers `:denied`, with no decision and
+  over a grant made without the signal. The banner script holds marketing
+  scripts back and denies Google's `ad_*` signals, and the banner and the
+  preferences say why. A grant the visitor makes there while the signal is on
+  stands (`g` in the cookie). Analytics is not affected.
+- **Shared browsers in the consent log.** When a signed-in user's latest
+  entries do not hold the decision in force (made signed out, or by another
+  account), it is logged for them with the source `"sync"`, never over their
+  own later refusal. `GET {prefix}/api/consent` answers `attributed` for a
+  signed-in visitor, and `gpc_grant`.
+- `Consent.gpc_categories/0`, `Consent.attributed?/2` and
+  `ConsentLog.latest_for/2`.
+- Acceptable Use can be generated from the settings page, as an optional page
+  of every framework.
+- The settings page asks before generating over a page that already exists.
+
+### Changed
+
+- `Legal.consent_widget_enabled?/0` is false while the Legal module is
+  disabled.
+- `Legal.get_unpublished_required_pages/0` asks for the selected frameworks'
+  pages instead of always the Cookie Policy and the Privacy Policy.
+- A trashed legal page is a note on the settings page and no longer offers
+  the Reset that deletes every legal page, published ones included.
+- Generating a page first in a language other than the primary one also
+  writes the primary language's draft, which was left empty.
+- The Cookie Policy says that the site does not respond to Do Not Track, and the
+  Privacy Policy points to its contact section when no DPO email is set.
+- Settings read on every page come from the settings cache. Code that changes
+  them, or writes a policy from them, reads the stored value.
+- JSON goes through Elixir's built-in `JSON` module instead of Jason.
+
+### Deprecated
+
+- `Legal.update_company_info/2`. Edit the company in core's Organization
+  settings, which Legal reads first. It will be removed in the next major
+  release.
+
+### Fixed
+
+- `ConsentLog.get_consent_status/1` without a user or a session returned
+  other visitors' choices. It returns an empty map now, and two decisions made
+  in the same second are ordered.
+- The automatic policy version compared dates by day of the month first, so
+  a newer policy could fail to ask visitors again.
+- The banner's colours under daisyUI 5.
+- The settings page showed raw Elixir terms for errors, reported Generate All
+  as a success when pages had failed, saved a stale consent mode after a
+  framework change, reset "Hide for authenticated users" when its checkbox
+  was not on the page, and could not save the icon position core seeds.
+- On hosts with several nodes, changing frameworks or generating a page could
+  start from another node's old settings, including the list of entries hidden
+  from the policy.
+- Install instructions: the component example follows the settings, and no
+  router entry is needed.
+
 ## 0.8.0 - 2026-11-29
 
 Requires `phoenix_kit >= 3.5.0 and < 4.0.0` (was `>= 2.65.0`): hosts on core
