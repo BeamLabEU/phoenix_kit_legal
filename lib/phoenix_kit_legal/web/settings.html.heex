@@ -713,24 +713,24 @@
                     </div>
                   </div>
                 <% else %>
-                  <%!-- Notice mode options --%>
-                  <div class="fieldset">
-                    <.checkbox
-                      name="hide_for_authenticated"
-                      checked={@hide_for_authenticated}
-                      label={gettext("Hide for authenticated users")}
-                    >
-                      <:description>
-                        {gettext(
-                          "Don't show consent banner to logged-in users (they agreed via Terms)"
-                        )}
-                      </:description>
-                    </.checkbox>
-                  </div>
-
                   <%!-- Hidden icon_position for notice mode (keep current value) --%>
                   <input type="hidden" name="icon_position" value={@icon_position} />
                 <% end %>
+
+                <%!-- In both modes: the component hides itself in either --%>
+                <div class="fieldset">
+                  <.checkbox
+                    name="hide_for_authenticated"
+                    checked={@hide_for_authenticated}
+                    label={gettext("Hide for authenticated users")}
+                  >
+                    <:description>
+                      {gettext(
+                        "Don't show consent banner to logged-in users (they agreed via Terms)"
+                      )}
+                    </:description>
+                  </.checkbox>
+                </div>
 
                 <%!-- Policy Version Info --%>
                 <div class="fieldset">

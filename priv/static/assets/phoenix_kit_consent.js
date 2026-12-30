@@ -1542,15 +1542,19 @@
   // Auto-init. The LiveView hook may already have initialized via `mounted`;
   // the `initialized` guard prevents a second run.
   // The server decides visibility at render time: with a server-rendered
-  // `#pk-consent-root`, initialize from it; without one, do nothing — the
-  // user is signed in (hidden) or the widget is off.
+  // `#pk-consent-root`, initialize from it. `#pk-consent-hidden` stands in
+  // its place when the banner is hidden for a signed-in user: the settings
+  // are the same and the banner's elements are absent, so a decision already
+  // made, and Global Privacy Control, still apply and nothing is shown.
   //
-  // The exception is a page that was relying on the older bundled copy to
-  // inject the widget (a host layout with no component in it). Having
-  // retired that copy, this script injects in its place.
+  // A page with neither was relying on the older bundled copy to inject the
+  // widget (a host layout with no component in it), or the widget is off.
+  // Having retired that copy, this script injects in its place; without that
+  // copy it does nothing.
   function autoInit() {
     if (PhoenixKitConsent.initialized) return;
-    var root = document.getElementById("pk-consent-root");
+    var root = document.getElementById("pk-consent-root") ||
+      document.getElementById("pk-consent-hidden");
     if (root) {
       initFromElement(root);
     } else if (previous) {

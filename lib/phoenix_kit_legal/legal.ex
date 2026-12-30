@@ -617,8 +617,8 @@ defmodule PhoenixKit.Modules.Legal do
   @doc """
   Returns true if the cookie consent widget should be hidden for authenticated users.
 
-  When true, the `cookie_consent/1` component renders nothing for authenticated users
-  (both strict and notice modes). Requires `phoenix_kit_current_scope` to be passed
+  When true, the `cookie_consent/1` component shows nothing to authenticated users
+  (both strict and notice modes); a decision they already made still applies. Requires `phoenix_kit_current_scope` to be passed
   to the component — without it, this setting has no effect.
 
   Default: `true`.

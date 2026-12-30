@@ -299,8 +299,9 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
   @impl true
   def handle_event("save_consent_settings", params, socket) do
     consent_mode = params["consent_mode"] || "strict"
-    # The checkbox is rendered in notice mode only; a form without it keeps
-    # the stored value rather than reading the absence as "false".
+    # A form without the checkbox (a page opened before it was shown in strict
+    # mode too) keeps the stored value rather than reading the absence as
+    # "false".
     hide_for_auth =
       case Map.fetch(params, "hide_for_authenticated") do
         {:ok, value} -> value == "true"
@@ -585,7 +586,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
     do: gettext("The page no longer exists. Generate it again.")
 
   # Publishing answers `:not_found` for a missing page, language version or
-  # group alike, and on a generate or a reset as well: "generate it again"
+  # group alike, and on a generate as well: "generate it again"
   # would be wrong there.
   def error_text(:not_found),
     do: gettext("Publishing could not find the page, its language version or its group.")

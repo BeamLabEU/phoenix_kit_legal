@@ -154,6 +154,22 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
              SettingsLive.handle_event("toggle_preview_gpc", %{}, on)
   end
 
+  test "the hide-for-signed-in box is shown in both consent modes", %{source: source} do
+    # The setting is on by default and applies in both modes, so a box only
+    # notice mode shows leaves a strict site no way to turn it off.
+    assert [_, form] = String.split(source, ~s(phx-submit="save_consent_settings"))
+
+    assert [_, after_strict] =
+             String.split(form, ~s(<%= if @consent_mode == "strict" do %>), parts: 2)
+
+    # The strict/notice block closes with the notice mode's hidden position.
+    assert [by_mode, both_modes] =
+             String.split(after_strict, ~r/name="icon_position" value=[^>]*>\s*<% end %>/)
+
+    refute by_mode =~ ~s(name="hide_for_authenticated")
+    assert both_modes =~ ~s(name="hide_for_authenticated")
+  end
+
   test "the dead Reset Legal Pages block is gone", %{source: source} do
     refute source =~ "reset_legal_pages"
     refute source =~ "Issues detected with legal pages"

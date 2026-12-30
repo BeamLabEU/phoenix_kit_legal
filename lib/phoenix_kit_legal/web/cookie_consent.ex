@@ -107,11 +107,42 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
       "What each category covers, as category => titles. Default: what the site's modules declare"
 
   def cookie_consent(assigns) do
+    assigns = assign_script_settings(assigns)
+
     if should_hide_for_user?(assigns[:phoenix_kit_current_scope]) do
-      ~H""
+      # Not nothing: the banner script injects a widget of its own on a page
+      # that has neither element, which is how a hidden banner came back. From
+      # this one it applies the decision already made, and shows no banner.
+      ~H"""
+      <div id="pk-consent-hidden" hidden {@script_settings}></div>
+      """
     else
       render_cookie_consent(assigns)
     end
+  end
+
+  # What the banner script reads, on the widget and on its hidden stand-in.
+  defp assign_script_settings(assigns) do
+    # Icon only shown in strict mode with opt-in frameworks
+    show_icon =
+      assigns.consent_mode == "strict" and
+        Enum.any?(assigns.frameworks, &(&1 in @opt_in_frameworks))
+
+    assigns
+    |> assign(:show_icon, show_icon)
+    |> assign(:script_settings, %{
+      "data-frameworks" => JSON.encode!(assigns.frameworks),
+      "data-consent-mode" => assigns.consent_mode,
+      "data-policy-version" => assigns.policy_version,
+      "data-google-consent-mode" => to_string(assigns.google_consent_mode),
+      "data-icon-position" => assigns.icon_position,
+      "data-show-icon" => to_string(show_icon),
+      "data-consent-endpoint" => Legal.consent_endpoint(),
+      "data-cookie-name" => Consent.cookie_name(),
+      "data-cookie-days" => Consent.cookie_days(),
+      "data-reload-on-withdrawal" => to_string(Consent.reload_on_withdrawal?()),
+      "data-account" => account_marker(assigns[:phoenix_kit_current_scope])
+    })
   end
 
   defp should_hide_for_user?(%Scope{} = scope) do
@@ -134,8 +165,9 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
   # Which account the page is for, as a short one-way marker, so the banner
   # script can compare its decision with the server again when another
   # account signs in on the same tab. Empty when the page is for nobody; left
-  # out when the caller did not pass the scope (core's layouts do not), and
-  # then the comparison waits for the next browser session.
+  # out when the caller did not pass the scope (core 3.14.1 and older do not
+  # in their own layouts), and then the comparison waits for the next browser
+  # session.
   @doc false
   @spec account_marker(term()) :: String.t() | nil
   def account_marker(%Scope{} = scope) do
@@ -154,36 +186,17 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
   def account_marker(_scope), do: nil
 
   defp render_cookie_consent(assigns) do
-    # Icon only shown in strict mode with opt-in frameworks
-    show_icon =
-      assigns.consent_mode == "strict" and
-        Enum.any?(assigns.frameworks, &(&1 in @opt_in_frameworks))
-
     assigns =
       assigns
       |> assign(:categories, translated_categories())
-      |> assign(:show_icon, show_icon)
       |> assign(:purposes, assigns[:purposes] || Legal.consent_purposes())
-      |> assign(:consent_endpoint, Legal.consent_endpoint())
-      |> assign(:cookie_days, Consent.cookie_days())
-      |> assign(:reload_on_withdrawal, Consent.reload_on_withdrawal?())
 
     ~H"""
     <div
       id="pk-consent-root"
       phx-hook="CookieConsent"
-      data-frameworks={JSON.encode!(@frameworks)}
-      data-consent-mode={@consent_mode}
-      data-policy-version={@policy_version}
-      data-google-consent-mode={to_string(@google_consent_mode)}
-      data-icon-position={@icon_position}
-      data-show-icon={to_string(@show_icon)}
-      data-consent-endpoint={@consent_endpoint}
-      data-cookie-name={Consent.cookie_name()}
-      data-cookie-days={@cookie_days}
-      data-reload-on-withdrawal={to_string(@reload_on_withdrawal)}
-      data-account={account_marker(@phoenix_kit_current_scope)}
       class={["pk-consent-widget", @class]}
+      {@script_settings}
     >
       <%!-- Custom Styles using daisyUI CSS variables --%>
       <style nonce={CSP.nonce(:style)}>

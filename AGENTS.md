@@ -121,8 +121,12 @@ breaks consumers, never this repo).
   place) and, having retired it, injects the widget itself on pages with no
   server-rendered `#pk-consent-root`. Keep that takeover until core drops its
   copy; a change to the banner made only here is invisible on most hosts
-  without it. `LiveViewTest` runs no browser JS — verify banner changes in a
-  browser, on a host page that has no component in its layout.
+  without it. Because of that injection the component never renders nothing:
+  hidden for a signed-in user it leaves `#pk-consent-hidden` with the same
+  `data-*` settings, and the script starts from it with no banner. An empty
+  render brings the banner back. `LiveViewTest` runs no browser JS — verify
+  banner changes in a browser, on a host page that has no component in its
+  layout.
 - **Content-Security-Policy:** the widget has to pass a host's nonce policy
   (`script-src 'self' 'nonce-…'`). An inline `<style>`/`<script>` in `lib/`
   takes `nonce={CSP.nonce(:style)}` from `PhoenixKit.Modules.Legal.Web.CSP`
