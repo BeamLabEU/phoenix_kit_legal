@@ -205,8 +205,8 @@ defmodule PhoenixKit.Modules.Legal.SettingsWritersTest do
     end
 
     test "a form without the hide-for-authenticated box keeps the stored value" do
-      # The box is rendered in notice mode only: a strict-mode save must not
-      # read its absence as "false".
+      # A page opened before the box was shown in strict mode sends none: its
+      # absence must not be read as "false".
       form = Map.delete(consent_form(), "hide_for_authenticated")
 
       assert {:noreply, _socket} =

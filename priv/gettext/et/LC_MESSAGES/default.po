@@ -363,11 +363,6 @@ msgstr "Impordi üldsätetest"
 msgid "Integrate with Google Analytics/Ads consent signals"
 msgstr "Integreeri Google Analytics/Ads nõusolekusignaalidega"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:332
-#, elixir-autogen, elixir-format
-msgid "Issues detected with legal pages"
-msgstr "Õigusdokumentide lehtedega tuvastati probleeme"
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "Legal Pages"
@@ -388,11 +383,6 @@ msgstr "Õigusdokumentide seaded"
 msgid "Legal pages not published"
 msgstr "Õigusdokumentide lehed ei ole avaldatud"
 
-#: lib/phoenix_kit_legal/web/settings.ex:265
-#, elixir-autogen, elixir-format
-msgid "Legal pages reset successfully. You can now regenerate them."
-msgstr "Õigusdokumentide lehed lähtestati. Nüüd saad need uuesti genereerida."
-
 #: lib/phoenix_kit_legal/legal.ex:737
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:402
 #, elixir-autogen, elixir-format
@@ -405,11 +395,6 @@ msgstr "Halda oma küpsiste seadeid"
 #, elixir-autogen, elixir-format
 msgid "Marketing"
 msgstr "Turundus"
-
-#: lib/phoenix_kit_legal/web/settings.ex:269
-#, elixir-autogen, elixir-format
-msgid "No issues detected — reset not needed"
-msgstr "Probleeme ei tuvastatud — lähtestamine pole vajalik"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:475
 #, elixir-autogen, elixir-format
@@ -531,16 +516,6 @@ msgstr "Nõutav GDPR-vastavuseks. Jäta tühjaks, kui see ei ole asjakohane."
 msgid "Required for core functionality. These cannot be disabled."
 msgstr "Saidi toimimiseks hädavajalikud. Neid ei saa välja lülitada."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:345
-#, elixir-autogen, elixir-format
-msgid "Reset Legal Pages"
-msgstr "Lähtesta õigusdokumentide lehed"
-
-#: lib/phoenix_kit_legal/web/settings.ex:273
-#, elixir-autogen, elixir-format
-msgid "Reset failed: %{reason}"
-msgstr "Lähtestamine ebaõnnestus: %{reason}"
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Save DPO Contact"
@@ -611,11 +586,6 @@ msgstr "Nõusolekuvidina korralikuks toimimiseks peavad järgmised lehed olema a
 #, elixir-autogen, elixir-format
 msgid "This information will appear in your legal documents."
 msgstr "See teave kuvatakse sinu õigusdokumentides."
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:342
-#, elixir-autogen, elixir-format
-msgid "This will delete all legal pages and their group. You will need to regenerate them. Continue?"
-msgstr "See kustutab kõik õigusdokumentide lehed ja nende grupi. Need tuleb uuesti genereerida. Kas jätkata?"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:701
 #, elixir-autogen, elixir-format
@@ -904,11 +874,6 @@ msgstr "Importimine..."
 msgid "Publishing..."
 msgstr "Avaldamine..."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:341
-#, elixir-autogen, elixir-format
-msgid "Resetting..."
-msgstr "Lähtestamine..."
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:310
 #: lib/phoenix_kit_legal/web/settings.html.heex:837
 #, elixir-autogen, elixir-format
@@ -1016,11 +981,6 @@ msgid_plural "%{count} legal pages are in the trash; generating them again resto
 msgstr[0] "%{count} õiguslik leht on prügikastis; selle uuesti loomine taastab selle."
 msgstr[1] "%{count} õiguslikku lehte on prügikastis; nende uuesti loomine taastab need."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:731
-#, elixir-autogen, elixir-format
-msgid "Applies where the banner is rendered with the signed-in user's scope; PhoenixKit's own admin and dashboard layouts do not pass it yet, so the banner still shows there."
-msgstr "Kehtib seal, kus bänner kuvatakse sisselogitud kasutaja ulatusega; PhoenixKiti enda halduse ja töölaua paigutused seda veel ei edasta, nii et seal bänner ikka kuvatakse."
-
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:129
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
@@ -1035,3 +995,8 @@ msgstr "Märkab, kui selles brauseris logib sisse teine konto, et kehtivad valik
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server, and whether your browser sent Global Privacy Control"
 msgstr "Jätab meelde, et teie valikuid on meie serveriga juba võrreldud ja kas teie brauser saatis Global Privacy Controli signaali"
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:851
+#, elixir-autogen, elixir-format
+msgid "Show as a visitor whose browser sends Global Privacy Control"
+msgstr "Näita külastajana, kelle brauser saadab Global Privacy Controli"

@@ -6,6 +6,8 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
 
   use ExUnit.Case, async: true
 
+  alias PhoenixKitWeb.Live.Modules.Legal.Settings, as: SettingsLive
+
   @template Path.expand("../../../lib/phoenix_kit_legal/web/settings.html.heex", __DIR__)
 
   # Every opening tag of `name`, attributes and all. None of these tags holds
@@ -30,7 +32,6 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
       "generate_page" => "Generating...",
       "generate_all_pages" => "Generating...",
       "publish_page" => "Publishing...",
-      "reset_legal_pages" => "Resetting...",
       "import_dpo_email" => "Importing...",
       "import_dpo_address" => "Importing..."
     }
@@ -132,5 +133,45 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
 
     live = File.read!(Path.expand("../../../lib/phoenix_kit_legal/web/settings.ex", __DIR__))
     assert live =~ "assign(:publishing_installed, config.publishing_installed)"
+  end
+
+  test "the Preview can show the Global Privacy Control line", %{source: source} do
+    assert source =~ ~s(phx-click="toggle_preview_gpc")
+
+    assert [preview] =
+             Regex.run(~r/<p\s+:if=\{@preview_gpc\}[^>]*>\s*\{([^}]+)\}/s, source,
+               capture: :all_but_first
+             )
+
+    assert preview =~ "CookieConsent.gpc_notice()"
+
+    socket = %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}, preview_gpc: false}}
+
+    assert {:noreply, %{assigns: %{preview_gpc: true}} = on} =
+             SettingsLive.handle_event("toggle_preview_gpc", %{}, socket)
+
+    assert {:noreply, %{assigns: %{preview_gpc: false}}} =
+             SettingsLive.handle_event("toggle_preview_gpc", %{}, on)
+  end
+
+  test "the hide-for-signed-in box is shown in both consent modes", %{source: source} do
+    # The setting is on by default and applies in both modes, so a box only
+    # notice mode shows leaves a strict site no way to turn it off.
+    assert [_, form] = String.split(source, ~s(phx-submit="save_consent_settings"))
+
+    assert [_, after_strict] =
+             String.split(form, ~s(<%= if @consent_mode == "strict" do %>), parts: 2)
+
+    # The strict/notice block closes with the notice mode's hidden position.
+    assert [by_mode, both_modes] =
+             String.split(after_strict, ~r/name="icon_position" value=[^>]*>\s*<% end %>/)
+
+    refute by_mode =~ ~s(name="hide_for_authenticated")
+    assert both_modes =~ ~s(name="hide_for_authenticated")
+  end
+
+  test "the dead Reset Legal Pages block is gone", %{source: source} do
+    refute source =~ "reset_legal_pages"
+    refute source =~ "Issues detected with legal pages"
   end
 end

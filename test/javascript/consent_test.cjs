@@ -12,7 +12,7 @@ const decision = analytics => ({
 });
 const response = body => ({ok: true, status: 200, json: async () => body});
 
-function fixture(stored = null, pending = false, {gpc = false, account, session = new Map()} = {}) {
+function fixture(stored = null, pending = false, {gpc = false, account, session = new Map(), page = 'root', core = false} = {}) {
   const data = new Map(stored ? [
     ['pk_consent', JSON.stringify(stored)], ['pk_consent_version', '1.0']
   ] : []);
@@ -32,6 +32,13 @@ function fixture(stored = null, pending = false, {gpc = false, account, session 
         reloadOnWithdrawal: 'false', ...(account === undefined ? {} : {account})
       }
     });
+  }
+  // What the server rendered: the widget, the stand-in it leaves when the
+  // banner is hidden for a signed-in user, or no component at all.
+  if (page !== 'root') {
+    const root = elements.get('pk-consent-root');
+    elements.clear();
+    if (page === 'hidden') elements.set('pk-consent-hidden', root);
   }
   const listeners = new Map();
   const events = [];
@@ -56,6 +63,8 @@ function fixture(stored = null, pending = false, {gpc = false, account, session 
     fetch: (url, options) => new Promise(resolve => requests.push({url, ...options, resolve}))
   };
   context.window = context;
+  // Core's bundle, with its older copy of the manager, loads first.
+  if (core) context.PhoenixKitConsent = { initialized: false };
   vm.runInNewContext(source, context);
   return {
     context, data, requests, events, listeners, elements,
@@ -550,4 +559,35 @@ test('a page that does not say which account leaves the comparison alone', async
   hook.destroyed();
   hook.mounted.call({el: f.elements.get('pk-consent-root')});
   assert.equal(f.requests.length, 1);
+});
+
+// ---------------------------------------------------------------------------
+// The banner hidden for a signed-in user
+// ---------------------------------------------------------------------------
+
+const asksForConfig = f => f.requests.some(r => r.url.endsWith('/api/consent-config'));
+
+test('a page with no component gets the widget injected when core retired its copy', () => {
+  assert.equal(asksForConfig(fixture(null, false, {page: 'none', core: true})), true);
+  assert.equal(asksForConfig(fixture(null, false, {page: 'none'})), false);
+});
+
+test('a banner hidden for a signed-in user is not injected after all', () => {
+  const f = fixture(null, false, {page: 'hidden', core: true});
+  assert.equal(asksForConfig(f), false);
+  assert.equal(f.consent.initialized, true);
+});
+
+test('with the banner hidden, a decision already made still applies', () => {
+  const f = fixture(decision(true), false, {page: 'hidden', core: true});
+  const update = f.context.dataLayer.filter(args => args[1] === 'update').at(-1);
+  assert.equal(update[2].analytics_storage, 'granted');
+  assert.equal(update[2].ad_storage, 'denied');
+});
+
+test('with the banner hidden, no decision leaves Google denied in strict mode', () => {
+  const f = fixture(null, false, {page: 'hidden', core: true, gpc: true});
+  const calls = f.context.dataLayer.map(args => [args[1], args[2]]);
+  assert.equal(calls.find(([kind]) => kind === 'default')[1].analytics_storage, 'denied');
+  assert.equal(calls.filter(([kind]) => kind === 'update').at(-1)[1].ad_storage, 'denied');
 });

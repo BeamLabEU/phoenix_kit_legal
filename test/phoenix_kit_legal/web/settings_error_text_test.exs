@@ -40,14 +40,13 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.SettingsErrorTextTest do
     refute text =~ "not_found"
   end
 
-  test "the generate, publish and reset flashes go through error_text/1" do
+  test "the generate and publish flashes go through error_text/1" do
     # Read as source: the page needs Publishing and a database to render.
     source = File.read!(Path.expand("../../../lib/phoenix_kit_legal/web/settings.ex", __DIR__))
 
     for flash <- [
           "Failed to generate page: %{reason}",
-          "Failed to publish page: %{reason}",
-          "Reset failed: %{reason}"
+          "Failed to publish page: %{reason}"
         ] do
       assert source =~ ~s|gettext("#{flash}", reason: error_text(reason))|
     end

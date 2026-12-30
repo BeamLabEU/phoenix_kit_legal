@@ -363,11 +363,6 @@ msgstr ""
 msgid "Integrate with Google Analytics/Ads consent signals"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:332
-#, elixir-autogen, elixir-format
-msgid "Issues detected with legal pages"
-msgstr ""
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "Legal Pages"
@@ -388,11 +383,6 @@ msgstr ""
 msgid "Legal pages not published"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:265
-#, elixir-autogen, elixir-format
-msgid "Legal pages reset successfully. You can now regenerate them."
-msgstr ""
-
 #: lib/phoenix_kit_legal/legal.ex:737
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:402
 #, elixir-autogen, elixir-format
@@ -404,11 +394,6 @@ msgstr ""
 #: lib/phoenix_kit_legal/web/settings.ex:471
 #, elixir-autogen, elixir-format
 msgid "Marketing"
-msgstr ""
-
-#: lib/phoenix_kit_legal/web/settings.ex:269
-#, elixir-autogen, elixir-format
-msgid "No issues detected — reset not needed"
 msgstr ""
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:475
@@ -531,16 +516,6 @@ msgstr ""
 msgid "Required for core functionality. These cannot be disabled."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:345
-#, elixir-autogen, elixir-format
-msgid "Reset Legal Pages"
-msgstr ""
-
-#: lib/phoenix_kit_legal/web/settings.ex:273
-#, elixir-autogen, elixir-format
-msgid "Reset failed: %{reason}"
-msgstr ""
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Save DPO Contact"
@@ -610,11 +585,6 @@ msgstr ""
 #: lib/phoenix_kit_legal/web/settings.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "This information will appear in your legal documents."
-msgstr ""
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:342
-#, elixir-autogen, elixir-format
-msgid "This will delete all legal pages and their group. You will need to regenerate them. Continue?"
 msgstr ""
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:701
@@ -904,11 +874,6 @@ msgstr ""
 msgid "Publishing..."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:341
-#, elixir-autogen, elixir-format
-msgid "Resetting..."
-msgstr ""
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:310
 #: lib/phoenix_kit_legal/web/settings.html.heex:837
 #, elixir-autogen, elixir-format
@@ -1016,11 +981,6 @@ msgid_plural "%{count} legal pages are in the trash; generating them again resto
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:731
-#, elixir-autogen, elixir-format
-msgid "Applies where the banner is rendered with the signed-in user's scope; PhoenixKit's own admin and dashboard layouts do not pass it yet, so the banner still shows there."
-msgstr ""
-
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:129
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
@@ -1034,4 +994,9 @@ msgstr ""
 #: lib/phoenix_kit_legal/legal.ex:1097
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server, and whether your browser sent Global Privacy Control"
+msgstr ""
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:851
+#, elixir-autogen, elixir-format
+msgid "Show as a visitor whose browser sends Global Privacy Control"
 msgstr ""

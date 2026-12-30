@@ -41,11 +41,36 @@ defmodule PhoenixKit.Modules.Legal.CookieConsentTest do
     assert html =~ "pk-consent-root"
   end
 
-  test "returns empty output for authenticated scope when hide_for_authenticated? is true" do
+  # Never an empty render: on a page with neither element the banner script
+  # injects a widget of its own, so the banner came back for the very user it
+  # was hidden from.
+  test "leaves only the hidden stand-in for authenticated scope when hide_for_authenticated? is true" do
     PhoenixKit.Cache.put(:settings, @hide_key, "true")
-    html = render(phoenix_kit_current_scope: authenticated_scope())
-    refute html =~ "pk-consent-root"
-    assert String.trim(html) == ""
+
+    for mode <- ["strict", "notice"] do
+      html = render(consent_mode: mode, phoenix_kit_current_scope: authenticated_scope())
+
+      assert html =~ ~r/\A\s*<div id="pk-consent-hidden" hidden[^>]*><\/div>\s*\z/
+      refute html =~ "pk-consent-root"
+      refute html =~ "pk-consent-banner"
+    end
+  end
+
+  test "the hidden stand-in tells the script what the widget would" do
+    settings = fn html ->
+      ~r/<div id="pk-consent-(?:root|hidden)"[^>]*>/
+      |> Regex.run(html)
+      |> hd()
+      |> then(&Regex.scan(~r/data-[\w-]+="[^"]*"/, &1))
+      |> Enum.sort()
+    end
+
+    opts = [google_consent_mode: true, phoenix_kit_current_scope: authenticated_scope()]
+    hidden = settings.(render(opts))
+    PhoenixKit.Cache.put(:settings, @hide_key, "false")
+
+    assert length(hidden) >= 10
+    assert hidden == settings.(render(opts))
   end
 
   test "renders full widget for authenticated scope when hide_for_authenticated? is false" do

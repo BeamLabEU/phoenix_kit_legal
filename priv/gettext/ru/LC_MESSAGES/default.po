@@ -364,11 +364,6 @@ msgstr "Импортировать из общих настроек"
 msgid "Integrate with Google Analytics/Ads consent signals"
 msgstr "Интеграция с сигналами согласия Google Analytics/Ads"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:332
-#, elixir-autogen, elixir-format
-msgid "Issues detected with legal pages"
-msgstr "Обнаружены проблемы с юридическими страницами"
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "Legal Pages"
@@ -389,11 +384,6 @@ msgstr "Юридические настройки"
 msgid "Legal pages not published"
 msgstr "Юридические страницы не опубликованы"
 
-#: lib/phoenix_kit_legal/web/settings.ex:265
-#, elixir-autogen, elixir-format
-msgid "Legal pages reset successfully. You can now regenerate them."
-msgstr "Юридические страницы сброшены. Теперь их можно пересоздать."
-
 #: lib/phoenix_kit_legal/legal.ex:737
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:402
 #, elixir-autogen, elixir-format
@@ -406,11 +396,6 @@ msgstr "Управляйте настройками cookie"
 #, elixir-autogen, elixir-format
 msgid "Marketing"
 msgstr "Маркетинг"
-
-#: lib/phoenix_kit_legal/web/settings.ex:269
-#, elixir-autogen, elixir-format
-msgid "No issues detected — reset not needed"
-msgstr "Проблем не обнаружено — сброс не требуется"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:475
 #, elixir-autogen, elixir-format
@@ -532,16 +517,6 @@ msgstr "Требуется для соответствия GDPR. Оставьт�
 msgid "Required for core functionality. These cannot be disabled."
 msgstr "Необходимы для работы сайта. Их нельзя отключить."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:345
-#, elixir-autogen, elixir-format
-msgid "Reset Legal Pages"
-msgstr "Сбросить юридические страницы"
-
-#: lib/phoenix_kit_legal/web/settings.ex:273
-#, elixir-autogen, elixir-format
-msgid "Reset failed: %{reason}"
-msgstr "Сброс не удался: %{reason}"
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Save DPO Contact"
@@ -612,11 +587,6 @@ msgstr "Для корректной работы виджета согласия
 #, elixir-autogen, elixir-format
 msgid "This information will appear in your legal documents."
 msgstr "Эта информация будет указана в ваших юридических документах."
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:342
-#, elixir-autogen, elixir-format
-msgid "This will delete all legal pages and their group. You will need to regenerate them. Continue?"
-msgstr "Это удалит все юридические страницы и их группу. Их нужно будет пересоздать. Продолжить?"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:701
 #, elixir-autogen, elixir-format
@@ -906,11 +876,6 @@ msgstr "Импорт..."
 msgid "Publishing..."
 msgstr "Публикация..."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:341
-#, elixir-autogen, elixir-format
-msgid "Resetting..."
-msgstr "Сброс..."
-
 #: lib/phoenix_kit_legal/web/settings.html.heex:310
 #: lib/phoenix_kit_legal/web/settings.html.heex:837
 #, elixir-autogen, elixir-format
@@ -1021,11 +986,6 @@ msgstr[0] "%{count} юридическая страница в корзине; �
 msgstr[1] "%{count} юридические страницы в корзине; повторная генерация восстановит их."
 msgstr[2] "%{count} юридических страниц в корзине; повторная генерация восстановит их."
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:731
-#, elixir-autogen, elixir-format
-msgid "Applies where the banner is rendered with the signed-in user's scope; PhoenixKit's own admin and dashboard layouts do not pass it yet, so the banner still shows there."
-msgstr "Действует там, где баннер выводится с областью вошедшего пользователя; собственные шаблоны админки и панели PhoenixKit её пока не передают, поэтому там баннер всё равно показывается."
-
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:129
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
@@ -1040,3 +1000,8 @@ msgstr "Замечает, когда в этом браузере входит �
 #, elixir-autogen, elixir-format
 msgid "Remembers that your choices were already compared with our server, and whether your browser sent Global Privacy Control"
 msgstr "Запоминает, что ваш выбор уже сверен с нашим сервером, и отправил ли ваш браузер сигнал Global Privacy Control"
+
+#: lib/phoenix_kit_legal/web/settings.html.heex:851
+#, elixir-autogen, elixir-format
+msgid "Show as a visitor whose browser sends Global Privacy Control"
+msgstr "Показать как для посетителя, чей браузер отправляет Global Privacy Control"
