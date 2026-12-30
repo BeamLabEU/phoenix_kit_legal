@@ -87,12 +87,12 @@ msgstr "Інформацію про компанію не налаштовано
 #: lib/phoenix_kit_legal/web/settings.html.heex:65
 #, elixir-autogen, elixir-format
 msgid "Compliance Frameworks"
-msgstr "Стандарти відповідності"
+msgstr "Вимоги законодавства"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Configure compliance frameworks, company information, and generate legal pages."
-msgstr "Налаштуйте стандарти відповідності, інформацію про компанію та згенеруйте правові сторінки."
+msgstr "Налаштуйте вимоги законодавства та інформацію про компанію й згенеруйте правові сторінки."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:563
 #, elixir-autogen, elixir-format
@@ -226,7 +226,7 @@ msgstr "Увімкнути банер cookie"
 #: lib/phoenix_kit_legal/web/settings.html.heex:56
 #, elixir-autogen, elixir-format
 msgid "Enable Publishing"
-msgstr "Увімкнути Публікації"
+msgstr "Увімкнути «Публікації»"
 
 #: lib/phoenix_kit_legal/legal.ex:748
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:44
@@ -263,7 +263,7 @@ msgstr "Не вдалося зберегти контакт DPO"
 #: lib/phoenix_kit_legal/web/settings.ex:113
 #, elixir-autogen, elixir-format
 msgid "Failed to save frameworks"
-msgstr "Не вдалося зберегти стандарти"
+msgstr "Не вдалося зберегти вибрані вимоги"
 
 #: lib/phoenix_kit_legal/web/settings.ex:360
 #, elixir-autogen, elixir-format
@@ -305,7 +305,7 @@ msgstr "Згенерувати всі обов'язкові сторінки"
 #: lib/phoenix_kit_legal/web/settings.html.heex:357
 #, elixir-autogen, elixir-format
 msgid "Generate legal pages based on selected frameworks."
-msgstr "Згенеруйте правові сторінки на основі вибраних стандартів."
+msgstr "Згенеруйте правові сторінки відповідно до вибраних вимог."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:543
 #, elixir-autogen, elixir-format
@@ -331,7 +331,7 @@ msgstr "Допоможіть нам зрозуміти, як ви користу
 #: lib/phoenix_kit_legal/web/settings.html.heex:725
 #, elixir-autogen, elixir-format
 msgid "Hide for authenticated users"
-msgstr "Приховувати для користувачів, які увійшли"
+msgstr "Приховувати від користувачів, які увійшли"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:697
 #, elixir-autogen, elixir-format
@@ -409,7 +409,7 @@ msgstr "Повідомлення"
 #: lib/phoenix_kit_legal/web/settings.html.heex:681
 #, elixir-autogen, elixir-format
 msgid "Opt-in framework selected (GDPR, UK GDPR, LGPD, or PIPEDA)"
-msgstr "Вибрано стандарт із попередньою згодою (opt-in): GDPR, UK GDPR, LGPD або PIPEDA"
+msgstr "Вибрано закон із попередньою згодою (opt-in): GDPR, UK GDPR, LGPD або PIPEDA"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:427
 #, elixir-autogen, elixir-format
@@ -468,7 +468,7 @@ msgstr "Для правових сторінок потрібен модуль �
 #: lib/phoenix_kit_legal/web/settings.html.heex:144
 #, elixir-autogen, elixir-format
 msgid "Reg. No:"
-msgstr "Реєстр. №:"
+msgstr "Реєстраційний №:"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:514
 #, elixir-autogen, elixir-format
@@ -535,12 +535,12 @@ msgstr "Зберегти налаштування"
 #: lib/phoenix_kit_legal/web/settings.html.heex:688
 #, elixir-autogen, elixir-format
 msgid "Select an opt-in framework to enable the floating icon"
-msgstr "Виберіть стандарт із попередньою згодою (opt-in), щоб увімкнути значок у куті сторінки"
+msgstr "Виберіть закон із попередньою згодою (opt-in), щоб увімкнути значок у куті сторінки"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:419
 #, elixir-autogen, elixir-format
 msgid "Select compliance frameworks above to see required pages."
-msgstr "Виберіть вище стандарти відповідності, щоб побачити обов'язкові сторінки."
+msgstr "Виберіть вище вимоги законодавства, щоб побачити обов'язкові сторінки."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:67
 #, elixir-autogen, elixir-format
@@ -606,7 +606,7 @@ msgstr "Використовуються для персоналізованої
 #: lib/phoenix_kit_legal/web/settings.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "VAT:"
-msgstr "ПДВ:"
+msgstr "Номер ПДВ:"
 
 #: lib/phoenix_kit_legal/legal.ex:731
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:322
@@ -662,7 +662,7 @@ msgstr "Уже запущений скрипт зупинити неможлив
 #: lib/phoenix_kit_legal/data_collection.ex:262
 #, elixir-autogen, elixir-format
 msgid "Collected without asking"
-msgstr "Збирається без запиту"
+msgstr "Збирається без запиту згоди"
 
 #: lib/phoenix_kit_legal/legal.ex:728
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:463
@@ -673,12 +673,12 @@ msgstr "Охоплює:"
 #: lib/phoenix_kit_legal/web/settings.html.heex:947
 #, elixir-autogen, elixir-format
 msgid "Declared by the modules that collect it. Ticked entries are named in the cookie banner and in the generated Cookie Policy. How each one is collected is set in its own module."
-msgstr "Перелік формують модулі, які збирають ці дані. Позначені записи називаються в банері cookie та в згенерованій Політиці щодо файлів cookie. Спосіб збору для кожного запису налаштовується в його модулі."
+msgstr "Перелік формують модулі, які збирають ці дані. Позначені записи згадуються в банері cookie та в згенерованій Політиці щодо файлів cookie. Спосіб збору для кожного запису налаштовується в його модулі."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:772
 #, elixir-autogen, elixir-format
 msgid "Each decision is reported to the server, which sets a signed cookie that server-side collection obeys."
-msgstr "Кожне рішення передається на сервер, який встановлює підписаний файл cookie; збір даних на боці сервера дотримується його."
+msgstr "Кожне рішення передається на сервер, який встановлює підписаний файл cookie; збір даних на боці сервера здійснюється згідно з цим файлом."
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:804
 #, elixir-autogen, elixir-format
@@ -688,7 +688,7 @@ msgstr "Зберігати разом із ним хеш User-Agent браузе
 #: lib/phoenix_kit_legal/web/settings.html.heex:780
 #, elixir-autogen, elixir-format
 msgid "Keep a log of each decision"
-msgstr "Вести журнал кожного рішення"
+msgstr "Записувати кожне рішення в журнал"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:792
 #, elixir-autogen, elixir-format
@@ -728,7 +728,7 @@ msgstr "Наш законний інтерес"
 #: lib/phoenix_kit_legal/data_collection.ex:270
 #, elixir-autogen, elixir-format
 msgid "Our legitimate interest; you may object"
-msgstr "Наш законний інтерес; ви можете заперечити"
+msgstr "Наш законний інтерес; ви можете заперечити проти цього"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:770
 #, elixir-autogen, elixir-format
@@ -758,7 +758,7 @@ msgstr "Зберігає ваш вибір щодо приватності дл�
 #: lib/phoenix_kit_legal/web/settings.html.heex:977
 #, elixir-autogen, elixir-format
 msgid "Tell visitors about %{title}"
-msgstr "Повідомляти відвідувачів: %{title}"
+msgstr "Повідомляти відвідувачам: %{title}"
 
 #: lib/phoenix_kit_legal/legal.ex:1125
 #, elixir-autogen, elixir-format
@@ -988,12 +988,12 @@ msgstr[2] "%{count} правових сторінок у кошику; повт�
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:129
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
-msgstr "У вашому браузері ввімкнено Global Privacy Control, тому ми вважаємо це відмовою від продажу та передавання даних: маркетинг вимкнено."
+msgstr "У вашому браузері ввімкнено Global Privacy Control, тому ми вважаємо це відмовою від продажу та поширення ваших персональних даних: категорію «Маркетинг» вимкнено."
 
 #: lib/phoenix_kit_legal/legal.ex:1106
 #, elixir-autogen, elixir-format
 msgid "Notices when another account signs in on this browser, so the choices in force are recorded for that account"
-msgstr "Помічає, коли в цьому браузері входять під іншим обліковим записом, щоб чинний вибір було записано для нього"
+msgstr "Помічає, коли в цьому браузері входять в інший обліковий запис, щоб записати чинний вибір для нього"
 
 #: lib/phoenix_kit_legal/legal.ex:1097
 #, elixir-autogen, elixir-format
