@@ -1005,8 +1005,3 @@ msgstr "Запоминает, что ваш выбор уже сверен с н
 #, elixir-autogen, elixir-format
 msgid "Show as a visitor whose browser sends Global Privacy Control"
 msgstr "Показать как для посетителя, чей браузер отправляет Global Privacy Control"
-
-#: lib/phoenix_kit_legal/web/settings.html.heex:728
-#, elixir-autogen, elixir-format
-msgid "Applies to your site's own pages. PhoenixKit's admin and user dashboard pages still show the banner to signed-in users."
-msgstr "Действует на собственных страницах вашего сайта. Страницы админки и личного кабинета PhoenixKit по-прежнему показывают баннер вошедшим пользователям."
