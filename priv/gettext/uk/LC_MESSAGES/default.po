@@ -409,7 +409,7 @@ msgstr "Повідомлення"
 #: lib/phoenix_kit_legal/web/settings.html.heex:681
 #, elixir-autogen, elixir-format
 msgid "Opt-in framework selected (GDPR, UK GDPR, LGPD, or PIPEDA)"
-msgstr "Вибрано закон із попередньою згодою (opt-in): GDPR, UK GDPR, LGPD або PIPEDA"
+msgstr "Вибрано закон, що вимагає попередньої згоди (opt-in): GDPR, UK GDPR, LGPD або PIPEDA"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:427
 #, elixir-autogen, elixir-format
@@ -535,7 +535,7 @@ msgstr "Зберегти налаштування"
 #: lib/phoenix_kit_legal/web/settings.html.heex:688
 #, elixir-autogen, elixir-format
 msgid "Select an opt-in framework to enable the floating icon"
-msgstr "Виберіть закон із попередньою згодою (opt-in), щоб увімкнути значок у куті сторінки"
+msgstr "Виберіть закон, що вимагає попередньої згоди (opt-in), щоб увімкнути значок у куті сторінки"
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:419
 #, elixir-autogen, elixir-format
