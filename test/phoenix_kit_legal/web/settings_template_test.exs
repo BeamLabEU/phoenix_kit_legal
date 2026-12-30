@@ -99,6 +99,13 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     assert body =~ ~s(<select name="language">)
   end
 
+  # The markup from one text up to the next, both of which must be there.
+  defp between(source, from, to) do
+    assert [_, rest] = String.split(source, from), from
+    assert [part, _] = String.split(rest, to, parts: 2), to
+    part
+  end
+
   defp fields_outside_forms(source) do
     pattern = ~r{</?form\b|<(?:input|select|textarea)\b[^>]*phx-change[^>]*>}s
 
@@ -115,6 +122,50 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
       end)
 
     Enum.filter(fields, fn {_tag, depth} -> depth == 0 end)
+  end
+
+  # None of these gives way on its own: a flex row does not wrap, daisyUI's
+  # `label` and `btn` keep their text on one line, too long for a phone.
+  test "what is too wide for a phone may wrap", %{source: source, buttons: buttons} do
+    notice = between(source, "@publishing_installed and not @publishing_enabled do %>", "<svg")
+    assert notice =~ "alert-vertical sm:alert-horizontal"
+
+    company = between(source, "Section 2: Company Information", "<h2")
+    assert company =~ ~s(<div class="flex flex-wrap items-center justify-between)
+    assert source =~ ~r/<h2 class="[^"]*wrap-anywhere[^"]*">\{gettext\("Company Information"\)/
+    actions = between(source, ~s[{gettext("Company Information")}</h2>], "<.link")
+    assert actions =~ ~s(<div class="flex flex-wrap)
+    assert between(source, "Company info preview", "<.icon") =~ "wrap-anywhere"
+
+    pages = between(source, "Section 4: Page Generation", "<h2")
+    assert pages =~ ~s(<div class="flex flex-wrap items-center justify-between)
+
+    assert between(source, "Policy Version Info", "badge") =~ ~s(<div class="flex flex-wrap)
+    assert between(source, ~s[{gettext("Preview")}</div>], "<input") =~ "whitespace-normal"
+
+    # Declared by other modules: a storage key or a field name has no space.
+    declared = between(source, ~s(phx-click="toggle_collection"), "<p")
+    assert declared =~ ~s(<div class="min-w-0 flex-1 wrap-anywhere">)
+    # A badge has a fixed height, so a mode that takes two lines leaves it.
+    assert declared =~ ~s("badge badge-sm max-sm:h-auto")
+
+    hints = Regex.scan(~r/<label class="([^"]*)">\s*<span class="fieldset-label/, source)
+    assert length(hints) == 2
+    for [_, class] <- hints, do: assert(class =~ "whitespace-normal", class)
+    # The first one names an address, which has no space to break at.
+    assert hints |> hd() |> List.last() =~ "wrap-anywhere"
+
+    long = ["generate_all_pages", "Save DPO Contact"]
+
+    for text <- long do
+      button =
+        Enum.find(buttons, &(event(&1) == text)) ||
+          Regex.run(~r/<button\b[^>]*>(?=\s*{gettext\("#{text}"\)})/s, source) |> hd()
+
+      # `btn` neither wraps nor shrinks, and its height is fixed.
+      for class <- ~w(max-sm:whitespace-normal max-sm:shrink max-sm:h-auto),
+          do: assert(button =~ class, button)
+    end
   end
 
   test "the days field has one label a translator can read whole", %{source: source} do
