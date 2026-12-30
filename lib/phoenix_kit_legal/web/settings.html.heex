@@ -92,9 +92,9 @@
         <%!-- Section 2: Company Information (Preview) --%>
         <div class="card bg-base-100 shadow">
           <div class="card-body">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="card-title">{gettext("Company Information")}</h2>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <.link
                   navigate={
                     PhoenixKit.Utils.Routes.path("/admin/settings/organization",
@@ -134,7 +134,7 @@
               </div>
             <% else %>
               <%!-- Company info preview --%>
-              <div class="bg-base-200 rounded-lg p-4 space-y-3">
+              <div class="bg-base-200 rounded-lg p-4 space-y-3 wrap-anywhere">
                 <div class="flex items-start gap-2">
                   <.icon name="hero-building-office" class="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div>
@@ -250,7 +250,7 @@
                     <% end %>
                   </div>
                   <%= if @from_email != "" do %>
-                    <label class="label">
+                    <label class="label whitespace-normal wrap-anywhere">
                       <span class="fieldset-label text-base-content/50">
                         {gettext("Import available:")} {@from_email}
                       </span>
@@ -294,7 +294,7 @@
                     <% end %>
                   </div>
                   <%= if @company_address_formatted != "" do %>
-                    <label class="label">
+                    <label class="label whitespace-normal">
                       <span class="fieldset-label text-base-content/50">
                         {gettext("Import available from Organization")}
                       </span>
@@ -306,7 +306,7 @@
               <div class="card-actions justify-end mt-4">
                 <button
                   type="submit"
-                  class="btn btn-primary"
+                  class="btn btn-primary max-sm:h-auto max-sm:min-h-10 max-sm:py-2 max-sm:shrink max-sm:whitespace-normal"
                   phx-disable-with={gettext("Saving...")}
                 >
                   {gettext("Save DPO Contact")}
@@ -327,14 +327,14 @@
         <%!-- Section 4: Page Generation --%>
         <div class="card bg-base-100 shadow">
           <div class="card-body">
-            <div class="flex items-center justify-between">
-              <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex-1">
                 <h2 class="card-title">{gettext("Legal Pages")}</h2>
                 <p class="text-sm text-base-content/60">
                   {gettext("Generate legal pages based on selected frameworks.")}
                 </p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <%= if length(@enabled_languages) > 1 do %>
                   <%!-- The event is on a form with an id: the client refuses a
                         change event from a field outside a form, and after a
@@ -345,7 +345,7 @@
                     phx-change="select_generation_language"
                     class="contents"
                   >
-                    <label class="select select-sm">
+                    <label class="select select-sm w-auto">
                       <select name="language">
                         <%= for lang <- @enabled_languages do %>
                           <option value={lang} selected={lang == @selected_generation_language}>
@@ -374,7 +374,7 @@
                            "Pages that already exist will have their current text replaced by the template, even when published. Continue?"
                          )
                   }
-                  class="btn btn-primary"
+                  class="btn btn-primary max-sm:h-auto max-sm:min-h-10 max-sm:py-2 max-sm:shrink max-sm:whitespace-normal"
                   disabled={@generating or Enum.empty?(@selected_frameworks)}
                 >
                   <%= if @generating do %>
@@ -737,7 +737,7 @@
                   <label class="label">
                     <span class="fieldset-legend">{gettext("Policy Version")}</span>
                   </label>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="badge badge-lg badge-outline">{@policy_version}</span>
                     <span class="text-sm text-base-content/60">
                       {gettext("Auto-calculated from Cookie/Privacy Policy update dates")}

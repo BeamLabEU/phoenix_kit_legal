@@ -117,6 +117,36 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     Enum.filter(fields, fn {_tag, depth} -> depth == 0 end)
   end
 
+  # None of these gives way on its own: a flex row does not wrap, daisyUI's
+  # `label` and `btn` keep their text on one line, too long for a phone.
+  test "the card headers, the import hints and the long buttons may wrap", %{
+    source: source,
+    buttons: buttons
+  } do
+    for title <- ["Company Information", "Legal Pages"] do
+      [before_title, _] =
+        String.split(source, ~s[<h2 class="card-title">{gettext("#{title}")}</h2>])
+
+      row = Regex.scan(~r/<div class="[^"]*justify-between[^"]*">/, before_title) |> List.last()
+
+      assert hd(row) =~ "flex-wrap", "#{title}: #{hd(row)}"
+    end
+
+    hints = Regex.scan(~r/<label class="([^"]*)">\s*<span class="fieldset-label/, source)
+    assert length(hints) == 2
+    for [_, class] <- hints, do: assert(class =~ "whitespace-normal", class)
+
+    long = ["generate_all_pages", "Save DPO Contact"]
+
+    for text <- long do
+      button =
+        Enum.find(buttons, &(event(&1) == text)) ||
+          Regex.run(~r/<button\b[^>]*>(?=\s*{gettext\("#{text}"\)})/s, source) |> hd()
+
+      assert button =~ "max-sm:whitespace-normal", button
+    end
+  end
+
   test "the days field has one label a translator can read whole", %{source: source} do
     assert source =~ ~s[{gettext("Ask again after (days)")}]
     # Two halves around an input cannot be reordered in a language that
