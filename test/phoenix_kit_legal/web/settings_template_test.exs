@@ -127,8 +127,12 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
   # None of these gives way on its own: a flex row does not wrap, daisyUI's
   # `label` and `btn` keep their text on one line, too long for a phone.
   test "what is too wide for a phone may wrap", %{source: source, buttons: buttons} do
+    notice = between(source, "@publishing_installed and not @publishing_enabled do %>", "<svg")
+    assert notice =~ "alert-vertical sm:alert-horizontal"
+
     company = between(source, "Section 2: Company Information", "<h2")
     assert company =~ ~s(<div class="flex flex-wrap items-center justify-between)
+    assert source =~ ~r/<h2 class="[^"]*wrap-anywhere[^"]*">\{gettext\("Company Information"\)/
     actions = between(source, ~s[{gettext("Company Information")}</h2>], "<.link")
     assert actions =~ ~s(<div class="flex flex-wrap)
     assert between(source, "Company info preview", "<.icon") =~ "wrap-anywhere"
@@ -142,6 +146,8 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     hints = Regex.scan(~r/<label class="([^"]*)">\s*<span class="fieldset-label/, source)
     assert length(hints) == 2
     for [_, class] <- hints, do: assert(class =~ "whitespace-normal", class)
+    # The first one names an address, which has no space to break at.
+    assert hints |> hd() |> List.last() =~ "wrap-anywhere"
 
     long = ["generate_all_pages", "Save DPO Contact"]
 
