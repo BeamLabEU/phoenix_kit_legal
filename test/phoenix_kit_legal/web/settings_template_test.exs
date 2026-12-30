@@ -156,7 +156,9 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
         Enum.find(buttons, &(event(&1) == text)) ||
           Regex.run(~r/<button\b[^>]*>(?=\s*{gettext\("#{text}"\)})/s, source) |> hd()
 
-      assert button =~ "max-sm:whitespace-normal", button
+      # `btn` neither wraps nor shrinks, and its height is fixed.
+      for class <- ~w(max-sm:whitespace-normal max-sm:shrink max-sm:h-auto),
+          do: assert(button =~ class, button)
     end
   end
 
