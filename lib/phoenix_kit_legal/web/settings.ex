@@ -19,6 +19,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
 
   alias PhoenixKit.Modules.Legal
   alias PhoenixKit.Modules.Legal.Consent
+  alias PhoenixKit.Modules.Legal.CookieConsent
   alias PhoenixKit.Modules.Legal.DataCollection
   alias PhoenixKit.Modules.Legal.PageStore
   alias PhoenixKit.Settings
@@ -71,6 +72,7 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
       |> assign(:policy_version, widget_config.policy_version)
       |> assign(:google_consent_mode, widget_config.google_consent_mode)
       |> assign(:show_consent_icon, widget_config.show_icon)
+      |> assign(:preview_gpc, false)
       |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
       |> assign(:enabled_languages, publishing_module_languages())
       |> assign(:selected_generation_language, default_language())
@@ -249,29 +251,12 @@ defmodule PhoenixKitWeb.Live.Modules.Legal.Settings do
     {:noreply, assign(socket, :selected_generation_language, language)}
   end
 
+  # The Preview shows the line a visitor whose browser sends Global Privacy
+  # Control sees (`CookieConsent.gpc_notice/0`); the real banner shows it
+  # only for such a browser, so without this the admin could never see it.
   @impl true
-  def handle_event("reset_legal_pages", _params, socket) do
-    case Legal.reset_legal_pages() do
-      {:ok, :reset_complete} ->
-        Legal.ensure_legal_blog()
-
-        {:noreply,
-         socket
-         |> assign(:generated_pages, [])
-         |> assign(:unpublished_pages, Legal.get_unpublished_required_pages())
-         |> assign(:legal_diagnosis, Legal.diagnose_legal_pages())
-         |> put_flash(
-           :info,
-           gettext("Legal pages reset successfully. You can now regenerate them.")
-         )}
-
-      {:error, :no_issues_detected} ->
-        {:noreply, put_flash(socket, :warning, gettext("No issues detected — reset not needed"))}
-
-      {:error, reason} ->
-        {:noreply,
-         put_flash(socket, :error, gettext("Reset failed: %{reason}", reason: error_text(reason)))}
-    end
+  def handle_event("toggle_preview_gpc", _params, socket) do
+    {:noreply, assign(socket, :preview_gpc, not socket.assigns[:preview_gpc])}
   end
 
   # ===================================

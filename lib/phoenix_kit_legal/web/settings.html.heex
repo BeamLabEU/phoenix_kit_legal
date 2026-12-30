@@ -324,29 +324,6 @@
           </div>
         <% end %>
 
-        <%!-- Legal Pages Diagnosis Warning --%>
-        <%= if @legal_diagnosis.status == :needs_reset do %>
-          <div class="alert alert-warning mb-4">
-            <span class="hero-exclamation-triangle h-5 w-5 shrink-0"></span>
-            <div>
-              <h3 class="font-bold">{gettext("Issues detected with legal pages")}</h3>
-              <ul class="list-disc list-inside mt-1">
-                <%= for issue <- @legal_diagnosis.issues do %>
-                  <li>{issue}</li>
-                <% end %>
-              </ul>
-            </div>
-            <button
-              phx-click="reset_legal_pages"
-              phx-disable-with={gettext("Resetting...")}
-              data-confirm={gettext("This will delete all legal pages and their group. You will need to regenerate them. Continue?")}
-              class="btn btn-warning btn-sm"
-            >
-              {gettext("Reset Legal Pages")}
-            </button>
-          </div>
-        <% end %>
-
         <%!-- Section 4: Page Generation --%>
         <div class="card bg-base-100 shadow">
           <div class="card-body">
@@ -748,7 +725,7 @@
                           "Don't show consent banner to logged-in users (they agreed via Terms)"
                         )}
                         {gettext(
-                          "Applies where the banner is rendered with the signed-in user's scope; PhoenixKit's own admin and dashboard layouts do not pass it yet, so the banner still shows there."
+                          "Applies to your site's own pages. PhoenixKit's admin and user dashboard pages still show the banner to signed-in users."
                         )}
                       </:description>
                     </.checkbox>
@@ -863,6 +840,17 @@
               <%!-- Preview Section --%>
               <div class="divider">{gettext("Preview")}</div>
 
+              <label class="label cursor-pointer justify-start gap-2 mb-2 text-sm">
+                <input
+                  type="checkbox"
+                  id="legal-preview-gpc-toggle"
+                  class="toggle toggle-sm"
+                  checked={@preview_gpc}
+                  phx-click="toggle_preview_gpc"
+                />
+                {gettext("Show as a visitor whose browser sends Global Privacy Control")}
+              </label>
+
               <div class="mockup-browser border border-base-300 bg-base-100">
                 <div class="mockup-browser-toolbar">
                   <div class="input">{gettext("your-website.com")}</div>
@@ -935,6 +923,13 @@
                               <a href="#" class="link link-primary text-xs ml-1">
                                 {gettext("Cookie Policy")}
                               </a>
+                            </p>
+                            <p
+                              :if={@preview_gpc}
+                              id="legal-preview-gpc"
+                              class="text-xs text-base-content/60 mt-1"
+                            >
+                              {CookieConsent.gpc_notice()}
                             </p>
                           </div>
                         </div>
