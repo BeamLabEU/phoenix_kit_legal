@@ -99,6 +99,13 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     assert body =~ ~s(<select name="language">)
   end
 
+  # The markup from one text up to the next, both of which must be there.
+  defp between(source, from, to) do
+    assert [_, rest] = String.split(source, from), from
+    assert [part, _] = String.split(rest, to, parts: 2), to
+    part
+  end
+
   defp fields_outside_forms(source) do
     pattern = ~r{</?form\b|<(?:input|select|textarea)\b[^>]*phx-change[^>]*>}s
 
@@ -119,18 +126,18 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
 
   # None of these gives way on its own: a flex row does not wrap, daisyUI's
   # `label` and `btn` keep their text on one line, too long for a phone.
-  test "the card headers, the import hints and the long buttons may wrap", %{
-    source: source,
-    buttons: buttons
-  } do
-    for title <- ["Company Information", "Legal Pages"] do
-      [before_title, _] =
-        String.split(source, ~s[<h2 class="card-title">{gettext("#{title}")}</h2>])
+  test "what is too wide for a phone may wrap", %{source: source, buttons: buttons} do
+    company = between(source, "Section 2: Company Information", "<h2")
+    assert company =~ ~s(<div class="flex flex-wrap items-center justify-between)
+    actions = between(source, ~s[{gettext("Company Information")}</h2>], "<.link")
+    assert actions =~ ~s(<div class="flex flex-wrap)
+    assert between(source, "Company info preview", "<.icon") =~ "wrap-anywhere"
 
-      row = Regex.scan(~r/<div class="[^"]*justify-between[^"]*">/, before_title) |> List.last()
+    pages = between(source, "Section 4: Page Generation", "<h2")
+    assert pages =~ ~s(<div class="flex flex-wrap items-center justify-between)
 
-      assert hd(row) =~ "flex-wrap", "#{title}: #{hd(row)}"
-    end
+    assert between(source, "Policy Version Info", "badge") =~ ~s(<div class="flex flex-wrap)
+    assert between(source, ~s[{gettext("Preview")}</div>], "<input") =~ "whitespace-normal"
 
     hints = Regex.scan(~r/<label class="([^"]*)">\s*<span class="fieldset-label/, source)
     assert length(hints) == 2

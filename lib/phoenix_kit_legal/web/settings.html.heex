@@ -30,7 +30,7 @@
       <% end %>
 
       <%= if @publishing_installed and not @publishing_enabled do %>
-        <div class="alert alert-warning">
+        <div class="alert alert-warning alert-vertical sm:alert-horizontal">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="stroke-current shrink-0 h-6 w-6"
@@ -93,7 +93,7 @@
         <div class="card bg-base-100 shadow">
           <div class="card-body">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="card-title">{gettext("Company Information")}</h2>
+              <h2 class="card-title wrap-anywhere">{gettext("Company Information")}</h2>
               <div class="flex flex-wrap gap-2">
                 <.link
                   navigate={
@@ -328,7 +328,7 @@
         <div class="card bg-base-100 shadow">
           <div class="card-body">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex-1">
+              <div class="grow basis-64">
                 <h2 class="card-title">{gettext("Legal Pages")}</h2>
                 <p class="text-sm text-base-content/60">
                   {gettext("Generate legal pages based on selected frameworks.")}
@@ -837,7 +837,7 @@
               <%!-- Preview Section --%>
               <div class="divider">{gettext("Preview")}</div>
 
-              <label class="label cursor-pointer justify-start gap-2 mb-2 text-sm">
+              <label class="label cursor-pointer justify-start gap-2 mb-2 text-sm whitespace-normal">
                 <input
                   type="checkbox"
                   id="legal-preview-gpc-toggle"
