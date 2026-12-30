@@ -987,14 +987,14 @@
                   phx-value-key={entry.key}
                   aria-label={gettext("Tell visitors about %{title}", title: entry.title)}
                 />
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1 wrap-anywhere">
                   <div class="flex flex-wrap items-center gap-2">
                     <label for={"collection-#{entry.key}"} class="font-medium cursor-pointer">
                       {entry.title}
                     </label>
                     <span class="badge badge-sm badge-ghost">{category_label(entry.category)}</span>
                     <span class={[
-                      "badge badge-sm",
+                      "badge badge-sm max-sm:h-auto",
                       if(entry.active, do: "badge-outline", else: "badge-ghost")
                     ]}>
                       {if entry.active,

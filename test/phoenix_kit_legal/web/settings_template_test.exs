@@ -143,6 +143,12 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     assert between(source, "Policy Version Info", "badge") =~ ~s(<div class="flex flex-wrap)
     assert between(source, ~s[{gettext("Preview")}</div>], "<input") =~ "whitespace-normal"
 
+    # Declared by other modules: a storage key or a field name has no space.
+    declared = between(source, ~s(phx-click="toggle_collection"), "<p")
+    assert declared =~ ~s(<div class="min-w-0 flex-1 wrap-anywhere">)
+    # A badge has a fixed height, so a mode that takes two lines leaves it.
+    assert declared =~ ~s("badge badge-sm max-sm:h-auto")
+
     hints = Regex.scan(~r/<label class="([^"]*)">\s*<span class="fieldset-label/, source)
     assert length(hints) == 2
     for [_, class] <- hints, do: assert(class =~ "whitespace-normal", class)
