@@ -12,7 +12,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations.AdoptionIntegrationTest do
 
   ## Rule: DDL-running tests live only in their own schema, in their own database
 
-  Every test here creates its own `legal_adoption_<unique>` Postgres
+  Every test here creates its own `legal_ad_<unique>` Postgres
   schema, creates fixture tables and runs `Migrations.up/1`/`.down/1` with
   `prefix: schema` (via `Ecto.Migrator.run(..., prefix: schema)`, which
   scopes `Ecto.Migrator`'s OWN `schema_migrations` bookkeeping into that
@@ -63,7 +63,8 @@ defmodule PhoenixKit.Modules.Legal.Migrations.AdoptionIntegrationTest do
   @migration_version 1
 
   setup do
-    schema = "legal_adoption_#{System.unique_integer([:positive])}"
+    # Short: core's prefix rules cap a schema prefix at 20 bytes.
+    schema = "legal_ad_#{System.unique_integer([:positive])}"
     Repo.query!("CREATE SCHEMA IF NOT EXISTS #{schema}")
 
     # `up_statements/1`'s CREATE TABLE defaults `uuid` to

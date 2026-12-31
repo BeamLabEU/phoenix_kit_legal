@@ -147,6 +147,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
 
   require Logger
 
+  alias PhoenixKit.Migrations.ModuleChain
   alias PhoenixKit.Modules.Legal.ConsentLog
   alias PhoenixKit.Modules.Legal.Migrations.AdoptionShape
   alias PhoenixKit.Modules.Legal.Migrations.AdoptionShapeError
@@ -154,6 +155,8 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
   @current_version 1
   @marker_prefix "pkl_schema:"
   @version_table "phoenix_kit_consent_logs"
+  # A namespaced marker; a table without one (or with a foreign comment) reads 0.
+  @marker [marker_prefix: @marker_prefix]
 
   @spec current_version() :: pos_integer()
   def current_version, do: @current_version
@@ -167,18 +170,12 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
   migration (the protocol shape core's update task calls — `opts` with
   `:prefix`): the `pkl_schema:<N>` marker when present; a marker-less or
   foreign-comment table reads as `0` (core-baseline shape — V1 is purely
-  adoptive, there is no pre-chain content to defend).
+  adoptive, there is no pre-chain content to defend). Read through core's
+  `PhoenixKit.Migrations.ModuleChain`: a catalog that cannot be read raises,
+  never answers `0`.
   """
-  def migrated_version_runtime(opts \\ []) do
-    prefix = validated_prefix(opts)
-
-    case PhoenixKit.RepoHelper.repo().query(marker_query(), [prefix]) do
-      {:ok, result} -> marker_version(result)
-      _ -> 0
-    end
-  rescue
-    _ -> 0
-  end
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   @doc """
   Applies every chain version up to `current_version/0` (idempotent).
@@ -196,7 +193,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
   gets written either way unless `:raise` aborted first.
   """
   def up(opts \\ []) do
-    prefix = validated_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
     :ok = enforce_adoption_shape!(prefix)
 
     prefix
@@ -206,7 +203,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
 
   @doc "Rolls back to `target` (`:version` in `opts`). Never drops the table — see the moduledoc."
   def down(opts \\ []) do
-    prefix = validated_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
     target = if is_list(opts), do: Keyword.get(opts, :version, 0), else: 0
 
     prefix
@@ -222,7 +219,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
   """
   @spec up_statements(String.t()) :: [String.t()]
   def up_statements(prefix \\ "public") do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
     w = ConsentLog.column_widths()
 
@@ -272,7 +269,7 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
   @doc "The SQL `down/1` executes, as data (marker bookkeeping only)."
   @spec down_statements(String.t(), non_neg_integer()) :: [String.t()]
   def down_statements(prefix \\ "public", target \\ 0) do
-    prefix = validated_prefix(prefix: prefix)
+    prefix = ModuleChain.prefix!(prefix: prefix)
     p = "#{prefix}."
 
     if target > 0 do
@@ -435,27 +432,8 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
 
   # The marker as read INSIDE a migration — the runner's own connection,
   # the same query `migrated_version_runtime/1` runs outside one.
-  defp adopted_version(prefix) do
-    marker_query()
-    |> then(&repo().query!(&1, [prefix]))
-    |> marker_version()
-  end
-
-  # classoid anchors the description join to pg_class (the projects
-  # chain's convention, via document_creator).
-  defp marker_query do
-    """
-    SELECT d.description
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    LEFT JOIN pg_description d
-      ON d.objoid = c.oid AND d.objsubid = 0 AND d.classoid = 'pg_class'::regclass
-    WHERE n.nspname = $1 AND c.relname = '#{@version_table}' AND c.relkind = 'r'
-    """
-  end
-
-  defp marker_version(%{rows: [[@marker_prefix <> n]]}), do: parse_version(n)
-  defp marker_version(_result), do: 0
+  defp adopted_version(prefix),
+    do: ModuleChain.migrated_version(@version_table, prefix, @marker)
 
   defp table_exists?(prefix) do
     query = """
@@ -560,28 +538,5 @@ defmodule PhoenixKit.Modules.Legal.Migrations do
     text
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-  end
-
-  defp parse_version(n) do
-    case Integer.parse(n) do
-      {v, ""} when v >= 0 -> v
-      _ -> 0
-    end
-  end
-
-  defp validated_prefix(opts) do
-    prefix =
-      case opts do
-        opts when is_list(opts) -> Keyword.get(opts, :prefix) || "public"
-        %{prefix: prefix} when is_binary(prefix) -> prefix
-        _ -> "public"
-      end
-
-    # Interpolated into DDL — same guard the projects chain uses.
-    unless prefix =~ ~r/^[a-zA-Z_][a-zA-Z0-9_]*$/ do
-      raise ArgumentError, "invalid schema prefix: #{inspect(prefix)}"
-    end
-
-    prefix
   end
 end
