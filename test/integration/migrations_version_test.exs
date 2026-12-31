@@ -15,7 +15,6 @@ defmodule PhoenixKit.Modules.Legal.Integration.MigrationsVersionTest do
   alias PhoenixKit.Modules.Legal.Test.Repo, as: VersionRepo
 
   @moduletag :integration
-  @moduletag :needs_unreleased_core
 
   @prefix "pk_mc_version_test"
   @table "phoenix_kit_consent_logs"
