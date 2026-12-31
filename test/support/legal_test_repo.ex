@@ -10,7 +10,7 @@ defmodule PhoenixKit.Modules.Legal.Test.Repo do
   `CREATE`/`ALTER`/`DROP` to stage pre-existing table shapes) inside a
   real migration-runner transaction, which Ecto's sandbox is not built to
   nest inside — each test creates and drops its own throwaway Postgres
-  schema instead (`legal_adoption_<unique>`, `CASCADE`-dropped in
+  schema instead (`legal_ad_<unique>`, `CASCADE`-dropped in
   `on_exit`). See `adoption_integration_test.exs`'s moduledoc.
   """
   use Ecto.Repo,

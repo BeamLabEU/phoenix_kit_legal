@@ -62,6 +62,7 @@ defmodule PhoenixKit.Modules.Legal.DataCollection do
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Modules.Legal
   alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Values
 
   @hidden_key "legal_hidden_collection"
   @fingerprint_key "legal_policy_collection_fingerprint"
@@ -417,7 +418,7 @@ defmodule PhoenixKit.Modules.Legal.DataCollection do
           mode: mode(fetch(raw, :mode)),
           active: fetch(raw, :active) != false,
           data: raw |> fetch(:data) |> texts(),
-          retention: raw |> fetch(:retention) |> text() |> blank_to_nil(),
+          retention: raw |> fetch(:retention) |> text() |> Values.blank_to_nil(),
           storage: raw |> fetch(:storage) |> List.wrap() |> Enum.flat_map(&storage/1)
         }
       ]
@@ -455,9 +456,6 @@ defmodule PhoenixKit.Modules.Legal.DataCollection do
     do: values |> Enum.map(&text/1) |> Enum.reject(&(&1 == ""))
 
   defp texts(_values), do: []
-
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(value), do: value
 
   defp category(value) when value in @categories, do: value
 
