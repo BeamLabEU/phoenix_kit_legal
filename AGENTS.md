@@ -96,7 +96,7 @@ breaks consumers, never this repo).
   in admin pages: `@phoenix_kit_current_scope`, `@current_locale`,
   `@current_locale_base`, `@current_path`, `@url_path`, `@project_title`.
 - **Gettext:** own backend `PhoenixKit.Modules.Legal.Gettext` over
-  `priv/gettext` (`de`, `en`, `et`, `fr`, `ru`, plus `default.pot`). Regenerate with
+  `priv/gettext` (`de`, `en`, `et`, `fr`, `ru`, `uk`, plus `default.pot`). Regenerate with
   `mix gettext.extract --merge priv/gettext`. Strings the extractor cannot see —
   tab labels passed to `Tab.new!(label: …)`, page titles in `@page_types` — are
   seeded by the noop anchor `Legal.__extract_strings__/0`; add new ones there
@@ -328,7 +328,7 @@ lib/
         ├── consent_controller.ex         # GET/POST/DELETE {prefix}/api/consent
         └── settings.ex + settings.html.heex  # admin LiveView
 priv/
-├── gettext/                              # default.pot + de, en, et, fr, ru
+├── gettext/                              # default.pot + de, en, et, fr, ru, uk
 ├── legal_templates/*.eex                 # 7 bundled page templates, each in en, et (.et.eex), ru (.ru.eex)
 └── static/assets/phoenix_kit_consent.js  # browser consent manager
 ```

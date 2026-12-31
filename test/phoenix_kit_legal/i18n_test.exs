@@ -141,6 +141,24 @@ defmodule PhoenixKit.Modules.Legal.I18nTest do
       assert translate("fr", "Preferences") == "Préférences"
     end
 
+    test "uk locale translates the 'Legal' msgid and page titles" do
+      assert translate("uk", "Legal") == "Правові документи"
+      assert translate("uk", "Privacy Policy") == "Політика конфіденційності"
+      assert translate("uk", "Cookie Policy") == "Політика щодо файлів cookie"
+      assert translate("uk", "Terms of Service") == "Умови використання"
+    end
+
+    test "uk locale translates consent-widget banner strings and category names" do
+      assert translate("uk", "We value your privacy") == "Ми цінуємо вашу приватність"
+      assert translate("uk", "Accept All") == "Прийняти все"
+      assert translate("uk", "Reject") == "Відхилити"
+      assert translate("uk", "Customize") == "Налаштувати"
+      assert translate("uk", "Essential") == "Необхідні"
+      assert translate("uk", "Analytics") == "Аналітика"
+      assert translate("uk", "Marketing") == "Маркетинг"
+      assert translate("uk", "Preferences") == "Уподобання"
+    end
+
     test "unknown locale falls back to the msgid" do
       assert translate("zz", "Legal") == "Legal"
       assert translate("zz", "Privacy Policy") == "Privacy Policy"
@@ -243,6 +261,13 @@ defmodule PhoenixKit.Modules.Legal.I18nTest do
 
       tab = Enum.find(Legal.settings_tabs(), &(&1.id == :admin_settings_legal))
       assert Tab.localized_label(tab) == "Mentions légales"
+    end
+
+    test "global locale reaches the tab for uk as well" do
+      Gettext.put_locale("uk")
+
+      tab = Enum.find(Legal.settings_tabs(), &(&1.id == :admin_settings_legal))
+      assert Tab.localized_label(tab) == "Правові документи"
     end
 
     test "unknown locale falls back to the raw msgid" do
