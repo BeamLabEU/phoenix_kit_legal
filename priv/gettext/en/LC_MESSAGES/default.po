@@ -11,65 +11,65 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit_legal/legal.ex:1696
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:330
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:492
-#: lib/phoenix_kit_legal/web/settings.ex:42
+#: lib/phoenix_kit_legal/legal.ex:1718
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:343
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:505
+#: lib/phoenix_kit_legal/web/settings.ex:43
 #, elixir-autogen
 msgid "Legal"
 msgstr "Legal"
 
 #: lib/phoenix_kit_legal/legal.ex:735
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:364
-#: lib/phoenix_kit_legal/web/settings.html.heex:930
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:377
+#: lib/phoenix_kit_legal/web/settings.html.heex:939
 #, elixir-autogen, elixir-format
 msgid "Accept All"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1704
+#: lib/phoenix_kit_legal/legal.ex:1726
 #, elixir-autogen, elixir-format
 msgid "Acceptable Use Policy"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:430
+#: lib/phoenix_kit_legal/web/settings.html.heex:417
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:144
+#: lib/phoenix_kit_legal/web/settings.ex:146
 #, elixir-autogen, elixir-format
 msgid "Address imported from Organization"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:752
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:51
-#: lib/phoenix_kit_legal/web/settings.ex:470
+#: lib/phoenix_kit_legal/web/settings.ex:456
 #, elixir-autogen, elixir-format
 msgid "Analytics"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:750
+#: lib/phoenix_kit_legal/web/settings.html.heex:741
 #, elixir-autogen, elixir-format
 msgid "Auto-calculated from Cookie/Privacy Policy update dates"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:703
+#: lib/phoenix_kit_legal/web/settings.html.heex:697
 #, elixir-autogen, elixir-format
 msgid "Bottom Left"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:704
+#: lib/phoenix_kit_legal/web/settings.html.heex:698
 #, elixir-autogen, elixir-format
 msgid "Bottom Right"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1703
+#: lib/phoenix_kit_legal/legal.ex:1725
 #, elixir-autogen, elixir-format
 msgid "CCPA Notice at Collection"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:738
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:410
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:423
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""
@@ -94,61 +94,61 @@ msgstr ""
 msgid "Configure compliance frameworks, company information, and generate legal pages."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:563
+#: lib/phoenix_kit_legal/web/settings.html.heex:557
 #, elixir-autogen, elixir-format
 msgid "Configure the cookie consent banner for your website visitors."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:618
+#: lib/phoenix_kit_legal/web/settings.html.heex:612
 #, elixir-autogen, elixir-format
 msgid "Consent Mode"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:347
+#: lib/phoenix_kit_legal/web/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "Consent widget settings saved"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:560
+#: lib/phoenix_kit_legal/web/settings.html.heex:554
 #, elixir-autogen, elixir-format
 msgid "Cookie Consent Widget"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:743
-#: lib/phoenix_kit_legal/legal.ex:1699
-#: lib/phoenix_kit_legal/web/settings.html.heex:917
+#: lib/phoenix_kit_legal/legal.ex:1721
+#: lib/phoenix_kit_legal/web/settings.html.heex:919
 #, elixir-autogen, elixir-format
 msgid "Cookie Policy"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:732
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:305
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:318
 #, elixir-autogen, elixir-format
 msgid "Cookie consent"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:291
+#: lib/phoenix_kit_legal/web/settings.ex:276
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget disabled"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:306
+#: lib/phoenix_kit_legal/web/settings.ex:291
 #, elixir-autogen, elixir-format
 msgid "Cookie consent widget enabled"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:744
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:291
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:292
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:377
-#: lib/phoenix_kit_legal/web/settings.html.heex:884
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:304
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:305
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:390
+#: lib/phoenix_kit_legal/web/settings.html.heex:886
 #, elixir-autogen, elixir-format
 msgid "Cookie preferences"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:733
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:350
-#: lib/phoenix_kit_legal/web/settings.html.heex:924
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:363
+#: lib/phoenix_kit_legal/web/settings.html.heex:933
 #, elixir-autogen, elixir-format
 msgid "Customize"
 msgstr ""
@@ -173,7 +173,7 @@ msgstr ""
 msgid "DPO Phone"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:165
+#: lib/phoenix_kit_legal/web/settings.ex:167
 #, elixir-autogen, elixir-format
 msgid "DPO contact saved"
 msgstr ""
@@ -183,22 +183,22 @@ msgstr ""
 msgid "Data Protection Officer (DPO)"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1702
+#: lib/phoenix_kit_legal/legal.ex:1724
 #, elixir-autogen, elixir-format
 msgid "Data Retention Policy"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1701
+#: lib/phoenix_kit_legal/legal.ex:1723
 #, elixir-autogen, elixir-format
 msgid "Do Not Sell My Personal Information"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:728
+#: lib/phoenix_kit_legal/web/settings.html.heex:726
 #, elixir-autogen, elixir-format
 msgid "Don't show consent banner to logged-in users (they agreed via Terms)"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:485
+#: lib/phoenix_kit_legal/web/settings.html.heex:475
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr ""
@@ -213,12 +213,12 @@ msgstr ""
 msgid "Edit Site URL"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:127
+#: lib/phoenix_kit_legal/web/settings.ex:129
 #, elixir-autogen, elixir-format
 msgid "Email imported from General Settings"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:569
+#: lib/phoenix_kit_legal/web/settings.html.heex:563
 #, elixir-autogen, elixir-format
 msgid "Enable Cookie Banner"
 msgstr ""
@@ -230,84 +230,84 @@ msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:748
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:44
-#: lib/phoenix_kit_legal/web/settings.ex:469
+#: lib/phoenix_kit_legal/web/settings.ex:455
 #, elixir-autogen, elixir-format
 msgid "Essential"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:197
+#: lib/phoenix_kit_legal/web/settings.ex:199
 #, elixir-autogen, elixir-format
 msgid "Failed to generate page: %{reason}"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:147
+#: lib/phoenix_kit_legal/web/settings.ex:149
 #, elixir-autogen, elixir-format
 msgid "Failed to import address"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:130
+#: lib/phoenix_kit_legal/web/settings.ex:132
 #, elixir-autogen, elixir-format
 msgid "Failed to import email"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:217
+#: lib/phoenix_kit_legal/web/settings.ex:219
 #, elixir-autogen, elixir-format
 msgid "Failed to publish page: %{reason}"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:168
+#: lib/phoenix_kit_legal/web/settings.ex:170
 #, elixir-autogen, elixir-format
 msgid "Failed to save DPO contact"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:113
+#: lib/phoenix_kit_legal/web/settings.ex:115
 #, elixir-autogen, elixir-format
 msgid "Failed to save frameworks"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:360
+#: lib/phoenix_kit_legal/web/settings.ex:346
 #, elixir-autogen, elixir-format
 msgid "Failed to save settings"
 msgstr ""
 
+#: lib/phoenix_kit_legal/web/settings.ex:279
 #: lib/phoenix_kit_legal/web/settings.ex:294
-#: lib/phoenix_kit_legal/web/settings.ex:309
-#: lib/phoenix_kit_legal/web/settings.ex:413
+#: lib/phoenix_kit_legal/web/settings.ex:399
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:685
+#: lib/phoenix_kit_legal/web/settings.html.heex:679
 #, elixir-autogen, elixir-format
 msgid "Floating icon will NOT be shown"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:679
+#: lib/phoenix_kit_legal/web/settings.html.heex:673
 #, elixir-autogen, elixir-format
 msgid "Floating icon will be shown"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:633
+#: lib/phoenix_kit_legal/web/settings.html.heex:627
 #, elixir-autogen, elixir-format
 msgid "Full GDPR compliance: floating icon, script blocking, re-consent on policy updates"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:515
+#: lib/phoenix_kit_legal/web/settings.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "Generate"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:395
+#: lib/phoenix_kit_legal/web/settings.html.heex:383
 #, elixir-autogen, elixir-format
 msgid "Generate All Required Pages"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:357
+#: lib/phoenix_kit_legal/web/settings.html.heex:334
 #, elixir-autogen, elixir-format
 msgid "Generate legal pages based on selected frameworks."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:543
+#: lib/phoenix_kit_legal/web/settings.html.heex:537
 #, elixir-autogen, elixir-format
 msgid "Generated pages are drafts. Have them reviewed by a legal professional before publishing."
 msgstr ""
@@ -317,7 +317,7 @@ msgstr ""
 msgid "Go to Settings → Organization to set up your company details."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:760
+#: lib/phoenix_kit_legal/web/settings.html.heex:751
 #, elixir-autogen, elixir-format
 msgid "Google Consent Mode v2"
 msgstr ""
@@ -328,12 +328,12 @@ msgstr ""
 msgid "Help us understand how you use our site to improve your experience."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:725
+#: lib/phoenix_kit_legal/web/settings.html.heex:723
 #, elixir-autogen, elixir-format
 msgid "Hide for authenticated users"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:697
+#: lib/phoenix_kit_legal/web/settings.html.heex:691
 #, elixir-autogen, elixir-format
 msgid "Icon Position"
 msgstr ""
@@ -358,17 +358,17 @@ msgstr ""
 msgid "Import from General Settings"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:763
+#: lib/phoenix_kit_legal/web/settings.html.heex:754
 #, elixir-autogen, elixir-format
 msgid "Integrate with Google Analytics/Ads consent signals"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:355
+#: lib/phoenix_kit_legal/web/settings.html.heex:332
 #, elixir-autogen, elixir-format
 msgid "Legal Pages"
 msgstr "Legal Pages"
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:541
+#: lib/phoenix_kit_legal/web/settings.html.heex:535
 #, elixir-autogen, elixir-format
 msgid "Legal Review Required"
 msgstr ""
@@ -378,84 +378,84 @@ msgstr ""
 msgid "Legal Settings"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:599
+#: lib/phoenix_kit_legal/web/settings.html.heex:593
 #, elixir-autogen, elixir-format
 msgid "Legal pages not published"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:737
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:402
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:415
 #, elixir-autogen, elixir-format
 msgid "Manage your cookie settings"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:757
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:58
-#: lib/phoenix_kit_legal/web/settings.ex:471
+#: lib/phoenix_kit_legal/web/settings.ex:457
 #, elixir-autogen, elixir-format
 msgid "Marketing"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:475
+#: lib/phoenix_kit_legal/web/settings.html.heex:465
 #, elixir-autogen, elixir-format
 msgid "Not generated"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:649
+#: lib/phoenix_kit_legal/web/settings.html.heex:643
 #, elixir-autogen, elixir-format
 msgid "Notice"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:681
+#: lib/phoenix_kit_legal/web/settings.html.heex:675
 #, elixir-autogen, elixir-format
 msgid "Opt-in framework selected (GDPR, UK GDPR, LGPD, or PIPEDA)"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:427
+#: lib/phoenix_kit_legal/web/settings.html.heex:414
 #, elixir-autogen, elixir-format
 msgid "Page"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:189
+#: lib/phoenix_kit_legal/web/settings.ex:191
 #, elixir-autogen, elixir-format
 msgid "Page generated successfully"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:210
+#: lib/phoenix_kit_legal/web/settings.ex:212
 #, elixir-autogen, elixir-format
 msgid "Page published successfully"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:745
+#: lib/phoenix_kit_legal/web/settings.html.heex:736
 #, elixir-autogen, elixir-format
 msgid "Policy Version"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:762
 #: lib/phoenix_kit_legal/web/cookie_consent.ex:64
-#: lib/phoenix_kit_legal/web/settings.ex:472
+#: lib/phoenix_kit_legal/web/settings.ex:458
 #, elixir-autogen, elixir-format
 msgid "Preferences"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:845
+#: lib/phoenix_kit_legal/web/settings.html.heex:836
 #, elixir-autogen, elixir-format
 msgid "Preview"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:742
-#: lib/phoenix_kit_legal/legal.ex:1698
+#: lib/phoenix_kit_legal/legal.ex:1720
 #, elixir-autogen, elixir-format
 msgid "Privacy Policy"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:736
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:399
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:412
 #, elixir-autogen, elixir-format
 msgid "Privacy Preferences"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:494
+#: lib/phoenix_kit_legal/web/settings.html.heex:485
 #, elixir-autogen, elixir-format
 msgid "Publish"
 msgstr ""
@@ -470,20 +470,20 @@ msgstr ""
 msgid "Reg. No:"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:514
+#: lib/phoenix_kit_legal/web/settings.html.heex:509
 #, elixir-autogen, elixir-format
 msgid "Regenerate"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:734
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:357
-#: lib/phoenix_kit_legal/web/settings.html.heex:927
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:370
+#: lib/phoenix_kit_legal/web/settings.html.heex:936
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:739
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:503
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:516
 #, elixir-autogen, elixir-format
 msgid "Reject All"
 msgstr ""
@@ -495,12 +495,12 @@ msgid "Remember your settings like language and region preferences."
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:741
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:451
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:464
 #, elixir-autogen, elixir-format
 msgid "Required"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:428
+#: lib/phoenix_kit_legal/web/settings.html.heex:415
 #, elixir-autogen, elixir-format
 msgid "Required By"
 msgstr ""
@@ -522,22 +522,22 @@ msgid "Save DPO Contact"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:740
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:510
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:523
 #, elixir-autogen, elixir-format
 msgid "Save Preferences"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:839
+#: lib/phoenix_kit_legal/web/settings.html.heex:830
 #, elixir-autogen, elixir-format
 msgid "Save Settings"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:688
+#: lib/phoenix_kit_legal/web/settings.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "Select an opt-in framework to enable the floating icon"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:419
+#: lib/phoenix_kit_legal/web/settings.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Select compliance frameworks above to see required pages."
 msgstr ""
@@ -547,12 +547,12 @@ msgstr ""
 msgid "Select the privacy regulations your application must comply with."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:571
+#: lib/phoenix_kit_legal/web/settings.html.heex:565
 #, elixir-autogen, elixir-format
 msgid "Show cookie consent banner to visitors"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:651
+#: lib/phoenix_kit_legal/web/settings.html.heex:645
 #, elixir-autogen, elixir-format
 msgid "Simple notice: banner shown once, no blocking, no floating icon"
 msgstr ""
@@ -562,22 +562,22 @@ msgstr ""
 msgid "Site URL not configured"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:429
+#: lib/phoenix_kit_legal/web/settings.html.heex:416
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:631
+#: lib/phoenix_kit_legal/web/settings.html.heex:625
 #, elixir-autogen, elixir-format
 msgid "Strict"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1700
+#: lib/phoenix_kit_legal/legal.ex:1722
 #, elixir-autogen, elixir-format
 msgid "Terms of Service"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:601
+#: lib/phoenix_kit_legal/web/settings.html.heex:595
 #, elixir-autogen, elixir-format
 msgid "The following pages need to be published for the consent widget to work properly:"
 msgstr ""
@@ -587,12 +587,12 @@ msgstr ""
 msgid "This information will appear in your legal documents."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:701
+#: lib/phoenix_kit_legal/web/settings.html.heex:695
 #, elixir-autogen, elixir-format
 msgid "Top Left"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:702
+#: lib/phoenix_kit_legal/web/settings.html.heex:696
 #, elixir-autogen, elixir-format
 msgid "Top Right"
 msgstr ""
@@ -609,34 +609,34 @@ msgid "VAT:"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:731
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:322
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:335
 #, elixir-autogen, elixir-format
 msgid "We use cookies to enhance your browsing experience and analyze our traffic."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:915
+#: lib/phoenix_kit_legal/web/settings.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "We use cookies to enhance your experience."
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:729
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:319
-#: lib/phoenix_kit_legal/web/settings.html.heex:912
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:332
+#: lib/phoenix_kit_legal/web/settings.html.heex:914
 #, elixir-autogen, elixir-format
 msgid "We value your privacy"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:868
+#: lib/phoenix_kit_legal/web/settings.html.heex:870
 #, elixir-autogen, elixir-format
 msgid "Your website content"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:849
+#: lib/phoenix_kit_legal/web/settings.html.heex:851
 #, elixir-autogen, elixir-format
 msgid "your-website.com"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:43
+#: lib/phoenix_kit_legal/web/settings.ex:44
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
@@ -653,88 +653,88 @@ msgstr[1] ""
 msgid "A hash of your browser's User-Agent"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:813
+#: lib/phoenix_kit_legal/web/settings.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "A script that already ran cannot be stopped; a reload serves the page under the new choice."
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:262
+#: lib/phoenix_kit_legal/data_collection.ex:263
 #, elixir-autogen, elixir-format
 msgid "Collected without asking"
 msgstr ""
 
 #: lib/phoenix_kit_legal/legal.ex:728
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:463
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:476
 #, elixir-autogen, elixir-format
 msgid "Covers:"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:947
+#: lib/phoenix_kit_legal/web/settings.html.heex:956
 #, elixir-autogen, elixir-format
 msgid "Declared by the modules that collect it. Ticked entries are named in the cookie banner and in the generated Cookie Policy. How each one is collected is set in its own module."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:772
+#: lib/phoenix_kit_legal/web/settings.html.heex:763
 #, elixir-autogen, elixir-format
 msgid "Each decision is reported to the server, which sets a signed cookie that server-side collection obeys."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:804
+#: lib/phoenix_kit_legal/web/settings.html.heex:795
 #, elixir-autogen, elixir-format
 msgid "Keep a hash of the browser's User-Agent with it"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:780
+#: lib/phoenix_kit_legal/web/settings.html.heex:771
 #, elixir-autogen, elixir-format
 msgid "Keep a log of each decision"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:792
+#: lib/phoenix_kit_legal/web/settings.html.heex:783
 #, elixir-autogen, elixir-format
 msgid "Keep the visitor's IP address with it"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:1001
+#: lib/phoenix_kit_legal/web/settings.html.heex:1010
 #, elixir-autogen, elixir-format
 msgid "Kept for %{period}"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:961
+#: lib/phoenix_kit_legal/web/settings.html.heex:970
 #, elixir-autogen, elixir-format
 msgid "No enabled module declares that it collects anything."
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:265
+#: lib/phoenix_kit_legal/data_collection.ex:266
 #, elixir-autogen, elixir-format
 msgid "Not collected"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:795
+#: lib/phoenix_kit_legal/web/settings.html.heex:786
 #, elixir-autogen, elixir-format
 msgid "Off by default: the log shows a decision was made without saying who made it."
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:263
+#: lib/phoenix_kit_legal/data_collection.ex:264
 #, elixir-autogen, elixir-format
 msgid "Only after the visitor agrees"
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:271
+#: lib/phoenix_kit_legal/data_collection.ex:272
 #, elixir-autogen, elixir-format
 msgid "Our legitimate interest"
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:270
+#: lib/phoenix_kit_legal/data_collection.ex:271
 #, elixir-autogen, elixir-format
 msgid "Our legitimate interest; you may object"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:770
+#: lib/phoenix_kit_legal/web/settings.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "Record of decisions"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:810
+#: lib/phoenix_kit_legal/web/settings.html.heex:801
 #, elixir-autogen, elixir-format
 msgid "Reload the page when a visitor takes a consent back"
 msgstr ""
@@ -754,7 +754,7 @@ msgstr ""
 msgid "Stores your privacy choices for this browser"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:977
+#: lib/phoenix_kit_legal/web/settings.html.heex:986
 #, elixir-autogen, elixir-format
 msgid "Tell visitors about %{title}"
 msgstr ""
@@ -764,17 +764,17 @@ msgstr ""
 msgid "The choices you made, when, and under which policy version"
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:253
+#: lib/phoenix_kit_legal/data_collection.ex:254
 #, elixir-autogen, elixir-format
 msgid "This is being collected, but visitors are not told about it."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:954
+#: lib/phoenix_kit_legal/web/settings.html.heex:963
 #, elixir-autogen, elixir-format
 msgid "This list has changed since the Cookie Policy was generated. Generate it again so it says what the site does now."
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:255
+#: lib/phoenix_kit_legal/data_collection.ex:256
 #, elixir-autogen, elixir-format
 msgid "This waits for consent, but the banner is off, so nothing is collected."
 msgstr ""
@@ -786,17 +786,17 @@ msgstr ""
 msgid "Until cleared"
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:264
+#: lib/phoenix_kit_legal/data_collection.ex:265
 #, elixir-autogen, elixir-format
 msgid "Until the visitor objects"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:945
+#: lib/phoenix_kit_legal/web/settings.html.heex:954
 #, elixir-autogen, elixir-format
 msgid "What this site collects"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:783
+#: lib/phoenix_kit_legal/web/settings.html.heex:774
 #, elixir-autogen, elixir-format
 msgid "What was agreed to and refused, when, and under which policy version. This is what shows that a visitor was asked."
 msgstr ""
@@ -811,7 +811,7 @@ msgstr ""
 msgid "Your account, when you are signed in"
 msgstr ""
 
-#: lib/phoenix_kit_legal/data_collection.ex:269
+#: lib/phoenix_kit_legal/data_collection.ex:270
 #, elixir-autogen, elixir-format
 msgid "Your consent"
 msgstr ""
@@ -821,12 +821,12 @@ msgstr ""
 msgid "Your privacy choices"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:820
+#: lib/phoenix_kit_legal/web/settings.html.heex:811
 #, elixir-autogen, elixir-format
 msgid "Ask again after (days)"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:354
+#: lib/phoenix_kit_legal/web/settings.ex:340
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number of days from 1 to %{max}. Nothing was saved."
 msgstr ""
@@ -857,8 +857,8 @@ msgstr ""
 msgid "Until your withdrawal reaches our server"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:377
-#: lib/phoenix_kit_legal/web/settings.html.heex:500
+#: lib/phoenix_kit_legal/web/settings.html.heex:361
+#: lib/phoenix_kit_legal/web/settings.html.heex:491
 #, elixir-autogen, elixir-format
 msgid "Generating..."
 msgstr ""
@@ -869,13 +869,13 @@ msgstr ""
 msgid "Importing..."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:490
+#: lib/phoenix_kit_legal/web/settings.html.heex:481
 #, elixir-autogen, elixir-format
 msgid "Publishing..."
 msgstr ""
 
 #: lib/phoenix_kit_legal/web/settings.html.heex:310
-#: lib/phoenix_kit_legal/web/settings.html.heex:837
+#: lib/phoenix_kit_legal/web/settings.html.heex:828
 #, elixir-autogen, elixir-format
 msgid "Saving..."
 msgstr ""
@@ -890,98 +890,98 @@ msgstr ""
 msgid "Your language, the policy language, and policy template versions"
 msgstr "Your language, the policy language, and policy template versions"
 
-#: lib/phoenix_kit_legal/web/settings.ex:640
+#: lib/phoenix_kit_legal/web/settings.ex:638
 #, elixir-autogen, elixir-format
 msgid "Something went wrong; the server log has the details."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:579
+#: lib/phoenix_kit_legal/web/settings.ex:577
 #, elixir-autogen, elixir-format
 msgid "The Publishing module is not installed, so legal pages cannot be stored."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:583
+#: lib/phoenix_kit_legal/web/settings.ex:581
 #, elixir-autogen, elixir-format
 msgid "The page could not be stored in that language. Check that the language is enabled in Publishing."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:588
+#: lib/phoenix_kit_legal/web/settings.ex:586
 #, elixir-autogen, elixir-format
 msgid "The page no longer exists. Generate it again."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:605
+#: lib/phoenix_kit_legal/web/settings.ex:603
 #, elixir-autogen, elixir-format
 msgid "Unknown page type."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:623
+#: lib/phoenix_kit_legal/web/settings.ex:621
 #, elixir-autogen, elixir-format
 msgid "What the site's modules collect could not be gathered, so the page was not written. Try again; the server log has the details."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:612
+#: lib/phoenix_kit_legal/web/settings.ex:610
 #, elixir-autogen
 msgid "The page template could not be rendered. If the site overrides it, check that file; the server log has the details."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:618
+#: lib/phoenix_kit_legal/web/settings.ex:616
 #, elixir-autogen
 msgid "The page template could not be found."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:603
+#: lib/phoenix_kit_legal/web/settings.ex:601
 #, elixir-autogen
 msgid "The page is in the trash. Restore it in Publishing, or generate it again."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:594
+#: lib/phoenix_kit_legal/web/settings.ex:592
 #, elixir-autogen, elixir-format
 msgid "Publishing could not find the page, its language version or its group."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:598
+#: lib/phoenix_kit_legal/web/settings.ex:596
 #, elixir-autogen, elixir-format
 msgid "The page has no title in its primary language. Add one in Publishing, then publish again."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:389
+#: lib/phoenix_kit_legal/web/settings.ex:375
 #, elixir-autogen, elixir-format
 msgid "Generated %{count} page"
 msgid_plural "Generated %{count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_legal/web/settings.ex:400
+#: lib/phoenix_kit_legal/web/settings.ex:386
 #, elixir-autogen, elixir-format
 msgid "Generated %{count} page; failed: %{failures}"
 msgid_plural "Generated %{count} pages; failed: %{failures}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:604
+#: lib/phoenix_kit_legal/web/settings.html.heex:598
 #, elixir-autogen, elixir-format
 msgid "Go to the Legal Pages section above to generate and publish them."
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:385
+#: lib/phoenix_kit_legal/web/settings.html.heex:373
 #, elixir-autogen, elixir-format
 msgid "Pages that already exist will have their current text replaced by the template, even when published. Continue?"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:506
+#: lib/phoenix_kit_legal/web/settings.html.heex:501
 #, elixir-autogen, elixir-format
 msgid "This replaces the page's current text with the template, even when it is published. Continue?"
 msgstr ""
 
-#: lib/phoenix_kit_legal/legal.ex:1614
+#: lib/phoenix_kit_legal/legal.ex:1636
 #, elixir-autogen, elixir-format
 msgid "%{count} legal page is in the trash; generating it again restores it."
 msgid_plural "%{count} legal pages are in the trash; generating them again restores them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_legal/web/cookie_consent.ex:129
+#: lib/phoenix_kit_legal/web/cookie_consent.ex:160
 #, elixir-autogen, elixir-format
 msgid "Your browser's Global Privacy Control is on, so we treat it as an opt-out of sale/sharing: Marketing is off."
 msgstr ""
@@ -996,7 +996,7 @@ msgstr ""
 msgid "Remembers that your choices were already compared with our server, and whether your browser sent Global Privacy Control"
 msgstr ""
 
-#: lib/phoenix_kit_legal/web/settings.html.heex:851
+#: lib/phoenix_kit_legal/web/settings.html.heex:846
 #, elixir-autogen, elixir-format
 msgid "Show as a visitor whose browser sends Global Privacy Control"
 msgstr ""
