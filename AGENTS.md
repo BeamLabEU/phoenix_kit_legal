@@ -11,7 +11,7 @@ Consent Mode v2, and logs consent decisions to an audit trail. It implements the
 `PhoenixKit.Module` behaviour and is auto-discovered by the host application.
 Legal generates content; Publishing renders it.
 
-- **Depends on:** `phoenix_kit` `>= 3.14.1 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
+- **Depends on:** `phoenix_kit` `>= 3.15.0 and < 4.0.0` (Hex), `phoenix_kit_publishing` `~> 0.15`
   (**required** in `mix.exs` — legal pages are Publishing posts and Publishing
   serves them publicly. Every call goes through the `Legal.PageStore`
   adapter, see Conventions, so the code runs without Publishing loaded; the
@@ -72,7 +72,7 @@ dep to `{:phoenix_kit, path: "../phoenix_kit", override: true}` in `mix.exs`,
 run `mix deps.get`, and revert **both** `mix.exs` and `mix.lock` before
 committing (switching between path and Hex resolution rewrites the lock).
 `test/core_pin_conformance_test.exs` fails on a committed `path:` override, and
-on a three-segment requirement such as `~> 3.14.1` (which admits no 3.14+ core and
+on a three-segment requirement such as `~> 3.15.0` (which admits no 3.16+ core and
 breaks consumers, never this repo).
 
 ## Conventions
@@ -96,7 +96,7 @@ breaks consumers, never this repo).
   in admin pages: `@phoenix_kit_current_scope`, `@current_locale`,
   `@current_locale_base`, `@current_path`, `@url_path`, `@project_title`.
 - **Gettext:** own backend `PhoenixKit.Modules.Legal.Gettext` over
-  `priv/gettext` (`de`, `en`, `et`, `fr`, `ru`, plus `default.pot`). Regenerate with
+  `priv/gettext` (`de`, `en`, `et`, `fr`, `ru`, `uk`, plus `default.pot`). Regenerate with
   `mix gettext.extract --merge priv/gettext`. Strings the extractor cannot see —
   tab labels passed to `Tab.new!(label: …)`, page titles in `@page_types` — are
   seeded by the noop anchor `Legal.__extract_strings__/0`; add new ones there
@@ -129,11 +129,9 @@ breaks consumers, never this repo).
   layout.
 - **Content-Security-Policy:** the widget has to pass a host's nonce policy
   (`script-src 'self' 'nonce-…'`). An inline `<style>`/`<script>` in `lib/`
-  takes `nonce={CSP.nonce(:style)}` from `PhoenixKit.Modules.Legal.Web.CSP`
-  (it asks core's `PhoenixKitWeb.CSP` when the core has one and answers `nil`
-  otherwise — never call core's module directly, the published core floor
-  lacks it). **No inline event handlers**, in the component or in HTML the
-  script builds: a button names its action with `data-pkl-consent="acceptAll"`
+  takes `nonce={CSP.nonce(:style)}` from core's `PhoenixKitWeb.CSP` (`nil`, so
+  no attribute, when the host set none). **No inline event handlers**, in the
+  component or in HTML the script builds: a button names its action with `data-pkl-consent="acceptAll"`
   (`openPreferences`, `closePreferences`, `acceptAll`, `rejectAll`,
   `savePreferences`) and the one document listener in
   `phoenix_kit_consent.js` runs it. Not `data-pk-consent`: core's bundled copy
@@ -328,7 +326,7 @@ lib/
         ├── consent_controller.ex         # GET/POST/DELETE {prefix}/api/consent
         └── settings.ex + settings.html.heex  # admin LiveView
 priv/
-├── gettext/                              # default.pot + de, en, et, fr, ru
+├── gettext/                              # default.pot + de, en, et, fr, ru, uk
 ├── legal_templates/*.eex                 # 7 bundled page templates, each in en, et (.et.eex), ru (.ru.eex)
 └── static/assets/phoenix_kit_consent.js  # browser consent manager
 ```
@@ -474,8 +472,12 @@ Rules:
   `ConsentLog.column_widths/0`; never restate a number.
 - Every `up/1` statement is idempotent (`IF NOT EXISTS` or a `DO` block), because
   it runs against objects core already created.
-- A marker-less table reads as version 0. Prefixes are validated against
-  `^[a-zA-Z_][a-zA-Z0-9_]*$` before interpolation into DDL.
+- The marker is read through core's `PhoenixKit.Migrations.ModuleChain`. A missing
+  or marker-less table reads as version 0; a catalog that cannot be read raises
+  `ModuleChain.UnreadableError`. Never rescue that into 0: 0 means "not
+  installed", and `mix phoenix_kit.update` would write a migration for it.
+- Prefixes go through `ModuleChain.prefix!/1` before interpolation into DDL: core's
+  own rules, lower case and at most 20 bytes.
 
 `CREATE TABLE IF NOT EXISTS` only proves an object with that name exists —
 never that its shape is the one this chain is about to claim ownership of
@@ -550,7 +552,7 @@ through a live `Ecto.Migrator` context against `PhoenixKit.Modules.Legal.Test.Re
 (`Migrations.verify_adoption_shape/1`) reads live Postgres catalog state
 (`information_schema.columns`, `pg_indexes`, `pg_constraint`) that no
 pure-function test can stand in for. Every scenario runs inside its own
-throwaway Postgres schema (`legal_adoption_<unique>`, dropped in `on_exit`)
+throwaway Postgres schema (`legal_ad_<unique>`, dropped in `on_exit`)
 so it never touches the target database's `public` schema — DDL-running
 tests live only in their own schema, in their own database, never anywhere
 shared.
@@ -595,7 +597,7 @@ reads as protection and can never go red.
 | Feature | Constraint | Guide |
 |---|---|---|
 | Consent-log ownership | Core creates and audits `phoenix_kit_consent_logs`; this package owns its future shape through the chain. V1 must stay shape-identical to core's baseline, and a V2+ shape change needs core's excluded-object list updated first. | `dev_docs/guides/consent-logs-ownership.md` |
-| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.14.1 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
+| Consent config endpoint | `GET /phoenix_kit/api/consent-config` is core's route and core's controller. Never define a consent-config controller here; core ≥ 1.7.227 is where that began (the `>= 3.15.0 and < 4.0.0` pin is far above it). | `dev_docs/guides/consent-logs-ownership.md` |
 
 Root-cause records for the two public-page outages this module has had live in
 `dev_docs/reports/2026-07-25-legal-public-pages-404.md` (route reservation with

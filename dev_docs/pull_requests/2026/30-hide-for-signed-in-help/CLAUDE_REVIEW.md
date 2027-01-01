@@ -72,3 +72,10 @@ versions that do not: 3.14.1 and older.
 - The parts of `mix precommit`, run one by one: all clean.
 - Not checked: a running host with a signed-in user, and the settings page in a
   browser.
+
+## Follow-up — 2027-01-01, core 3.15.0
+
+The release-order point above is closed. Core 3.15.0 contains phoenix_kit#1157:
+its root, dashboard and admin layouts all pass the scope (read in the released
+package). PR #34 raises the floor to that version, so the setting works on core's
+own pages on every core this module accepts.

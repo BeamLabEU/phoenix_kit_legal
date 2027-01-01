@@ -30,8 +30,8 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
 
   alias PhoenixKit.Modules.Legal
   alias PhoenixKit.Modules.Legal.Consent
-  alias PhoenixKit.Modules.Legal.Web.CSP
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKitWeb.CSP
 
   @opt_in_frameworks ~w(gdpr uk_gdpr lgpd pipeda)
 
@@ -165,9 +165,8 @@ defmodule PhoenixKit.Modules.Legal.CookieConsent do
   # Which account the page is for, as a short one-way marker, so the banner
   # script can compare its decision with the server again when another
   # account signs in on the same tab. Empty when the page is for nobody; left
-  # out when the caller did not pass the scope (core 3.14.1 and older do not
-  # in their own layouts), and then the comparison waits for the next browser
-  # session.
+  # out when the caller did not pass the scope, and then the comparison waits
+  # for the next browser session.
   @doc false
   @spec account_marker(term()) :: String.t() | nil
   def account_marker(%Scope{} = scope) do

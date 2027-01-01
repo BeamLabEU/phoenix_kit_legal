@@ -2,7 +2,7 @@ defmodule PhoenixKit.Modules.Legal.Web.CSPInlineTagsTest do
   @moduledoc """
   What this module renders has to pass a host's nonce Content-Security-Policy
   (`script-src 'self' 'nonce-…'`): every inline `<script>` / `<style>` in `lib/` carries the
-  nonce (`PhoenixKit.Modules.Legal.Web.CSP.nonce/1`), nothing carries an inline event handler
+  nonce (core's `PhoenixKitWeb.CSP.nonce/1`), nothing carries an inline event handler
   (no nonce covers an attribute), and a `<style>` the banner script creates is stamped before
   it joins the document. Modelled on core's `PhoenixKitWeb.CSPInlineTagsTest`.
 
@@ -15,7 +15,7 @@ defmodule PhoenixKit.Modules.Legal.Web.CSPInlineTagsTest do
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
   alias PhoenixKit.Modules.Legal.CookieConsent
-  alias PhoenixKit.Modules.Legal.Web.CSP
+  alias PhoenixKitWeb.CSP
 
   @script "priv/static/assets/phoenix_kit_consent.js"
   @doc_heredoc ~r/@(?:moduledoc|doc|typedoc)\s+(?:~[sS])?"""\n.*?\n\s*"""/s
@@ -41,7 +41,7 @@ defmodule PhoenixKit.Modules.Legal.Web.CSPInlineTagsTest do
 
     assert offenders == [],
            "inline tags without `nonce={CSP.nonce(kind)}` " <>
-             "(PhoenixKit.Modules.Legal.Web.CSP):\n" <> Enum.join(offenders, "\n")
+             "(PhoenixKitWeb.CSP):\n" <> Enum.join(offenders, "\n")
   end
 
   test "the scan sees the widget's <style>" do
@@ -92,42 +92,31 @@ defmodule PhoenixKit.Modules.Legal.Web.CSPInlineTagsTest do
     assert source =~ ~s(attr.name !== "nonce")
   end
 
-  describe "CSP.nonce/1" do
-    test "is nil when the host set no nonce, so no attribute is rendered" do
-      assert CSP.nonce(:style) == nil
-      assert CSP.nonce(:script) == nil
+  describe "the widget's nonce" do
+    test "is no attribute when the host set none" do
+      assert render_widget() =~ "<style>"
     end
 
-    # Only a core that has `PhoenixKitWeb.CSP` can hand one over; on an older core this module
-    # must keep compiling and answering nil (the test above).
-    if Code.ensure_loaded?(PhoenixKitWeb.CSP) and
-         function_exported?(PhoenixKitWeb.CSP, :put_nonces, 1) do
-      test "is the nonce core read from the request" do
-        previous = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
-        Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+    test "is the one core read from the request" do
+      previous = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
+      Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
 
-        on_exit(fn ->
-          if previous,
-            do: Application.put_env(:phoenix_kit, :csp_nonce_assign_key, previous),
-            else: Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
-        end)
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:phoenix_kit, :csp_nonce_assign_key, previous),
+          else: Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
+      end)
 
-        conn = Plug.Conn.assign(Plug.Test.conn(:get, "/"), :csp_nonce, "n0nce")
-        # credo:disable-for-next-line Credo.Check.Refactor.Apply
-        apply(PhoenixKitWeb.CSP, :put_nonces, [conn])
+      CSP.put_nonces(Plug.Conn.assign(Plug.Test.conn(:get, "/"), :csp_nonce, "n0nce"))
 
-        assert CSP.nonce(:style) == "n0nce"
-        assert CSP.nonce(:script) == "n0nce"
+      assert render_widget() =~ ~s(<style nonce="n0nce">)
+    end
 
-        html =
-          render_component(
-            &CookieConsent.cookie_consent/1,
-            frameworks: ["gdpr"],
-            consent_mode: "strict"
-          )
-
-        assert html =~ ~s(<style nonce="n0nce">)
-      end
+    defp render_widget do
+      render_component(&CookieConsent.cookie_consent/1,
+        frameworks: ["gdpr"],
+        consent_mode: "strict"
+      )
     end
   end
 

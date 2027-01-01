@@ -337,36 +337,44 @@ defmodule PhoenixKit.Modules.Legal.ConsentLogsOwnershipTest do
                "enforce_adoption_shape!, not that it still reads the real shape"
     end
 
-    test "repo().query is used only by the five designated catalog readers" do
+    test "repo().query is used only by the four designated catalog readers" do
       source = File.read!(@source)
 
       total_repo_query = length(Regex.scan(~r/repo\(\)\.query/, source))
       repo_helper_repo_query = length(Regex.scan(~r/RepoHelper\.repo\(\)\.query/, source))
       bare_repo_query = total_repo_query - repo_helper_repo_query
 
-      assert repo_helper_repo_query == 1,
-             "expected exactly one `PhoenixKit.RepoHelper.repo().query` call " <>
-               "(migrated_version_runtime/1, which reads OUTSIDE a migration) " <>
-               "in #{@source}"
+      assert repo_helper_repo_query == 0,
+             "expected no `PhoenixKit.RepoHelper.repo().query` call in #{@source}: " <>
+               "migrated_version_runtime/1 reads through core's ModuleChain"
 
-      assert bare_repo_query == 5,
+      assert bare_repo_query == 4,
              """
-             expected exactly 5 bare `repo().query` calls in #{@source} — one each
-             in adopted_version/1 (the marker gate in enforce_adoption_shape!/1)
-             and in table_exists?/1, actual_columns/1, actual_indexes/1 and
+             expected exactly 4 bare `repo().query` calls in #{@source} — one each
+             in table_exists?/1, actual_columns/1, actual_indexes/1 and
              actual_primary_key_columns/1, the only functions verify_adoption_shape/1
-             reads Postgres's catalogs through. A stray sixth call anywhere else
+             reads Postgres's catalogs through. A stray fifth call anywhere else
              (up/1 itself, say) is invisible to every other test in this suite.
              """
 
-      for fun <-
-            ~w(adopted_version table_exists? actual_columns actual_indexes actual_primary_key_columns) do
+      for fun <- ~w(table_exists? actual_columns actual_indexes actual_primary_key_columns) do
         assert Regex.match?(
                  ~r/defp #{Regex.escape(fun)}\(prefix\) do.*?repo\(\)\.query/s,
                  source
                ),
                "#{fun}/1 no longer reads via repo().query — where did the catalog read go?"
       end
+    end
+
+    test "both marker reads go through core's ModuleChain" do
+      source = File.read!(@source)
+
+      # adopted_version/1 is the marker gate in enforce_adoption_shape!/1, read
+      # INSIDE the migration through the runner's own connection.
+      assert source =~ "defp adopted_version(prefix),\n"
+      assert source =~ "do: ModuleChain.migrated_version(@version_table, prefix, @marker)"
+
+      assert source =~ "ModuleChain.migrated_version_runtime(@version_table, opts, @marker)"
     end
   end
 

@@ -125,10 +125,9 @@ can decide server-side whether to render for authenticated users. The assign
 is already available in root layouts wired via `PhoenixKitWeb.Integration`.
 Omitting it is safe — the widget renders for everyone (same as an anonymous
 visitor), but the "Hide for authenticated users" setting will have no effect.
-PhoenixKit 3.14.1 and older do not pass the scope in their own layouts (root,
-dashboard and the admin layout wrapper), so on those pages the banner shows to
-signed-in users even with the setting on. So does a layout with no component in
-it, where the script adds the banner itself.
+PhoenixKit's own layouts (root, dashboard and the admin layout wrapper) pass the
+scope. On a layout with no component in it the script adds the banner itself, and
+there it shows to signed-in users even with the setting on.
 
 A hidden banner is only not shown. The component leaves an invisible
 `#pk-consent-hidden` element, from which the script still applies a decision the
@@ -385,7 +384,7 @@ with it:
   own later refusal under the same consent ID. When the host passes
   `phoenix_kit_current_scope` to the component, another account signing in on
   the same tab triggers the check at once; otherwise it waits for the next
-  browser session (as on PhoenixKit 3.14.1's own pages). The visitor's IP
+  browser session. The visitor's IP
   address and a hash of their User-Agent are added only when the two settings
   below ask for them.
 
@@ -610,7 +609,7 @@ when this package is absent; when it is installed, that controller delegates to
 does.
 
 That makes core a hard requirement: 1.7.227 is the first release that owns the
-route, and the `{:phoenix_kit, ">= 3.14.1 and < 4.0.0"}` pin in `mix.exs` is above it. Core declares the route whenever this module is loaded, so on an older
+route, and the `{:phoenix_kit, ">= 3.15.0 and < 4.0.0"}` pin in `mix.exs` is above it. Core declares the route whenever this module is loaded, so on an older
 core the route resolves to a controller that no longer exists anywhere.
 
 ## Development

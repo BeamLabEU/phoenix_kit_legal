@@ -168,6 +168,19 @@ defmodule PhoenixKit.Modules.Legal.Web.SettingsTemplateTest do
     end
   end
 
+  # Core's `TableFit` hook hides the highest `priority` first, and only what
+  # may wrap leaves it room.
+  test "the required-pages table gives up Required By before Status", %{source: source} do
+    table =
+      between(source, ~s(<.table_default id="legal-required-pages-table"), "</.table_default>")
+
+    assert table =~ ~s[<.table_default_header_cell priority={2}>{gettext("Required By")}]
+    assert table =~ ~s[<.table_default_header_cell priority={1}>{gettext("Status")}]
+    # Packed columns are as narrow as one badge: seven frameworks, seven lines.
+    assert table =~ "fit fit_pack={false}>"
+    assert table =~ ~s(<div class="flex max-lg:flex-wrap justify-end gap-2">)
+  end
+
   test "the days field has one label a translator can read whole", %{source: source} do
     assert source =~ ~s[{gettext("Ask again after (days)")}]
     # Two halves around an input cannot be reordered in a language that

@@ -12,7 +12,7 @@ defmodule PhoenixKit.Modules.Legal.GettextCatalogueTest do
   alias Expo.Message
 
   @gettext_dir Path.expand("../../priv/gettext", __DIR__)
-  @translated ~w(de et fr ru)
+  @translated ~w(de et fr ru uk)
 
   defp messages(path) do
     path |> Expo.PO.parse_file!() |> Map.fetch!(:messages) |> Enum.reject(& &1.obsolete)
@@ -59,6 +59,58 @@ defmodule PhoenixKit.Modules.Legal.GettextCatalogueTest do
 
       fuzzy = for msgid <- template, fuzzy?(catalogue[msgid]), do: msgid
       assert fuzzy == [], "fuzzy in #{unquote(language)}"
+    end
+  end
+
+  describe "uk catalogue" do
+    defp uk_messages, do: messages(Path.join(@gettext_dir, "uk/LC_MESSAGES/default.po"))
+
+    defp placeholders(iodata) do
+      ~r/%\{\w+\}/
+      |> Regex.scan(IO.iodata_to_binary(iodata))
+      |> List.flatten()
+      |> Enum.sort()
+    end
+
+    test "has no msgid that default.pot lacks", %{template: template} do
+      assert Enum.map(uk_messages(), &id/1) -- template == []
+    end
+
+    test "keeps the placeholders of every msgid, in every plural form" do
+      for message <- uk_messages() do
+        expected =
+          case message do
+            %Message.Plural{msgid_plural: plural} -> placeholders(plural)
+            %Message.Singular{msgid: msgid} -> placeholders(msgid)
+          end
+
+        for translation <- translations(message) do
+          assert placeholders(translation) == expected, "#{id(message)} -> #{translation}"
+        end
+      end
+    end
+
+    test "picks one of three plural forms" do
+      for message <- uk_messages(), match?(%Message.Plural{}, message) do
+        assert length(translations(message)) == 3, id(message)
+      end
+
+      for {count, text} <- [
+            {1, "1 день"},
+            {2, "2 дні"},
+            {5, "5 днів"},
+            {11, "11 днів"},
+            {21, "21 день"}
+          ] do
+        assert Gettext.with_locale(PhoenixKit.Modules.Legal.Gettext, "uk", fn ->
+                 Gettext.ngettext(
+                   PhoenixKit.Modules.Legal.Gettext,
+                   "%{count} day",
+                   "%{count} days",
+                   count
+                 )
+               end) == text
+      end
     end
   end
 

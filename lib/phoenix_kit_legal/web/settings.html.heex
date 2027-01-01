@@ -408,116 +408,116 @@
                 </span>
               </div>
             <% else %>
-              <div class="overflow-x-auto">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>{gettext("Page")}</th>
-                      <th>{gettext("Required By")}</th>
-                      <th>{gettext("Status")}</th>
-                      <th class="text-right">{gettext("Actions")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <%= for {page_type, page_config} <- @available_page_types do %>
-                      <% required_by =
-                        Enum.filter(@selected_frameworks, fn fw_id ->
-                          fw = @available_frameworks[fw_id]
-                          fw && page_type in (fw.required_pages ++ fw.optional_pages)
-                        end) %>
-                      <%= if not Enum.empty?(required_by) do %>
-                        <tr>
-                          <td>
-                            <div class="font-medium">{page_config.title}</div>
-                            <div class="text-xs text-base-content/60">
-                              {page_config.description}
-                            </div>
-                          </td>
-                          <td>
-                            <div class="flex flex-wrap gap-1">
-                              <%= for fw_id <- required_by do %>
-                                <% fw = @available_frameworks[fw_id] %>
-                                <span class={"badge badge-sm #{if page_type in fw.required_pages, do: "badge-primary", else: "badge-ghost"}"}>
-                                  {fw_id}
-                                </span>
-                              <% end %>
-                            </div>
-                          </td>
-                          <td>
-                            <%= if page_generated?(page_type, @generated_pages) do %>
-                              <% status = get_page_status(page_type, @generated_pages) %>
-                              <div class="flex flex-wrap gap-1">
-                                <span class={"badge #{if status == "published", do: "badge-success", else: "badge-warning"}"}>
-                                  {status}
-                                </span>
-                                <%= if draft_waiting?(page_type, @generated_pages) do %>
-                                  <span class="badge badge-warning">draft</span>
-                                <% end %>
-                                <%= for {lang, lang_status} <- get_language_statuses(page_type, @generated_pages) do %>
-                                  <span
-                                    class={"badge badge-xs #{if lang_status == "published", do: "badge-success", else: "badge-warning"}"}
-                                    title={"#{String.upcase(lang)}: #{lang_status}"}
-                                  >
-                                    {String.upcase(lang)}
-                                  </span>
-                                <% end %>
-                              </div>
-                            <% else %>
-                              <span class="badge badge-ghost">{gettext("Not generated")}</span>
+              <%!-- `fit_pack={false}`: packed, a column is as narrow as its widest badge, so
+                   seven frameworks take seven lines. --%>
+              <.table_default id="legal-required-pages-table" fit fit_pack={false}>
+                <.table_default_header>
+                  <.table_default_row>
+                    <.table_default_header_cell lead>{gettext("Page")}</.table_default_header_cell>
+                    <.table_default_header_cell priority={2}>{gettext("Required By")}</.table_default_header_cell>
+                    <.table_default_header_cell priority={1}>{gettext("Status")}</.table_default_header_cell>
+                    <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+                  </.table_default_row>
+                </.table_default_header>
+                <.table_default_body>
+                  <%= for {page_type, page_config} <- @available_page_types do %>
+                    <% required_by =
+                      Enum.filter(@selected_frameworks, fn fw_id ->
+                        fw = @available_frameworks[fw_id]
+                        fw && page_type in (fw.required_pages ++ fw.optional_pages)
+                      end) %>
+                    <%= if not Enum.empty?(required_by) do %>
+                      <.table_default_row>
+                        <.table_default_cell lead>
+                          <div class="font-medium">{page_config.title}</div>
+                          <div class="text-xs text-base-content/60">
+                            {page_config.description}
+                          </div>
+                        </.table_default_cell>
+                        <.table_default_cell>
+                          <div class="flex flex-wrap gap-1">
+                            <%= for fw_id <- required_by do %>
+                              <% fw = @available_frameworks[fw_id] %>
+                              <span class={"badge badge-sm #{if page_type in fw.required_pages, do: "badge-primary", else: "badge-ghost"}"}>
+                                {fw_id}
+                              </span>
                             <% end %>
-                          </td>
-                          <td class="text-right">
-                            <div class="flex justify-end gap-2">
-                              <%= if page_generated?(page_type, @generated_pages) do %>
-                                <.link
-                                  navigate={get_edit_url(page_type, @generated_pages)}
-                                  class="btn btn-sm btn-ghost"
-                                >
-                                  {gettext("Edit")}
-                                </.link>
-                                <%= if get_page_status(page_type, @generated_pages) != "published" or
-                                       draft_waiting?(page_type, @generated_pages) do %>
-                                  <button
-                                    phx-click="publish_page"
-                                    phx-disable-with={gettext("Publishing...")}
-                                    phx-value-page_slug={page_type}
-                                    class="btn btn-sm btn-success"
-                                  >
-                                    {gettext("Publish")}
-                                  </button>
-                                <% end %>
+                          </div>
+                        </.table_default_cell>
+                        <.table_default_cell>
+                          <%= if page_generated?(page_type, @generated_pages) do %>
+                            <% status = get_page_status(page_type, @generated_pages) %>
+                            <div class="flex flex-wrap gap-1">
+                              <span class={"badge #{if status == "published", do: "badge-success", else: "badge-warning"}"}>
+                                {status}
+                              </span>
+                              <%= if draft_waiting?(page_type, @generated_pages) do %>
+                                <span class="badge badge-warning">draft</span>
                               <% end %>
-                              <button
-                                phx-click="generate_page"
-                                phx-disable-with={gettext("Generating...")}
-                                phx-value-page_type={page_type}
-                                phx-value-language={@selected_generation_language}
-                                data-confirm={
-                                  if language_generated?(
-                                       page_type,
-                                       @selected_generation_language,
-                                       @generated_pages
-                                     ),
-                                     do:
-                                      gettext(
-                                        "This replaces the page's current text with the template, even when it is published. Continue?"
-                                      )
-                                }
-                                class="btn btn-sm btn-outline"
-                                disabled={@generating}
-                              >
-                                {if page_generated?(page_type, @generated_pages),
-                                  do: gettext("Regenerate"),
-                                  else: gettext("Generate")}
-                              </button>
+                              <%= for {lang, lang_status} <- get_language_statuses(page_type, @generated_pages) do %>
+                                <span
+                                  class={"badge badge-xs #{if lang_status == "published", do: "badge-success", else: "badge-warning"}"}
+                                  title={"#{String.upcase(lang)}: #{lang_status}"}
+                                >
+                                  {String.upcase(lang)}
+                                </span>
+                              <% end %>
                             </div>
-                          </td>
-                        </tr>
-                      <% end %>
+                          <% else %>
+                            <span class="badge badge-ghost">{gettext("Not generated")}</span>
+                          <% end %>
+                        </.table_default_cell>
+                        <.table_default_cell class="text-right">
+                          <div class="flex max-lg:flex-wrap justify-end gap-2">
+                            <%= if page_generated?(page_type, @generated_pages) do %>
+                              <.link
+                                navigate={get_edit_url(page_type, @generated_pages)}
+                                class="btn btn-sm btn-ghost"
+                              >
+                                {gettext("Edit")}
+                              </.link>
+                              <%= if get_page_status(page_type, @generated_pages) != "published" or
+                                     draft_waiting?(page_type, @generated_pages) do %>
+                                <button
+                                  phx-click="publish_page"
+                                  phx-disable-with={gettext("Publishing...")}
+                                  phx-value-page_slug={page_type}
+                                  class="btn btn-sm btn-success"
+                                >
+                                  {gettext("Publish")}
+                                </button>
+                              <% end %>
+                            <% end %>
+                            <button
+                              phx-click="generate_page"
+                              phx-disable-with={gettext("Generating...")}
+                              phx-value-page_type={page_type}
+                              phx-value-language={@selected_generation_language}
+                              data-confirm={
+                                if language_generated?(
+                                     page_type,
+                                     @selected_generation_language,
+                                     @generated_pages
+                                   ),
+                                   do:
+                                    gettext(
+                                      "This replaces the page's current text with the template, even when it is published. Continue?"
+                                    )
+                              }
+                              class="btn btn-sm btn-outline"
+                              disabled={@generating}
+                            >
+                              {if page_generated?(page_type, @generated_pages),
+                                do: gettext("Regenerate"),
+                                else: gettext("Generate")}
+                            </button>
+                          </div>
+                        </.table_default_cell>
+                      </.table_default_row>
                     <% end %>
-                  </tbody>
-                </table>
-              </div>
+                  <% end %>
+                </.table_default_body>
+              </.table_default>
 
               <div class="alert alert-warning mt-4">
                 <svg

@@ -39,3 +39,11 @@ dialyzer were not run on this branch: it changes no code under `lib/`.
 
 The consent banner itself in Ukrainian in a browser; only the settings page and
 its preview were rendered.
+
+## Second review — 2027-01-01, head `6953c7a`
+
+No longer a draft. The one commit since the first review rewords two strings so
+that an opt-in law "requires prior consent"; both read correctly and keep their
+framework names. Merged together with PR #34. That PR moves the template's lines,
+so the line references in the catalogue were refreshed; no text changed.
+No findings.

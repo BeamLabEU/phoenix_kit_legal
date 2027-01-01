@@ -11,7 +11,7 @@ defmodule PhoenixKit.Modules.Legal.Test.SchemaMigration do
   option (`Ecto.Migrator.run(Repo, ..., prefix: schema)`) — rather than a
   hardcoded `"public"`. DDL-running tests live only in their own schema,
   in their own database: the `:integration` suite isolates every scenario
-  into its own throwaway schema (`legal_adoption_<unique>`), so neither
+  into its own throwaway schema (`legal_ad_<unique>`), so neither
   this migration's own DDL nor `Ecto.Migrator`'s `schema_migrations`
   bookkeeping ever lands in a shared database's `public` schema.
   """
