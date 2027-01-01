@@ -72,7 +72,7 @@ dep to `{:phoenix_kit, path: "../phoenix_kit", override: true}` in `mix.exs`,
 run `mix deps.get`, and revert **both** `mix.exs` and `mix.lock` before
 committing (switching between path and Hex resolution rewrites the lock).
 `test/core_pin_conformance_test.exs` fails on a committed `path:` override, and
-on a three-segment requirement such as `~> 3.14.1` (which admits no 3.14+ core and
+on a three-segment requirement such as `~> 3.15.0` (which admits no 3.16+ core and
 breaks consumers, never this repo).
 
 ## Conventions
@@ -129,11 +129,9 @@ breaks consumers, never this repo).
   layout.
 - **Content-Security-Policy:** the widget has to pass a host's nonce policy
   (`script-src 'self' 'nonce-…'`). An inline `<style>`/`<script>` in `lib/`
-  takes `nonce={CSP.nonce(:style)}` from `PhoenixKit.Modules.Legal.Web.CSP`
-  (it asks core's `PhoenixKitWeb.CSP` when the core has one and answers `nil`
-  otherwise — never call core's module directly, the published core floor
-  lacks it). **No inline event handlers**, in the component or in HTML the
-  script builds: a button names its action with `data-pkl-consent="acceptAll"`
+  takes `nonce={CSP.nonce(:style)}` from core's `PhoenixKitWeb.CSP` (`nil`, so
+  no attribute, when the host set none). **No inline event handlers**, in the
+  component or in HTML the script builds: a button names its action with `data-pkl-consent="acceptAll"`
   (`openPreferences`, `closePreferences`, `acceptAll`, `rejectAll`,
   `savePreferences`) and the one document listener in
   `phoenix_kit_consent.js` runs it. Not `data-pk-consent`: core's bundled copy
@@ -474,8 +472,12 @@ Rules:
   `ConsentLog.column_widths/0`; never restate a number.
 - Every `up/1` statement is idempotent (`IF NOT EXISTS` or a `DO` block), because
   it runs against objects core already created.
-- A marker-less table reads as version 0. Prefixes are validated against
-  `^[a-zA-Z_][a-zA-Z0-9_]*$` before interpolation into DDL.
+- The marker is read through core's `PhoenixKit.Migrations.ModuleChain`. A missing
+  or marker-less table reads as version 0; a catalog that cannot be read raises
+  `ModuleChain.UnreadableError`. Never rescue that into 0: 0 means "not
+  installed", and `mix phoenix_kit.update` would write a migration for it.
+- Prefixes go through `ModuleChain.prefix!/1` before interpolation into DDL: core's
+  own rules, lower case and at most 20 bytes.
 
 `CREATE TABLE IF NOT EXISTS` only proves an object with that name exists —
 never that its shape is the one this chain is about to claim ownership of
@@ -550,7 +552,7 @@ through a live `Ecto.Migrator` context against `PhoenixKit.Modules.Legal.Test.Re
 (`Migrations.verify_adoption_shape/1`) reads live Postgres catalog state
 (`information_schema.columns`, `pg_indexes`, `pg_constraint`) that no
 pure-function test can stand in for. Every scenario runs inside its own
-throwaway Postgres schema (`legal_adoption_<unique>`, dropped in `on_exit`)
+throwaway Postgres schema (`legal_ad_<unique>`, dropped in `on_exit`)
 so it never touches the target database's `public` schema — DDL-running
 tests live only in their own schema, in their own database, never anywhere
 shared.

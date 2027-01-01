@@ -297,17 +297,11 @@ defmodule PhoenixKit.Modules.Legal.Web.ConsentController do
   end
 
   # One bucket per network, not per address: an IPv6 client is handed a whole
-  # /64 and can use a new address for every request. Core gained `network/1`
-  # in 2.27; before that the address is all there is.
+  # /64 and can use a new address for every request.
   defp rate_limit_key(conn) do
     address = IpAddress.client_address(conn) || "unknown"
 
-    network =
-      if function_exported?(IpAddress, :network, 1),
-        do: IpAddress.network(address),
-        else: address
-
-    "legal_consent:" <> network
+    "legal_consent:" <> IpAddress.network(address)
   end
 
   # The route carries no auth pipeline — a visitor decides before signing in —
