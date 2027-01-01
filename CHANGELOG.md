@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.10.0 - 2027-01-01
+
+Requires `phoenix_kit >= 3.15.0 and < 4.0.0` (was `>= 3.14.1`): hosts on core
+3.14.1 must upgrade core first.
+
+**After upgrading:**
+
+- **Decide whether signed-in users should see the consent banner.** "Hide for
+  authenticated users" is on by default and now works on PhoenixKit's own
+  pages too, in strict (GDPR) mode as well. Signed-in users stop seeing the
+  banner and its icon there, and cannot change or withdraw a choice where both
+  are hidden. To keep showing them, turn it off in **Settings → Legal**.
+- **Publish languages added to a live page.** They now wait in a draft, see
+  below.
+- **A host with its own `:page_store`** needs `create_version_from/4` to add a
+  language to a published page. The callback is optional; without it that one
+  action answers `{:error, :draft_version_unsupported}`.
+
+### Added
+
+- Ukrainian (`uk`) for the settings page and the consent banner. Generated
+  pages are still written from the English template in Ukrainian.
+- `Legal.list_generated_pages/0` gives `draft_version`, the draft waiting
+  beside a page's live version.
+- A switch above the banner Preview shows it as a visitor with Global Privacy
+  Control sees it.
+
+### Changed
+
+- **A language added to a published legal page goes to a draft** beside the
+  live version. The page's Publish button, and `Legal.publish_page/2` without
+  a `:version`, publish that draft. A waiting draft does not ask visitors for
+  consent again.
+- The "Hide for authenticated users" checkbox is shown in strict mode too,
+  where the setting already applied.
+- The settings page fits a phone's screen. The table of required pages drops
+  Required By, then Status, when there is no room for them.
+- The migration version is read through core's `ModuleChain`. A database that
+  cannot be read is an error, no longer taken for "not installed", which made
+  `mix phoenix_kit.update` write a migration. A schema prefix follows core's
+  own rules: lower case, at most 20 bytes.
+
+### Removed
+
+- The Reset Legal Pages block on the settings page, which could not appear.
+
+### Fixed
+
+- A language added to a published legal page went live without review.
+- The banner was shown to signed-in users it was hidden from, on pages where
+  core's script had loaded first. An earlier decision and Global Privacy
+  Control still apply to them.
+- The language chosen for generating pages never reached the server, and was
+  lost when the page reconnected.
+
 ## 0.9.0 - 2026-12-28
 
 Requires `phoenix_kit >= 3.14.1 and < 4.0.0` (was `>= 3.5.0`): hosts on core
